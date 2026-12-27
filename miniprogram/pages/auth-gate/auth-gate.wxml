@@ -1,0 +1,166 @@
+<view class="page-wrap">
+  <nav-header title="门店资质认证" subtitle="未认证门店专属准入窗口" />
+
+  <view wx:if="{{loading}}" class="loading-card">
+    <text>正在核验门店认证状态...</text>
+  </view>
+
+  <view wx:else class="page-body-footer">
+    <!-- 状态提示卡 -->
+    <view wx:if="{{status === 'pending'}}" class="card-dark">
+      <view class="gate-badge">
+        <status-pill domain="store" status="pending" />
+      </view>
+      <view class="gate-hero">认证资料审核中</view>
+      <view class="gate-desc">已通知超级管理员核验您的营业执照与法人信息，审核结果将通过微信消息推送。</view>
+      <view class="gate-meta tabular">提交时间：{{submitTimeStr}}</view>
+      <view class="gate-actions">
+        <button class="btn-primary" bindtap="onRefreshStatus">刷新审核状态</button>
+      </view>
+    </view>
+
+    <view wx:elif="{{status === 'disabled'}}" class="card-dark">
+      <view class="gate-badge">
+        <status-pill domain="store" status="disabled" />
+      </view>
+      <view class="gate-hero">门店访问已停用</view>
+      <view class="gate-desc">当前门店已被超级管理员停用，所有业务功能暂不可访问。如有疑问请联系管理员恢复启用。</view>
+    </view>
+
+    <view wx:elif="{{status === 'rejected'}}" class="reject-banner">
+      <view class="reject-title">审核未通过 · 请修改后重新提交</view>
+      <view class="reject-reason">驳回原因：{{rejectReason || '请核对营业执照与身份证清晰度'}}</view>
+    </view>
+
+    <view wx:else class="card-green">
+      <view class="intro-title">完成一次认证，解锁全部门店功能</view>
+      <view class="intro-desc">请真实填写门店基础信息并上传营业执照与法人身份证，超级管理员审核通过后即可使用回收、租赁、销售与查询功能。</view>
+    </view>
+
+    <!-- 审核中展示只读摘要 -->
+    <block wx:if="{{status === 'pending'}}">
+      <view class="card">
+        <view class="section-head">
+          <text class="section-title">已提交资料摘要</text>
+        </view>
+        <view class="summary-row"><text class="s-k">门店名称</text><text class="s-v">{{form.storeName}}</text></view>
+        <view class="summary-row"><text class="s-k">门店区域</text><text class="s-v">{{form.region[0]}} {{form.region[1]}} {{form.region[2]}}</text></view>
+        <view class="summary-row"><text class="s-k">街道/乡镇</text><text class="s-v">{{form.street}}</text></view>
+        <view class="summary-row"><text class="s-k">填报人</text><text class="s-v tabular">{{form.reporterName}} · {{form.reporterPhone}}</text></view>
+        <view class="summary-row"><text class="s-k">法人信息</text><text class="s-v tabular">{{form.legalPersonName}} · {{form.legalPersonPhone}}</text></view>
+      </view>
+    </block>
+
+    <!-- 未提交 / 已驳回展示完整填报表单 -->
+    <block wx:elif="{{status === 'unsubmitted' || status === 'rejected'}}">
+      <view class="card">
+        <view class="section-head">
+          <text class="section-title">一、门店基础信息</text>
+          <text class="section-sub tabular">填报时间自动生成</text>
+        </view>
+
+        <view class="form-group">
+          <view class="form-label">门店名称<text class="form-req">*</text></view>
+          <input class="form-input" placeholder="如：青柠电瓶车综合门店" placeholder-class="form-input-placeholder" value="{{form.storeName}}" data-field="storeName" bindinput="onInput" />
+        </view>
+
+        <view class="form-group">
+          <view class="form-label">门店区域（省/市/区）<text class="form-req">*</text></view>
+          <picker mode="region" value="{{form.region}}" bindchange="onRegionChange">
+            <view class="form-picker">
+              <text class="{{form.region.length ? '' : 'form-picker-placeholder'}}">
+                {{form.region.length ? (form.region[0] + ' / ' + form.region[1] + ' / ' + form.region[2]) : '请选择省市区'}}
+              </text>
+              <text class="picker-chevron">›</text>
+            </view>
+          </picker>
+        </view>
+
+        <view class="form-group">
+          <view class="form-label">街道 / 乡镇与详细地址<text class="form-req">*</text></view>
+          <input class="form-input" placeholder="请输入具体街道/乡镇及门牌号" placeholder-class="form-input-placeholder" value="{{form.street}}" data-field="street" bindinput="onInput" />
+        </view>
+
+        <view class="form-grid-2">
+          <view class="form-group">
+            <view class="form-label">填报人姓名<text class="form-req">*</text></view>
+            <input class="form-input" placeholder="真实姓名" placeholder-class="form-input-placeholder" value="{{form.reporterName}}" data-field="reporterName" bindinput="onInput" />
+          </view>
+          <view class="form-group">
+            <view class="form-label">填报人手机<text class="form-req">*</text></view>
+            <input class="form-input tabular" type="number" maxlength="11" placeholder="11位手机号" placeholder-class="form-input-placeholder" value="{{form.reporterPhone}}" data-field="reporterPhone" bindinput="onInput" />
+          </view>
+        </view>
+      </view>
+
+      <view class="card">
+        <view class="section-head">
+          <text class="section-title">二、营业执照与法人核验</text>
+        </view>
+
+        <view class="form-group">
+          <photo-uploader
+            label="营业执照照片"
+            required="{{true}}"
+            single="{{true}}"
+            placeholder="拍摄或选择营业执照"
+            value="{{form.businessLicense}}"
+            data-field="businessLicense"
+            bind:change="onPhotoChange"
+          />
+        </view>
+
+        <view class="form-grid-2">
+          <view class="form-group">
+            <view class="form-label">法人姓名<text class="form-req">*</text></view>
+            <input class="form-input" placeholder="营业执照法人" placeholder-class="form-input-placeholder" value="{{form.legalPersonName}}" data-field="legalPersonName" bindinput="onInput" />
+          </view>
+          <view class="form-group">
+            <view class="form-label">法人电话<text class="form-req">*</text></view>
+            <input class="form-input tabular" type="number" maxlength="11" placeholder="11位手机号" placeholder-class="form-input-placeholder" value="{{form.legalPersonPhone}}" data-field="legalPersonPhone" bindinput="onInput" />
+          </view>
+        </view>
+
+        <view class="form-grid-2">
+          <view class="form-group">
+            <photo-uploader
+              label="法人身份证正面"
+              required="{{true}}"
+              single="{{true}}"
+              placeholder="人像面"
+              value="{{form.legalIdCardFront}}"
+              data-field="legalIdCardFront"
+              bind:change="onPhotoChange"
+            />
+          </view>
+          <view class="form-group">
+            <photo-uploader
+              label="法人身份证反面"
+              required="{{true}}"
+              single="{{true}}"
+              placeholder="国徽面"
+              value="{{form.legalIdCardBack}}"
+              data-field="legalIdCardBack"
+              bind:change="onPhotoChange"
+            />
+          </view>
+        </view>
+      </view>
+    </block>
+
+    <!-- 演示模式便捷入口 -->
+    <view wx:if="{{demoMode}}" class="demo-bar">
+      <text class="demo-tip">当前为本地演示模式，可快捷切换角色预览全部页面：</text>
+      <view class="demo-btns">
+        <button class="btn-secondary btn-sm" bindtap="onDemoEnterMerchant">直接体验已认证门店</button>
+        <button class="btn-outline btn-sm" bindtap="onDemoEnterAdmin">切换超管审批端</button>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{status === 'unsubmitted' || status === 'rejected'}}" class="sticky-footer">
+    <button class="btn-primary" bindtap="onSubmit" disabled="{{submitting}}">
+      {{submitting ? '提交中...' : (status === 'rejected' ? '重新提交认证审核' : '提交门店认证审核')}}
+    </button>
+  </view>
+</view>

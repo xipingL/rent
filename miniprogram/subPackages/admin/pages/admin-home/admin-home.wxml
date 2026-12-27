@@ -1,0 +1,127 @@
+<view class="page-wrap">
+  <nav-header title="平台资质审核台" subtitle="超级管理员工作台 · 门店入驻与启停治理" showBack="{{false}}" />
+
+  <view class="page-body">
+    <!-- 深色反色统计主卡 -->
+    <view class="card-dark admin-hero">
+      <view class="hero-top">
+        <view>
+          <text class="hero-kicker">PLATFORM GOVERNANCE</text>
+          <view class="hero-title">门店资质总览</view>
+        </view>
+        <view class="subscribe-pill" bindtap="onSubscribeReview">订阅待审核提醒</view>
+      </view>
+
+      <view class="kpi-grid">
+        <view class="kpi-cell" data-status="pending" bindtap="onSwitchStatus">
+          <text class="kpi-num warn tabular">{{counts.pending}}</text>
+          <text class="kpi-label">待审核</text>
+        </view>
+        <view class="kpi-cell" data-status="approved" bindtap="onSwitchStatus">
+          <text class="kpi-num lime tabular">{{counts.approved}}</text>
+          <text class="kpi-label">已通过</text>
+        </view>
+        <view class="kpi-cell" data-status="rejected" bindtap="onSwitchStatus">
+          <text class="kpi-num tabular">{{counts.rejected}}</text>
+          <text class="kpi-label">已驳回</text>
+        </view>
+        <view class="kpi-cell" data-status="disabled" bindtap="onSwitchStatus">
+          <text class="kpi-num muted tabular">{{counts.disabled}}</text>
+          <text class="kpi-label">已停用</text>
+        </view>
+      </view>
+
+      <view class="privacy-notice">
+        <text class="notice-tag">数据隔离边界</text>
+        <text class="notice-text">超管仅负责门店资质核验与启停管理，不展示各门店业务明细</text>
+      </view>
+    </view>
+
+    <!-- 四态胶囊切换 -->
+    <scroll-view class="tabs-scroll" scroll-x enable-flex>
+      <view class="pill-tabs">
+        <view
+          wx:for="{{tabs}}"
+          wx:key="key"
+          class="pill-tab {{activeStatus === item.key ? 'active' : ''}}"
+          data-status="{{item.key}}"
+          bindtap="onSwitchStatus"
+        >
+          <text>{{item.label}}</text>
+          <text class="pill-count">{{item.count}}</text>
+        </view>
+      </view>
+    </scroll-view>
+
+    <!-- 检索栏 -->
+    <view class="search-box">
+      <input
+        class="search-input"
+        value="{{keyword}}"
+        placeholder="搜索门店名称 / 法人姓名 / 所在区域"
+        placeholder-class="form-input-placeholder"
+        confirm-type="search"
+        bindinput="onKeywordInput"
+      />
+      <view wx:if="{{keyword}}" class="clear-x" bindtap="onClearKeyword">清除</view>
+    </view>
+
+    <!-- 加载态 -->
+    <view wx:if="{{loading}}" class="loading-card">
+      <text>正在加载门店审核队列...</text>
+    </view>
+
+    <!-- 空状态 -->
+    <empty-state
+      wx:elif="{{displayStores.length === 0}}"
+      title="当前状态暂无门店记录"
+      desc="{{keyword ? '请尝试修改搜索关键词' : '该审核状态下暂无需要处理的门店'}}"
+      actionText="{{keyword ? '清空搜索' : ''}}"
+      bind:action="onClearKeyword"
+    />
+
+    <!-- 门店卡片列表 -->
+    <block wx:else>
+      <view
+        wx:for="{{displayStores}}"
+        wx:key="_id"
+        class="card store-card"
+        data-id="{{item._id}}"
+        bindtap="goToReview"
+      >
+        <view class="store-top">
+          <view class="store-name">{{item.storeName || '未命名门店'}}</view>
+          <status-pill domain="store" status="{{item.status}}" />
+        </view>
+
+        <view class="store-address">{{item.fullAddress}}</view>
+
+        <view class="store-meta-box">
+          <view class="meta-row">
+            <text class="meta-key">法定代表人</text>
+            <text class="meta-val">{{item.legalPersonName || '-'}} · <text class="tabular">{{item.legalPersonPhone || '-'}}</text></text>
+          </view>
+          <view class="meta-row">
+            <text class="meta-key">提交时间</text>
+            <text class="meta-val tabular">{{item.submitTimeStr}}</text>
+          </view>
+        </view>
+
+        <view wx:if="{{item.status === 'rejected' && item.rejectReason}}" class="reject-hint">
+          <text class="reject-hint-label">驳回原因：</text>
+          <text class="reject-hint-text">{{item.rejectReason}}</text>
+        </view>
+
+        <view class="store-foot">
+          <text class="foot-tip">核验营业执照与法人身份证件</text>
+          <text class="foot-cta">进入审核详情 ›</text>
+        </view>
+      </view>
+    </block>
+
+    <!-- 演示模式切换返回 -->
+    <view wx:if="{{demoMode}}" class="demo-bar">
+      <button class="btn-outline btn-sm" bindtap="onBackToMerchantDemo">返回门店端预览</button>
+    </view>
+  </view>
+</view>

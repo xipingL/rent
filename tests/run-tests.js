@@ -1,0 +1,242 @@
+/**
+ * YeaRent v2.0 端到端业务与工具自动化测试
+ * 运行方式：node tests/run-tests.js
+ */
+const assert = require('assert');
+
+// 模拟微信小程序全局 API（getApp / wx）
+const mockApp = {
+  globalData: {
+    env: '',
+    demoMode: true,
+    openId: 'demo_merchant_openid_001',
+    userInfo: null,
+    role: 'merchant',
+    store: null,
+    storeId: 'store_demo_001',
+  },
+  async refreshStore() {
+    return this.globalData.store;
+  },
+};
+global.getApp = () => mockApp;
+global.wx = {
+  showToast: () => {},
+  showLoading: () => {},
+  hideLoading: () => {},
+};
+
+const dateUtil = require('../miniprogram/utils/date');
+const validator = require('../miniprogram/utils/validator');
+const authService = require('../miniprogram/services/auth');
+const carService = require('../miniprogram/services/car');
+const rentalService = require('../miniprogram/services/rental');
+const saleService = require('../miniprogram/services/sale');
+const logService = require('../miniprogram/services/log');
+const statsService = require('../miniprogram/services/stats');
+const { CAR_STATUS, STORE_STATUS, RENTAL_STATUS } = require('../miniprogram/config/constants');
+
+let passed = 0;
+async function test(name, fn) {
+  try {
+    await fn();
+    passed += 1;
+    console.log(`  [PASS] ${name}`);
+  } catch (err) {
+    console.error(`  [FAIL] ${name}`);
+    console.error(err);
+    process.exitCode = 1;
+  }
+}
+
+(async () => {
+  console.log('=== YeaRent v2.0 自动化测试开始 ===');
+
+  await test('日期计算：按自然月顺延且月末自动对齐（1月31日 + 1月 = 2月28日）', () => {
+    const start = new Date(2026, 0, 31, 10, 0, 0).getTime();
+    const res = dateUtil.calcExpireTime(start, { unit: 'month', value: 1 });
+    assert.strictEqual(dateUtil.formatDate(res.expireTime), '2026-02-28');
+    assert.strictEqual(res.durationDays, 28);
+  });
+
+  await test('日期计算：自定义 1年2月3天准确顺延', () => {
+    const start = new Date(2026, 0, 1, 9, 0, 0).getTime();
+    const res = dateUtil.calcExpireTime(start, { unit: 'custom', custom: { years: 1, months: 2, days: 3 } });
+    assert.strictEqual(dateUtil.formatDate(res.expireTime), '2027-03-04');
+  });
+
+  await test('表单校验：手机号与身份证号格式验证', () => {
+    assert.strictEqual(validator.isValidPhone('13800138000'), true);
+    assert.strictEqual(validator.isValidPhone('123456'), false);
+    assert.strictEqual(validator.sanitizePhone('138-0013-8000999'), '13800138000');
+    assert.strictEqual(validator.isValidIdCard(''), true);
+    assert.strictEqual(validator.isValidIdCard('44030119920512123X'), true);
+    assert.strictEqual(validator.isValidIdCard('12345'), false);
+  });
+
+  await test('静默登录初始化：获取门店认证信息与角色', async () => {
+    const session = await authService.initSession(true);
+    mockApp.globalData.userInfo = session.userInfo;
+    mockApp.globalData.store = session.store;
+    mockApp.globalData.storeId = session.store._id;
+    assert.strictEqual(session.role, 'merchant');
+    assert.strictEqual(session.store.status, STORE_STATUS.APPROVED);
+  });
+
+  await test('超管审批闭环：驳回待审门店并写入驳回原因 → 再审核通过 → 停用/恢复', async () => {
+    const stores = await authService.listAllStores();
+    const pending = stores.find((s) => s.status === STORE_STATUS.PENDING);
+    assert.ok(pending, '演示数据中应存在待审门店');
+
+    await authService.reviewStore(pending._id, STORE_STATUS.REJECTED, '营业执照模糊');
+    let updated = await authService.getStoreById(pending._id);
+    assert.strictEqual(updated.status, STORE_STATUS.REJECTED);
+    assert.strictEqual(updated.rejectReason, '营业执照模糊');
+
+    await authService.reviewStore(pending._id, STORE_STATUS.APPROVED);
+    updated = await authService.getStoreById(pending._id);
+    assert.strictEqual(updated.status, STORE_STATUS.APPROVED);
+    assert.strictEqual(updated.rejectReason, '');
+
+    await authService.reviewStore(pending._id, STORE_STATUS.DISABLED);
+    updated = await authService.getStoreById(pending._id);
+    assert.strictEqual(updated.status, STORE_STATUS.DISABLED);
+
+    await authService.reviewStore(pending._id, STORE_STATUS.PENDING); // 还原初始演示状态
+  });
+
+  let newCarId = '';
+  await test('二手车回收建档 + 车牌同店唯一性校验', async () => {
+    assert.strictEqual(await carService.isPlateDuplicate('粤B88201'), true);
+    assert.strictEqual(await carService.isPlateDuplicate('粤B99999'), false);
+
+    newCarId = await carService.addCar({
+      sourceType: 'acquisition',
+      name: '小刀长征版',
+      brand: '小刀',
+      frameNo: 'XD202612280001',
+      plateNo: '粤B99999',
+      color: '墨绿',
+      battery: '60V20Ah',
+      photoFront: 'data:front',
+      photoSide: 'data:side',
+      photoBack: 'data:back',
+      frameNoPhoto: 'data:frame',
+      plateNoPhoto: 'data:plate',
+      originOwnerName: '测试原车主',
+      originOwnerPhone: '13811112222',
+      originOwnerIdFront: 'data:idf',
+      originOwnerIdBack: 'data:idb',
+      acquisitionAgreementPhotos: ['data:agree'],
+      legalCommitmentPhotos: ['data:commit'],
+    });
+    const car = await carService.getCarById(newCarId);
+    assert.strictEqual(car.status, CAR_STATUS.IDLE);
+    assert.strictEqual(car.plateNo, '粤B99999');
+    assert.strictEqual(await carService.isPlateDuplicate('粤B99999'), true);
+    assert.strictEqual(await carService.isPlateDuplicate('粤B99999', newCarId), false);
+  });
+
+  await test('租赁 → 续租（过期恢复状态）→ 无图还车结算（settlePhotos 为 []）全闭环', async () => {
+    const car = await carService.getCarById(newCarId);
+    const now = Date.now();
+    await rentalService.createRental(car, {
+      renterName: '测试租客',
+      renterPhone: '13900001111',
+      idCardFront: 'data:r_idf',
+      idCardBack: 'data:r_idb',
+      personCarPhoto: 'data:pc',
+      vehiclePhotos: [],
+      startTime: now - 2 * 86400000,
+      expireTime: now - 3600000, // 模拟已过期
+      durationUnit: 'day',
+      durationValue: 2,
+      durationDays: 2,
+      remark: '头盔1顶',
+    });
+
+    let c1 = await carService.getCarById(newCarId);
+    assert.strictEqual(c1.status, CAR_STATUS.RENTING);
+
+    // 禁止删除租赁中车辆
+    let deleteBlocked = false;
+    try {
+      await carService.softDeleteCar(c1);
+    } catch (e) {
+      deleteBlocked = true;
+    }
+    assert.strictEqual(deleteBlocked, true, '租赁中车辆必须禁止删除');
+
+    // 模拟云函数置为待结算后，办理续租应自动恢复为租赁中(1)
+    c1.status = CAR_STATUS.PENDING_SETTLE;
+    const chain = await rentalService.listCarRentals(newCarId, true);
+    assert.strictEqual(chain.length, 1);
+
+    await rentalService.createRenew(c1, chain, {
+      expireTime: now + 30 * 86400000,
+      durationUnit: 'month',
+      durationValue: 1,
+      durationDays: 30,
+      remark: '续租1个月',
+    });
+    const c2 = await carService.getCarById(newCarId);
+    assert.strictEqual(c2.status, CAR_STATUS.RENTING, '过期车续租后必须恢复为租赁中');
+
+    // 结算全部活跃租单（无还车照片，验证 settlePhotos 为 [] 而非 [[]]）
+    const activeChain = await rentalService.listCarRentals(newCarId, true);
+    assert.strictEqual(activeChain.length, 2);
+    await rentalService.settleCarRentals(c2, activeChain, {
+      settlePhotos: [],
+      settleRemark: '正常归还',
+    });
+
+    const c3 = await carService.getCarById(newCarId);
+    assert.strictEqual(c3.status, CAR_STATUS.IDLE, '结算后车辆应恢复空闲');
+    const settled = await rentalService.listCarRentals(newCarId, false);
+    assert.ok(settled.every((r) => r.status === RENTAL_STATUS.SETTLED));
+    assert.deepStrictEqual(settled[0].settlePhotos, []);
+  });
+
+  await test('二手车销售录入 → 车辆锁定已售出(4)且禁止再次出租/出售/删除', async () => {
+    const car = await carService.getCarById(newCarId);
+    await saleService.createSale(car, {
+      buyerName: '测试新车主',
+      buyerPhone: '13755556666',
+      buyerIdCardNo: '440301199501011234',
+      buyerIdCardFront: 'data:b_idf',
+      buyerIdCardBack: 'data:b_idb',
+      buyerRegion: ['广东省', '深圳市', '福田区'],
+      buyerAddress: '梅林街道测试地址 88 号',
+      saleAgreementPhotos: ['data:sale_agree'],
+      saleTime: Date.now(),
+      remark: '移交2把钥匙',
+    });
+
+    const soldCar = await carService.getCarById(newCarId);
+    assert.strictEqual(soldCar.status, CAR_STATUS.SOLD);
+
+    const sale = await saleService.getCarSale(newCarId);
+    assert.strictEqual(sale.buyerName, '测试新车主');
+
+    // 已售出车辆禁止删除、租赁、再售
+    let errCount = 0;
+    try { await carService.softDeleteCar(soldCar); } catch (e) { errCount++; }
+    try { await rentalService.createRental(soldCar, {}); } catch (e) { errCount++; }
+    try { await saleService.createSale(soldCar, {}); } catch (e) { errCount++; }
+    assert.strictEqual(errCount, 3, '已售出车辆必须拦截删除/租赁/再次出售');
+  });
+
+  await test('经营统计看板与操作审计日志汇总准确', async () => {
+    const { todayStats, weekStats, monthStats } = await statsService.getStatsBundle();
+    assert.ok(todayStats.totalCars >= 6);
+    assert.ok(todayStats.soldCars >= 2);
+    assert.strictEqual(weekStats.chartData.length, 7);
+    assert.ok(monthStats.daysInMonth >= 28 && monthStats.daysInMonth <= 31);
+
+    const logs = await logService.listLogs();
+    const actions = new Set(logs.map((l) => l.action));
+    assert.ok(actions.has('create') && actions.has('rent') && actions.has('renew') && actions.has('settle') && actions.has('sale'));
+  });
+
+  console.log(`=== 测试完成：${passed} 项全部通过 ===`);
+})();

@@ -1,0 +1,31 @@
+<view class="tabbar">
+  <view
+    wx:for="{{list}}"
+    wx:key="key"
+    class="tab-item {{active === index ? 'active' : ''}}"
+    data-index="{{index}}"
+    bindtap="onSwitch"
+  >
+    <view class="tab-pill">
+      <!-- Pure CSS crisp geometric icons -->
+      <view wx:if="{{item.key === 'home'}}" class="ico ico-home">
+        <view class="ico-home-roof"></view>
+        <view class="ico-home-body"></view>
+      </view>
+      <view wx:elif="{{item.key === 'orders'}}" class="ico ico-orders">
+        <view class="ico-line"></view>
+        <view class="ico-line short"></view>
+      </view>
+      <view wx:elif="{{item.key === 'stats'}}" class="ico ico-stats">
+        <view class="bar b1"></view>
+        <view class="bar b2"></view>
+        <view class="bar b3"></view>
+      </view>
+      <view wx:else class="ico ico-profile">
+        <view class="ico-head"></view>
+        <view class="ico-shoulder"></view>
+      </view>
+    </view>
+    <text class="tab-text">{{item.text}}</text>
+  </view>
+</view>

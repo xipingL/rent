@@ -1,0 +1,4 @@
+<view class="pill {{cls}}">
+  <view class="pill-dot"></view>
+  <text>{{label}}</text>
+</view>

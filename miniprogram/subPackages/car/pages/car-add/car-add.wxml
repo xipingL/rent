@@ -1,0 +1,339 @@
+<view class="page-wrap">
+  <nav-header title="车辆入库建档" subtitle="支持二手车合规回收建档与自有车入库" showBack="{{true}}" />
+
+  <view class="page-body-footer">
+    <!-- 顶部分段模式切换 -->
+    <view class="mode-switch">
+      <view
+        class="mode-item {{form.sourceType === 'acquisition' ? 'active' : ''}}"
+        data-mode="acquisition"
+        bindtap="onSwitchSource"
+      >
+        二手车回收建档
+      </view>
+      <view
+        class="mode-item {{form.sourceType === 'self_owned' ? 'active' : ''}}"
+        data-mode="self_owned"
+        bindtap="onSwitchSource"
+      >
+        门店自有车入库
+      </view>
+    </view>
+
+    <view class="card-green mode-tip">
+      <view class="mode-tip-title">
+        {{form.sourceType === 'acquisition' ? '合规溯源模式：需留存原车主与合法来源凭证' : '门店自有模式：仅车款名与牌照号为必填项'}}
+      </view>
+      <view class="mode-tip-desc">
+        {{form.sourceType === 'acquisition' ? '适用于回收二手电动车，完整建档后支持租赁、销售与全生命周期溯源。' : '适用于门店采购新车或既有自有车，车辆照片及其他参数可随时补充完善。'}}
+      </view>
+    </view>
+
+    <!-- 卡片一：车辆基本信息 -->
+    <view class="card">
+      <view class="section-head">
+        <text class="section-title">车辆基本信息</text>
+        <text class="section-sub">{{form.sourceType === 'acquisition' ? '带 * 为必填' : '基础档案'}}</text>
+      </view>
+
+      <view class="form-group">
+        <view class="form-label">
+          <text>车款名称</text>
+          <text class="form-req">*</text>
+        </view>
+        <input
+          class="form-input"
+          placeholder="例如：雅迪冠能 DT3、九号 F90"
+          placeholder-class="form-input-placeholder"
+          value="{{form.name}}"
+          data-field="name"
+          bindinput="onFieldInput"
+        />
+      </view>
+
+      <view class="form-grid-2">
+        <view class="form-group">
+          <view class="form-label">
+            <text>品牌</text>
+            <text wx:if="{{form.sourceType === 'acquisition'}}" class="form-req">*</text>
+            <text wx:else class="form-opt">选填</text>
+          </view>
+          <input
+            class="form-input"
+            placeholder="例如：雅迪 / 爱玛"
+            placeholder-class="form-input-placeholder"
+            value="{{form.brand}}"
+            data-field="brand"
+            bindinput="onFieldInput"
+          />
+        </view>
+
+        <view class="form-group">
+          <view class="form-label">
+            <text>牌照号</text>
+            <text class="form-req">*</text>
+          </view>
+          <input
+            class="form-input tabular"
+            placeholder="例如：粤B88201"
+            placeholder-class="form-input-placeholder"
+            value="{{form.plateNo}}"
+            data-field="plateNo"
+            bindinput="onFieldInput"
+          />
+        </view>
+      </view>
+
+      <view class="form-group">
+        <view class="form-label">
+          <text>车架号</text>
+          <text wx:if="{{form.sourceType === 'acquisition'}}" class="form-req">*</text>
+          <text wx:else class="form-opt">选填</text>
+        </view>
+        <input
+          class="form-input tabular"
+          placeholder="请输入清晰完整的车架钢印编号"
+          placeholder-class="form-input-placeholder"
+          value="{{form.frameNo}}"
+          data-field="frameNo"
+          bindinput="onFieldInput"
+        />
+      </view>
+
+      <view class="form-grid-2">
+        <view class="form-group">
+          <view class="form-label">
+            <text>车身颜色</text>
+            <text class="form-opt">选填</text>
+          </view>
+          <input
+            class="form-input"
+            placeholder="例如：松石绿"
+            placeholder-class="form-input-placeholder"
+            value="{{form.color}}"
+            data-field="color"
+            bindinput="onFieldInput"
+          />
+        </view>
+
+        <view class="form-group">
+          <view class="form-label">
+            <text>电池规格</text>
+            <text class="form-opt">选填</text>
+          </view>
+          <input
+            class="form-input tabular"
+            placeholder="例如：60V 20Ah"
+            placeholder-class="form-input-placeholder"
+            value="{{form.battery}}"
+            data-field="battery"
+            bindinput="onFieldInput"
+          />
+        </view>
+      </view>
+
+      <view class="form-group">
+        <view class="form-label">
+          <text>随车配件与备注</text>
+          <text class="form-opt">选填</text>
+        </view>
+        <textarea
+          class="form-textarea"
+          placeholder="可记录钥匙数量、充电器、头盔或车况说明"
+          placeholder-class="form-input-placeholder"
+          value="{{form.note}}"
+          data-field="note"
+          bindinput="onFieldInput"
+          maxlength="300"
+        />
+      </view>
+    </view>
+
+    <!-- 卡片二：车辆实拍与号牌留档 -->
+    <view class="card">
+      <view class="section-head">
+        <text class="section-title">车辆实拍照片</text>
+        <text class="section-sub">{{form.sourceType === 'acquisition' ? '五项核心照必填' : '均选填，建议上传前照'}}</text>
+      </view>
+
+      <view class="photo-grid-2">
+        <view class="photo-cell">
+          <photo-uploader
+            label="车辆前照"
+            required="{{form.sourceType === 'acquisition'}}"
+            single="{{true}}"
+            value="{{form.photoFront}}"
+            placeholder="拍摄车头正面"
+            data-field="photoFront"
+            bind:change="onPhotoChange"
+          />
+        </view>
+        <view class="photo-cell">
+          <photo-uploader
+            label="车辆侧照"
+            required="{{form.sourceType === 'acquisition'}}"
+            single="{{true}}"
+            value="{{form.photoSide}}"
+            placeholder="拍摄整车侧面"
+            data-field="photoSide"
+            bind:change="onPhotoChange"
+          />
+        </view>
+        <view class="photo-cell">
+          <photo-uploader
+            label="车辆后照"
+            required="{{form.sourceType === 'acquisition'}}"
+            single="{{true}}"
+            value="{{form.photoBack}}"
+            placeholder="拍摄车尾全貌"
+            data-field="photoBack"
+            bind:change="onPhotoChange"
+          />
+        </view>
+        <view class="photo-cell">
+          <photo-uploader
+            label="车架号照片"
+            required="{{form.sourceType === 'acquisition'}}"
+            single="{{true}}"
+            value="{{form.frameNoPhoto}}"
+            placeholder="拍摄清晰钢印"
+            data-field="frameNoPhoto"
+            bind:change="onPhotoChange"
+          />
+        </view>
+      </view>
+
+      <view class="photo-block">
+        <photo-uploader
+          label="牌照号照片"
+          required="{{form.sourceType === 'acquisition'}}"
+          single="{{true}}"
+          value="{{form.plateNoPhoto}}"
+          placeholder="拍摄清晰车牌特写"
+          data-field="plateNoPhoto"
+          bind:change="onPhotoChange"
+        />
+      </view>
+
+      <view class="photo-block">
+        <photo-uploader
+          label="补充细节照片"
+          required="{{false}}"
+          single="{{false}}"
+          maxCount="{{6}}"
+          value="{{form.extraPhotos}}"
+          placeholder="添加细节"
+          hint="可上传仪表盘、电池仓、局部划痕等最多 6 张补充照片"
+          data-field="extraPhotos"
+          bind:change="onPhotoChange"
+        />
+      </view>
+    </view>
+
+    <!-- 卡片三：原车主与合规凭证（仅二手车回收建档显示并必填） -->
+    <view wx:if="{{form.sourceType === 'acquisition'}}" class="card">
+      <view class="section-head">
+        <text class="section-title">原车主与合规来源档案</text>
+        <text class="section-sub">全部必填</text>
+      </view>
+
+      <view class="form-grid-2">
+        <view class="form-group">
+          <view class="form-label">
+            <text>原车主姓名</text>
+            <text class="form-req">*</text>
+          </view>
+          <input
+            class="form-input"
+            placeholder="真实姓名"
+            placeholder-class="form-input-placeholder"
+            value="{{form.originOwnerName}}"
+            data-field="originOwnerName"
+            bindinput="onFieldInput"
+          />
+        </view>
+
+        <view class="form-group">
+          <view class="form-label">
+            <text>原车主手机号</text>
+            <text class="form-req">*</text>
+          </view>
+          <input
+            class="form-input tabular"
+            type="number"
+            maxlength="11"
+            placeholder="11位手机号"
+            placeholder-class="form-input-placeholder"
+            value="{{form.originOwnerPhone}}"
+            data-field="originOwnerPhone"
+            bindinput="onFieldInput"
+          />
+        </view>
+      </view>
+
+      <view class="photo-grid-2">
+        <view class="photo-cell">
+          <photo-uploader
+            label="身份证正面"
+            required="{{true}}"
+            single="{{true}}"
+            value="{{form.originOwnerIdFront}}"
+            placeholder="上传人像面"
+            data-field="originOwnerIdFront"
+            bind:change="onPhotoChange"
+          />
+        </view>
+        <view class="photo-cell">
+          <photo-uploader
+            label="身份证反面"
+            required="{{true}}"
+            single="{{true}}"
+            value="{{form.originOwnerIdBack}}"
+            placeholder="上传国徽面"
+            data-field="originOwnerIdBack"
+            bind:change="onPhotoChange"
+          />
+        </view>
+      </view>
+
+      <view class="photo-block">
+        <photo-uploader
+          label="二手车转让协议"
+          required="{{true}}"
+          single="{{false}}"
+          maxCount="{{6}}"
+          value="{{form.acquisitionAgreementPhotos}}"
+          placeholder="上传协议"
+          hint="需包含双方签字或手印，支持多页上传（最多 6 张）"
+          data-field="acquisitionAgreementPhotos"
+          bind:change="onPhotoChange"
+        />
+      </view>
+
+      <view class="photo-block">
+        <photo-uploader
+          label="车辆合法来源承诺书"
+          required="{{true}}"
+          single="{{false}}"
+          maxCount="{{6}}"
+          value="{{form.legalCommitmentPhotos}}"
+          placeholder="上传承诺书"
+          hint="原车主签署的合法来源承诺书（最多 6 张）"
+          data-field="legalCommitmentPhotos"
+          bind:change="onPhotoChange"
+        />
+      </view>
+    </view>
+  </view>
+
+  <!-- 吸底提交栏 -->
+  <view class="sticky-footer">
+    <button
+      class="btn-primary {{submitting ? 'is-disabled' : ''}}"
+      disabled="{{submitting}}"
+      bindtap="onSubmit"
+    >
+      {{submitting ? '正在保存入库...' : (form.sourceType === 'acquisition' ? '确认提交回收建档' : '确认门店自有车入库')}}
+    </button>
+  </view>
+</view>

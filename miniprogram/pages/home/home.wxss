@@ -1,0 +1,274 @@
+.kpi-hero {
+  padding: 36rpx 32rpx 28rpx 32rpx;
+}
+
+.kpi-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16rpx;
+  margin-bottom: 32rpx;
+}
+
+.kpi-store {
+  font-size: 36rpx;
+  font-weight: 800;
+  color: #ffffff;
+  line-height: 1.2;
+}
+
+.kpi-sub {
+  font-size: 22rpx;
+  color: #9ba098;
+  margin-top: 6rpx;
+}
+
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12rpx;
+  padding-bottom: 24rpx;
+  border-bottom: 2rpx solid rgba(255, 255, 255, 0.12);
+}
+
+.kpi-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.kpi-num {
+  font-size: 52rpx;
+  font-weight: 800;
+  color: #ffffff;
+  line-height: 1.1;
+}
+.kpi-num.lime {
+  color: #9fe870;
+}
+.kpi-num.warn {
+  color: #ffd11a;
+}
+
+.kpi-lbl {
+  font-size: 22rpx;
+  color: #a3a8a0;
+  margin-top: 8rpx;
+}
+
+.kpi-foot {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  margin-top: 20rpx;
+  font-size: 22rpx;
+  color: #9fe870;
+}
+
+.kpi-sep {
+  opacity: 0.4;
+}
+
+/* Duo Cards */
+.duo-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20rpx;
+  margin-bottom: 28rpx;
+}
+
+.duo-card {
+  background-color: #ffffff;
+  border-radius: 40rpx;
+  padding: 28rpx;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 208rpx;
+}
+.duo-card:active {
+  transform: scale(0.985);
+}
+
+.duo-card.primary-tint {
+  background-color: #9fe870;
+}
+
+.duo-tag {
+  align-self: flex-start;
+  padding: 6rpx 16rpx;
+  border-radius: 9999rpx;
+  font-size: 20rpx;
+  font-weight: 700;
+  background-color: #0e0f0c;
+  color: #9fe870;
+  margin-bottom: 18rpx;
+}
+
+.duo-tag.dark-tag {
+  background-color: #e8ebe6;
+  color: #0e0f0c;
+}
+
+.duo-title {
+  font-size: 32rpx;
+  font-weight: 800;
+  color: #0e0f0c;
+  margin-bottom: 6rpx;
+}
+
+.duo-desc {
+  font-size: 22rpx;
+  color: #454745;
+  line-height: 1.4;
+}
+
+/* 4 Business Cards */
+.biz-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 18rpx;
+  margin-bottom: 24rpx;
+}
+
+.biz-card {
+  background-color: #ffffff;
+  border-radius: 36rpx;
+  padding: 26rpx;
+}
+.biz-card:active {
+  transform: scale(0.985);
+}
+
+.biz-icon {
+  width: 68rpx;
+  height: 68rpx;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28rpx;
+  font-weight: 800;
+  margin-bottom: 16rpx;
+}
+
+.ico-rent { background-color: #e0f2fe; color: #075985; }
+.ico-renew { background-color: #e2f6d5; color: #054d28; }
+.ico-settle { background-color: #0e0f0c; color: #9fe870; }
+.ico-sale { background-color: #fff4cc; color: #8a4b00; }
+
+.biz-title {
+  font-size: 30rpx;
+  font-weight: 800;
+  color: #0e0f0c;
+  margin-bottom: 4rpx;
+}
+
+.biz-desc {
+  font-size: 22rpx;
+  color: #868685;
+}
+
+/* Query Banner */
+.query-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background-color: #163300;
+  color: #ffffff;
+  padding: 30rpx 32rpx;
+}
+.query-banner:active {
+  opacity: 0.92;
+}
+
+.query-eyebrow {
+  font-size: 20rpx;
+  color: #9fe870;
+  font-weight: 700;
+  margin-bottom: 6rpx;
+}
+
+.query-title {
+  font-size: 34rpx;
+  font-weight: 800;
+  color: #ffffff;
+  margin-bottom: 14rpx;
+}
+
+.query-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10rpx;
+}
+
+.q-chip {
+  padding: 4rpx 14rpx;
+  border-radius: 9999rpx;
+  background-color: rgba(255, 255, 255, 0.14);
+  color: #e2f6d5;
+  font-size: 21rpx;
+  font-weight: 600;
+}
+
+.query-arrow {
+  width: 72rpx;
+  height: 72rpx;
+  border-radius: 50%;
+  background-color: #9fe870;
+  color: #0e0f0c;
+  font-size: 34rpx;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-left: 16rpx;
+}
+
+/* Quick List */
+.quick-list {
+  padding: 8rpx 32rpx;
+}
+
+.quick-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 24rpx 0;
+  border-bottom: 2rpx solid #eef0ec;
+}
+.quick-row:last-child {
+  border-bottom: none;
+}
+
+.quick-left {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+}
+
+.quick-dot {
+  width: 20rpx;
+  height: 20rpx;
+  border-radius: 50%;
+}
+.dot-lime { background-color: #2ead4b; }
+.dot-dark { background-color: #0e0f0c; }
+
+.quick-title {
+  font-size: 28rpx;
+  font-weight: 700;
+  color: #0e0f0c;
+}
+
+.quick-desc {
+  font-size: 22rpx;
+  color: #868685;
+  margin-top: 4rpx;
+}
+
+.quick-chevron {
+  font-size: 38rpx;
+  color: #868685;
+}

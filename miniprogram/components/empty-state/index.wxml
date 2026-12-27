@@ -1,0 +1,8 @@
+<view class="empty-card">
+  <view class="empty-mark">
+    <view class="empty-ring"></view>
+  </view>
+  <text class="empty-title">{{title}}</text>
+  <text wx:if="{{desc}}" class="empty-desc">{{desc}}</text>
+  <view wx:if="{{actionText}}" class="empty-btn" bindtap="onAction">{{actionText}}</view>
+</view>

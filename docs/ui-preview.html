@@ -1,0 +1,1240 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>YeaRent v2.0 全部 17 页 UI 设计图预览</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    background: var(--background, #ffffff);
+    color: var(--foreground, #171717);
+    font-family: var(--font-sans, -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif);
+    font-size: 13px;
+    line-height: 1.45;
+  }
+
+  /* Outer toolbar uses Orca live theme tokens */
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 0 14px 0;
+    border-bottom: 1px solid var(--border, #e5e7eb);
+    margin-bottom: 14px;
+  }
+  .tb-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--foreground, #171717);
+  }
+  .tb-sub {
+    font-size: 12px;
+    color: var(--muted-foreground, #6b7280);
+    margin-top: 2px;
+  }
+  .mode-switch {
+    display: inline-flex;
+    background: var(--muted, #f3f4f6);
+    padding: 3px;
+    border-radius: var(--radius, 10px);
+    gap: 3px;
+  }
+  .mode-btn {
+    border: none;
+    background: transparent;
+    color: var(--muted-foreground, #6b7280);
+    padding: 6px 12px;
+    border-radius: calc(var(--radius, 10px) - 2px);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .mode-btn.active {
+    background: var(--card, #ffffff);
+    color: var(--foreground, #171717);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+  }
+
+  /* Interactive mode layout */
+  .stage-interactive {
+    display: grid;
+    grid-template-columns: 230px 1fr;
+    gap: 18px;
+    align-items: start;
+  }
+  @media (max-width: 720px) {
+    .stage-interactive { grid-template-columns: 1fr; }
+  }
+
+  .nav-panel {
+    background: var(--card, #f9fafb);
+    border: 1px solid var(--border, #e5e7eb);
+    border-radius: var(--radius, 12px);
+    padding: 12px;
+  }
+  .nav-group-title {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted-foreground, #6b7280);
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    margin: 10px 0 6px 4px;
+  }
+  .nav-group-title:first-child { margin-top: 2px; }
+  .nav-item {
+    width: 100%;
+    text-align: left;
+    border: none;
+    background: transparent;
+    color: var(--foreground, #171717);
+    padding: 7px 10px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    font-weight: 500;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 2px;
+  }
+  .nav-item:hover {
+    background: var(--accent, #f3f4f6);
+    color: var(--accent-foreground, #111827);
+  }
+  .nav-item.active {
+    background: #0e0f0c;
+    color: #9fe870;
+    font-weight: 700;
+  }
+  .nav-num {
+    font-size: 10px;
+    opacity: 0.7;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .preview-stage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background: var(--muted, #f3f4f6);
+    border-radius: var(--radius, 14px);
+    padding: 18px 16px 20px 16px;
+  }
+  .stage-caption {
+    width: 100%;
+    max-width: 375px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    font-size: 12px;
+    color: var(--muted-foreground, #6b7280);
+  }
+  .stage-caption strong { color: var(--foreground, #171717); font-size: 13px; }
+
+  /* Grid overview mode */
+  .stage-grid {
+    display: none;
+    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+    gap: 16px;
+  }
+  .stage-grid.visible { display: grid; }
+  .stage-interactive.hidden { display: none; }
+
+  .grid-card {
+    background: var(--card, #f9fafb);
+    border: 1px solid var(--border, #e5e7eb);
+    border-radius: var(--radius, 14px);
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    cursor: pointer;
+    transition: border-color 0.15s ease;
+  }
+  .grid-card:hover { border-color: #163300; }
+  .grid-card-head {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    font-size: 12px;
+  }
+  .grid-card-head strong { color: var(--foreground, #171717); }
+  .grid-card-head span { color: var(--muted-foreground, #6b7280); font-size: 11px; }
+  .grid-phone-scale {
+    width: 262px;
+    height: 455px;
+    overflow: hidden;
+    border-radius: 24px;
+    position: relative;
+  }
+  .grid-phone-scale .phone-frame {
+    transform: scale(0.7);
+    transform-origin: top left;
+    pointer-events: none;
+  }
+
+  /* ==================== WISE FIXED-PALETTE MINI-PROGRAM PHONE MOCKUP ==================== */
+  .phone-frame {
+    width: 375px;
+    background: #0e0f0c;
+    border-radius: 36px;
+    padding: 10px;
+    box-shadow: 0 14px 36px rgba(14, 15, 12, 0.22);
+    flex-shrink: 0;
+  }
+  .phone-screen {
+    --w-primary: #9fe870;
+    --w-on-primary: #0e0f0c;
+    --w-primary-pale: #e2f6d5;
+    --w-canvas: #ffffff;
+    --w-canvas-soft: #e8ebe6;
+    --w-canvas-subtle: #f4f6f3;
+    --w-dark: #0e0f0c;
+    --w-forest: #163300;
+    --w-ink: #0e0f0c;
+    --w-body: #454745;
+    --w-mute: #868685;
+    --w-border: #d5dad2;
+    --w-divider: #eef0ec;
+    --w-pos: #2ead4b;
+    --w-pos-deep: #054d28;
+    --w-info: #0284c7;
+    --w-info-bg: #e0f2fe;
+    --w-info-deep: #075985;
+    --w-warn: #ffd11a;
+    --w-warn-bg: #fff4cc;
+    --w-warn-deep: #8a4b00;
+    --w-neg: #d03238;
+    --w-neg-bg: #fdecec;
+    --w-neg-deep: #a72027;
+
+    width: 355px;
+    height: 632px;
+    background: var(--w-canvas-soft);
+    color: var(--w-ink);
+    border-radius: 28px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+  }
+
+  /* Status bar + wx capsule */
+  .wx-status {
+    height: 26px;
+    padding: 6px 18px 0 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--w-ink);
+    background: var(--w-canvas-soft);
+    flex-shrink: 0;
+  }
+  .wx-nav {
+    height: 44px;
+    padding: 0 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--w-canvas-soft);
+    flex-shrink: 0;
+  }
+  .wx-nav-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .wx-back {
+    width: 32px; height: 32px; border-radius: 50%; background: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; font-weight: 700; color: var(--w-ink); cursor: pointer; border: none;
+  }
+  .wx-title { font-size: 17px; font-weight: 800; color: var(--w-ink); line-height: 1.15; }
+  .wx-sub { font-size: 10px; color: var(--w-body); }
+  .wx-capsule {
+    width: 72px; height: 26px; border-radius: 13px;
+    border: 1px solid rgba(14,15,12,0.16); background: rgba(255,255,255,0.72);
+    display: flex; align-items: center; justify-content: space-evenly; font-size: 11px; color: var(--w-ink);
+    flex-shrink: 0;
+  }
+
+  .wx-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 8px 14px 18px 14px;
+  }
+  .wx-body::-webkit-scrollbar { width: 4px; }
+  .wx-body::-webkit-scrollbar-thumb { background: rgba(14,15,12,0.16); border-radius: 2px; }
+
+  /* Wise mini-program primitives */
+  .w-card { background: var(--w-canvas); border-radius: 20px; padding: 14px; margin-bottom: 10px; }
+  .w-dark { background: var(--w-dark); color: #fff; border-radius: 20px; padding: 16px 14px; margin-bottom: 10px; }
+  .w-green { background: var(--w-primary-pale); color: var(--w-forest); border-radius: 20px; padding: 13px 14px; margin-bottom: 10px; }
+  .w-red { background: var(--w-neg-bg); color: var(--w-neg-deep); border: 1px solid #f5c2c4; border-radius: 16px; padding: 11px 13px; margin-bottom: 10px; }
+  .w-sec { display: flex; justify-content: space-between; align-items: center; margin: 4px 0 8px 0; }
+  .w-sec-t { font-size: 14px; font-weight: 800; color: var(--w-ink); }
+  .w-sec-s { font-size: 11px; color: var(--w-mute); }
+  .w-tab { font-variant-numeric: tabular-nums; }
+
+  .w-pill {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 3px 9px; border-radius: 999px; font-size: 10.5px; font-weight: 700; white-space: nowrap;
+  }
+  .w-pill i { width: 5px; height: 5px; border-radius: 50%; display: inline-block; }
+  .w-pill.pos { background: var(--w-primary-pale); color: var(--w-pos-deep); }
+  .w-pill.pos i { background: var(--w-pos); }
+  .w-pill.info { background: var(--w-info-bg); color: var(--w-info-deep); }
+  .w-pill.info i { background: var(--w-info); }
+  .w-pill.warn { background: var(--w-warn-bg); color: var(--w-warn-deep); }
+  .w-pill.warn i { background: #e69d00; }
+  .w-pill.neg { background: var(--w-neg-bg); color: var(--w-neg-deep); }
+  .w-pill.neg i { background: var(--w-neg); }
+  .w-pill.neu { background: var(--w-canvas-soft); color: var(--w-body); }
+  .w-pill.neu i { background: var(--w-mute); }
+  .w-pill.dark { background: var(--w-dark); color: var(--w-primary); }
+  .w-pill.dark i { background: var(--w-primary); }
+
+  .w-plate {
+    display: inline-block; background: var(--w-canvas-subtle); border: 1px solid var(--w-border);
+    border-radius: 7px; padding: 1px 7px; font-size: 11px; font-weight: 700; color: var(--w-ink);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .w-btn {
+    border: none; border-radius: 999px; height: 42px; width: 100%;
+    font-size: 13px; font-weight: 700; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .w-btn.primary { background: var(--w-primary); color: var(--w-on-primary); }
+  .w-btn.secondary { background: var(--w-canvas-soft); color: var(--w-ink); }
+  .w-btn.danger { background: var(--w-neg-bg); color: var(--w-neg-deep); }
+  .w-btn.sm { height: 32px; font-size: 11.5px; padding: 0 12px; width: auto; }
+  .w-btn.flex { flex: 1; }
+
+  .w-input {
+    height: 38px; border-radius: 11px; background: var(--w-canvas-subtle);
+    border: 1px solid var(--w-border); padding: 0 11px;
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 12px; color: var(--w-ink); margin-bottom: 9px;
+  }
+  .w-input.ph { color: var(--w-mute); }
+  .w-lbl { font-size: 11.5px; font-weight: 600; color: var(--w-ink); margin-bottom: 4px; }
+  .w-req { color: var(--w-neg); margin-left: 2px; }
+
+  .w-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .w-grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+  .w-grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .w-grid5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+
+  .w-photo {
+    height: 68px; border-radius: 11px; background: var(--w-canvas-subtle);
+    border: 1px dashed var(--w-mute); display: flex; flex-direction: column;
+    align-items: center; justify-content: center; font-size: 10px; color: var(--w-body); gap: 2px;
+  }
+  .w-photo.filled {
+    border-style: solid; border-color: var(--w-border);
+    background: linear-gradient(135deg, #163300, #2c5210); color: #9fe870; font-weight: 700;
+  }
+  .w-photo.doc {
+    border-style: solid; border-color: #c5edab;
+    background: #e2f6d5; color: #054d28; font-weight: 700;
+  }
+
+  .w-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 7px 0; border-bottom: 1px solid var(--w-divider); font-size: 12px;
+  }
+  .w-row:last-child { border-bottom: none; }
+  .w-k { color: var(--w-mute); }
+  .w-v { color: var(--w-ink); font-weight: 600; text-align: right; }
+
+  .w-tabs {
+    display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 6px;
+  }
+  .w-tabs::-webkit-scrollbar { display: none; }
+  .w-tab-chip {
+    padding: 5px 11px; border-radius: 999px; background: #fff; color: var(--w-body);
+    font-size: 11px; font-weight: 600; white-space: nowrap; cursor: pointer; border: none;
+  }
+  .w-tab-chip.active { background: var(--w-dark); color: var(--w-primary); }
+
+  .w-seg {
+    display: flex; background: #fff; border-radius: 999px; padding: 3px; margin-bottom: 10px;
+  }
+  .w-seg-btn {
+    flex: 1; height: 32px; border: none; background: transparent; border-radius: 999px;
+    font-size: 12px; font-weight: 700; color: var(--w-body); cursor: pointer;
+  }
+  .w-seg-btn.active { background: var(--w-dark); color: var(--w-primary); }
+
+  .w-search {
+    display: flex; align-items: center; gap: 6px; background: #fff;
+    border: 1px solid var(--w-border); border-radius: 999px; padding: 4px 5px 4px 12px; margin-bottom: 10px;
+  }
+  .w-search span { flex: 1; font-size: 11.5px; color: var(--w-mute); }
+  .w-search b {
+    background: var(--w-dark); color: var(--w-primary); font-size: 11px;
+    padding: 4px 12px; border-radius: 999px;
+  }
+
+  .w-footer-bar {
+    background: #fff; border-top: 1px solid var(--w-divider);
+    padding: 10px 14px 14px 14px; flex-shrink: 0;
+  }
+
+  /* Custom TabBar */
+  .wx-tabbar {
+    height: 58px; background: #fff; border-top: 1px solid #e4e8e1;
+    display: flex; align-items: center; justify-content: space-around; flex-shrink: 0;
+  }
+  .wx-tb-item {
+    flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px;
+    cursor: pointer; border: none; background: transparent; padding: 4px 0;
+  }
+  .wx-tb-pill {
+    width: 44px; height: 24px; border-radius: 999px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 800; color: var(--w-mute);
+  }
+  .wx-tb-item.active .wx-tb-pill { background: var(--w-primary); color: var(--w-ink); }
+  .wx-tb-lbl { font-size: 10px; color: var(--w-mute); font-weight: 600; }
+  .wx-tb-item.active .wx-tb-lbl { color: var(--w-ink); font-weight: 700; }
+
+  /* Timeline */
+  .tl-item { position: relative; padding-left: 16px; padding-bottom: 10px; border-left: 2px solid var(--w-border); margin-left: 5px; }
+  .tl-item:last-child { border-left-color: transparent; padding-bottom: 0; }
+  .tl-dot { position: absolute; left: -6px; top: 3px; width: 10px; height: 10px; border-radius: 50%; background: var(--w-pos); }
+  .tl-dot.info { background: var(--w-info); }
+  .tl-dot.dark { background: var(--w-dark); }
+</style>
+</head>
+<body>
+
+<div class="toolbar">
+  <div>
+    <div class="tb-title">YeaRent v2.0 微信小程序 — 全部 17 页高保真 UI 设计图</div>
+    <div class="tb-sub">Wise 风格体系（鼠尾草底 #e8ebe6 · 纯白大圆角卡片 · 深炭黑 KPI · 青柠绿 CTA #9fe870）· 点击手机内元素可交互跳转</div>
+  </div>
+  <div class="mode-switch">
+    <button id="btnInteractive" class="mode-btn active" onclick="setMode('interactive')">交互单屏预览</button>
+    <button id="btnGrid" class="mode-btn" onclick="setMode('grid')">全部 17 页平铺总览</button>
+  </div>
+</div>
+
+<!-- 交互单屏模式 -->
+<div id="stageInteractive" class="stage-interactive">
+  <div id="navPanel" class="nav-panel"></div>
+  <div class="preview-stage">
+    <div class="stage-caption">
+      <strong id="capTitle">首页工作台</strong>
+      <span id="capPath">pages/home/home</span>
+    </div>
+    <div class="phone-frame">
+      <div id="liveScreen" class="phone-screen"></div>
+    </div>
+  </div>
+</div>
+
+<!-- 17 页平铺总览模式 -->
+<div id="stageGrid" class="stage-grid"></div>
+
+<script>
+const PAGES = [
+  { id: 'home', group: '主包 (5页)', name: '首页工作台', path: 'pages/home/home', tab: 0 },
+  { id: 'orders', group: '主包 (5页)', name: '实时订单监控', path: 'pages/orders/orders', tab: 1 },
+  { id: 'stats', group: '主包 (5页)', name: '经营数据统计', path: 'pages/stats/stats', tab: 2 },
+  { id: 'profile', group: '主包 (5页)', name: '个人中心', path: 'pages/profile/profile', tab: 3 },
+  { id: 'auth-gate', group: '主包 (5页)', name: '门店认证窗口', path: 'pages/auth-gate/auth-gate' },
+
+  { id: 'garage', group: '车辆分包 (4页)', name: '我的车库', path: 'subPackages/car/garage' },
+  { id: 'car-add', group: '车辆分包 (4页)', name: '回收 / 入库', path: 'subPackages/car/car-add' },
+  { id: 'garage-detail', group: '车辆分包 (4页)', name: '车辆溯源详情', path: 'subPackages/car/garage-detail' },
+  { id: 'garage-edit', group: '车辆分包 (4页)', name: '编辑车辆', path: 'subPackages/car/garage-edit' },
+
+  { id: 'rental', group: '业务办理 (6页)', name: '二手车租赁', path: 'subPackages/business/rental' },
+  { id: 'renew', group: '业务办理 (6页)', name: '续租车辆', path: 'subPackages/business/renew' },
+  { id: 'settle', group: '业务办理 (6页)', name: '还车结算', path: 'subPackages/business/settle' },
+  { id: 'sale', group: '业务办理 (6页)', name: '二手车销售', path: 'subPackages/business/sale' },
+  { id: 'query-center', group: '业务办理 (6页)', name: '五维综合查询', path: 'subPackages/business/query-center' },
+  { id: 'operation-log', group: '业务办理 (6页)', name: '操作审计日志', path: 'subPackages/business/operation-log' },
+
+  { id: 'admin-home', group: '超管审核 (2页)', name: '超管工作台', path: 'subPackages/admin/admin-home' },
+  { id: 'admin-review', group: '超管审核 (2页)', name: '门店资质审核', path: 'subPackages/admin/admin-review' },
+];
+
+const uiState = {
+  current: 'home',
+  mode: 'interactive',
+  statsTab: 'week',
+  carAddMode: 'acquisition',
+  queryTab: 'car',
+  garageTab: 'all',
+  authState: 'unsubmitted',
+  adminTab: 'pending',
+};
+
+function chrome(title, sub, showBack, bodyHtml, footerHtml, tabIdx) {
+  const tabHtml = tabIdx !== undefined ? `
+    <div class="wx-tabbar">
+      ${[
+        { i: 0, p: 'home', icon: '首', t: '首页' },
+        { i: 1, p: 'orders', icon: '单', t: '订单' },
+        { i: 2, p: 'stats', icon: '统', t: '统计' },
+        { i: 3, p: 'profile', icon: '我', t: '我的' },
+      ].map(x => `
+        <button class="wx-tb-item ${tabIdx === x.i ? 'active' : ''}" onclick="go('${x.p}')">
+          <div class="wx-tb-pill">${x.icon}</div>
+          <span class="wx-tb-lbl">${x.t}</span>
+        </button>
+      `).join('')}
+    </div>` : '';
+
+  return `
+    <div class="wx-status"><span>09:41</span><span>5G · 100%</span></div>
+    <div class="wx-nav">
+      <div class="wx-nav-left">
+        ${showBack ? `<button class="wx-back" onclick="go('home')">‹</button>` : ''}
+        <div>
+          <div class="wx-title">${title}</div>
+          ${sub ? `<div class="wx-sub">${sub}</div>` : ''}
+        </div>
+      </div>
+      <div class="wx-capsule"><span>•••</span><span>|</span><span>◎</span></div>
+    </div>
+    <div class="wx-body">${bodyHtml}</div>
+    ${footerHtml ? `<div class="w-footer-bar">${footerHtml}</div>` : ''}
+    ${tabHtml}
+  `;
+}
+
+function renderScreen(id) {
+  switch (id) {
+    case 'home': return chrome('YeaRent', '青柠电瓶车综合门店', false, `
+      <div class="w-dark">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px;">
+          <div>
+            <div style="font-size:16px;font-weight:800;">青柠电瓶车综合门店</div>
+            <div style="font-size:10.5px;color:#9ba098;margin-top:2px;">二手电动车回收 · 租赁 · 销售台账</div>
+          </div>
+          <span class="w-pill pos"><i></i>已认证</span>
+        </div>
+        <div class="w-grid4" style="padding-bottom:11px;border-bottom:1px solid rgba(255,255,255,0.12);">
+          <div onclick="go('orders')" style="cursor:pointer;"><div style="font-size:24px;font-weight:800;color:#9fe870;" class="w-tab">12</div><div style="font-size:10px;color:#a3a8a0;">租赁中</div></div>
+          <div onclick="go('garage')" style="cursor:pointer;"><div style="font-size:24px;font-weight:800;" class="w-tab">8</div><div style="font-size:10px;color:#a3a8a0;">空闲在库</div></div>
+          <div onclick="go('orders')" style="cursor:pointer;"><div style="font-size:24px;font-weight:800;color:#ffd11a;" class="w-tab">2</div><div style="font-size:10px;color:#a3a8a0;">待结算</div></div>
+          <div onclick="go('stats')" style="cursor:pointer;"><div style="font-size:24px;font-weight:800;" class="w-tab">3</div><div style="font-size:10px;color:#a3a8a0;">今日租单</div></div>
+        </div>
+        <div style="margin-top:9px;font-size:10.5px;color:#9fe870;" class="w-tab">在库总数 25 辆 · 维修 1 · 已售出 2</div>
+      </div>
+
+      <div class="w-sec"><span class="w-sec-t">车辆与入库</span><span class="w-sec-s">回收建档 / 车库总览</span></div>
+      <div class="w-grid2" style="margin-bottom:10px;">
+        <div onclick="go('car-add')" style="background:#9fe870;border-radius:18px;padding:12px;cursor:pointer;">
+          <span style="background:#0e0f0c;color:#9fe870;font-size:9.5px;font-weight:700;padding:2px 8px;border-radius:999px;">主流程</span>
+          <div style="font-size:15px;font-weight:800;margin-top:10px;">回收 / 入库</div>
+          <div style="font-size:10.5px;color:#163300;margin-top:2px;">二手车回收与自有车</div>
+        </div>
+        <div onclick="go('garage')" style="background:#fff;border-radius:18px;padding:12px;cursor:pointer;">
+          <span style="background:#e8ebe6;color:#0e0f0c;font-size:9.5px;font-weight:700;padding:2px 8px;border-radius:999px;" class="w-tab">25 辆</span>
+          <div style="font-size:15px;font-weight:800;margin-top:10px;">我的车库</div>
+          <div style="font-size:10.5px;color:#454745;margin-top:2px;">5 态筛选与档案管理</div>
+        </div>
+      </div>
+
+      <div class="w-sec"><span class="w-sec-t">核心业务办理</span><span class="w-sec-s">选车自动带出车档</span></div>
+      <div class="w-grid2" style="margin-bottom:10px;">
+        <div class="w-card" style="margin:0;cursor:pointer;" onclick="go('rental')">
+          <div style="width:30px;height:30px;border-radius:50%;background:#e0f2fe;color:#075985;font-weight:800;display:flex;align-items:center;justify-content:center;margin-bottom:6px;">租</div>
+          <div style="font-size:13.5px;font-weight:800;">办理租赁</div>
+          <div style="font-size:10px;color:#868685;">选空闲车 · 人车合影</div>
+        </div>
+        <div class="w-card" style="margin:0;cursor:pointer;" onclick="go('renew')">
+          <div style="width:30px;height:30px;border-radius:50%;background:#e2f6d5;color:#054d28;font-weight:800;display:flex;align-items:center;justify-content:center;margin-bottom:6px;">续</div>
+          <div style="font-size:13.5px;font-weight:800;">办理续租</div>
+          <div style="font-size:10px;color:#868685;">按月/按天顺延租期</div>
+        </div>
+        <div class="w-card" style="margin:0;cursor:pointer;" onclick="go('settle')">
+          <div style="width:30px;height:30px;border-radius:50%;background:#0e0f0c;color:#9fe870;font-weight:800;display:flex;align-items:center;justify-content:center;margin-bottom:6px;">结</div>
+          <div style="font-size:13.5px;font-weight:800;">还车结算</div>
+          <div style="font-size:10px;color:#868685;">验车对照 · 释放车辆</div>
+        </div>
+        <div class="w-card" style="margin:0;cursor:pointer;" onclick="go('sale')">
+          <div style="width:30px;height:30px;border-radius:50%;background:#fff4cc;color:#8a4b00;font-weight:800;display:flex;align-items:center;justify-content:center;margin-bottom:6px;">售</div>
+          <div style="font-size:13.5px;font-weight:800;">二手车销售</div>
+          <div style="font-size:10px;color:#868685;">新车主与转让协议</div>
+        </div>
+      </div>
+
+      <div onclick="go('query-center')" style="background:#163300;color:#fff;border-radius:20px;padding:14px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;margin-bottom:10px;">
+        <div>
+          <div style="font-size:10px;color:#9fe870;font-weight:700;">全链路数据打通</div>
+          <div style="font-size:15px;font-weight:800;margin:2px 0 6px 0;">五维综合查询中心</div>
+          <div style="display:flex;gap:4px;flex-wrap:wrap;">
+            ${['车辆','原车主','新车主','出租','出售'].map(t=>`<span style="background:rgba(255,255,255,0.14);color:#e2f6d5;font-size:10px;padding:2px 7px;border-radius:999px;">${t}</span>`).join('')}
+          </div>
+        </div>
+        <div style="width:34px;height:34px;border-radius:50%;background:#9fe870;color:#0e0f0c;font-weight:800;font-size:16px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">→</div>
+      </div>
+    `, '', 0);
+
+    case 'orders': return chrome('在租监控', '按到期时间优先排序 · 每分钟刷新', false, `
+      <div class="w-dark" style="padding:12px 14px;display:flex;align-items:center;justify-content:space-between;">
+        <div><div style="font-size:20px;font-weight:800;color:#ffd11a;" class="w-tab">1</div><div style="font-size:10px;color:#a3a8a0;">待结算/超时</div></div>
+        <div style="width:1px;height:26px;background:rgba(255,255,255,0.15);"></div>
+        <div><div style="font-size:20px;font-weight:800;color:#9fe870;" class="w-tab">1</div><div style="font-size:10px;color:#a3a8a0;">正常租赁中</div></div>
+        <button class="w-btn sm" style="background:rgba(255,255,255,0.14);color:#fff;" onclick="go('query-center')">查历史 ›</button>
+      </div>
+
+      <div class="w-sec"><span class="w-sec-t">待结算（优先处理）</span><span class="w-sec-s">1 单</span></div>
+      <div class="w-card" style="border-left:5px solid #d03238;">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:9px;">
+          <div>
+            <div style="font-size:14px;font-weight:800;">台铃赤兔 N9</div>
+            <div style="margin-top:3px;"><span class="w-plate">粤B50912</span></div>
+          </div>
+          <span class="w-pill warn"><i></i>待结算</span>
+        </div>
+        <div style="background:#fdecec;border-radius:11px;padding:8px 11px;display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <span style="font-size:11px;color:#a72027;font-weight:600;">已超时</span>
+          <span style="font-size:14px;font-weight:800;color:#d03238;" class="w-tab">4小时18分钟</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:9px;">
+          <b>租客：张晓华</b><span style="color:#454745;" class="w-tab">13966778899</span>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="w-btn secondary sm flex" onclick="go('renew')">续租延期</button>
+          <button class="w-btn primary sm flex" onclick="go('settle')">还车结算</button>
+        </div>
+      </div>
+
+      <div class="w-sec"><span class="w-sec-t">租赁中</span><span class="w-sec-s">1 单</span></div>
+      <div class="w-card" style="border-left:5px solid #0284c7;">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:9px;">
+          <div>
+            <div style="font-size:14px;font-weight:800;">爱玛指挥官 Pro</div>
+            <div style="margin-top:3px;"><span class="w-plate">粤B66108</span></div>
+          </div>
+          <span class="w-pill info"><i></i>租赁中</span>
+        </div>
+        <div style="background:#f4f6f3;border-radius:11px;padding:8px 11px;display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <span style="font-size:11px;color:#454745;font-weight:600;">剩余可用</span>
+          <span style="font-size:14px;font-weight:800;color:#0e0f0c;" class="w-tab">24天23小时</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:9px;">
+          <b>租客：李明</b><span style="color:#454745;" class="w-tab">13822334455</span>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="w-btn secondary sm flex" onclick="go('renew')">办理续租</button>
+          <button class="w-btn primary sm flex" onclick="go('settle')">提前结算</button>
+        </div>
+      </div>
+    `, '', 1);
+
+    case 'stats': {
+      const st = uiState.statsTab;
+      const body = st === 'today' ? `
+        <div class="w-dark">
+          <div style="font-size:10.5px;color:#9fe870;font-weight:700;">车辆 5 态实时分布</div>
+          <div style="font-size:28px;font-weight:800;margin:4px 0 12px 0;" class="w-tab">25 <span style="font-size:12px;color:#a3a8a0;font-weight:500;">辆在册</span></div>
+          <div class="w-grid5" style="padding-top:10px;border-top:1px solid rgba(255,255,255,0.12);text-align:center;">
+            <div><div style="font-size:17px;font-weight:800;color:#9fe870;">8</div><div style="font-size:9.5px;color:#a3a8a0;">空闲</div></div>
+            <div><div style="font-size:17px;font-weight:800;color:#38c8ff;">12</div><div style="font-size:9.5px;color:#a3a8a0;">租赁中</div></div>
+            <div><div style="font-size:17px;font-weight:800;color:#ffd11a;">2</div><div style="font-size:9.5px;color:#a3a8a0;">待结算</div></div>
+            <div><div style="font-size:17px;font-weight:800;color:#a3a8a0;">1</div><div style="font-size:9.5px;color:#a3a8a0;">维修</div></div>
+            <div><div style="font-size:17px;font-weight:800;">2</div><div style="font-size:9.5px;color:#a3a8a0;">已售出</div></div>
+          </div>
+        </div>
+        <div class="w-card">
+          <div class="w-sec"><span class="w-sec-t">今日业务动态</span></div>
+          <div class="w-grid2">
+            <div style="background:#f4f6f3;border-radius:14px;padding:11px;"><div style="font-size:20px;font-weight:800;" class="w-tab">3</div><div style="font-size:10.5px;color:#454745;">今日租单</div></div>
+            <div style="background:#f4f6f3;border-radius:14px;padding:11px;"><div style="font-size:20px;font-weight:800;" class="w-tab">+2</div><div style="font-size:10.5px;color:#454745;">今日回收/入库</div></div>
+            <div style="background:#f4f6f3;border-radius:14px;padding:11px;"><div style="font-size:20px;font-weight:800;" class="w-tab">1</div><div style="font-size:10.5px;color:#454745;">今日售出</div></div>
+            <div style="background:#f4f6f3;border-radius:14px;padding:11px;"><div style="font-size:20px;font-weight:800;color:#868685;" class="w-tab">0</div><div style="font-size:10.5px;color:#454745;">今日删除</div></div>
+          </div>
+        </div>` : `
+        <div class="w-card">
+          <div class="w-sec"><span class="w-sec-t">${st === 'week' ? '本周租赁趋势' : '本月租赁趋势（31天）'}</span><span class="w-sec-s">${st === 'week' ? '累计 14 单' : '累计 48 单'}</span></div>
+          <svg viewBox="0 0 300 130" style="width:100%;height:auto;display:block;">
+            <defs><linearGradient id="wg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#9fe870" stop-opacity="0.55"/><stop offset="100%" stop-color="#9fe870" stop-opacity="0.03"/></linearGradient></defs>
+            <line x1="24" y1="20" x2="288" y2="20" stroke="#eef0ec"/><line x1="24" y1="55" x2="288" y2="55" stroke="#eef0ec"/><line x1="24" y1="90" x2="288" y2="90" stroke="#eef0ec"/>
+            <path d="M24,95 C55,95 68,45 100,48 C132,51 146,72 178,34 C210,18 238,48 288,28 L288,108 L24,108 Z" fill="url(#wg)"/>
+            <path d="M24,95 C55,95 68,45 100,48 C132,51 146,72 178,34 C210,18 238,48 288,28" fill="none" stroke="#163300" stroke-width="2.5"/>
+            <circle cx="100" cy="48" r="4" fill="#9fe870" stroke="#0e0f0c" stroke-width="1.8"/>
+            <circle cx="178" cy="34" r="4.5" fill="#9fe870" stroke="#0e0f0c" stroke-width="1.8"/>
+            <circle cx="288" cy="28" r="4" fill="#9fe870" stroke="#0e0f0c" stroke-width="1.8"/>
+            <rect x="148" y="4" width="60" height="22" rx="7" fill="#0e0f0c"/>
+            <text x="178" y="18" text-anchor="middle" fill="#9fe870" font-size="9.5" font-weight="700">${st === 'week' ? '周四 · 4单' : '15日 · 5单'}</text>
+            <text x="24" y="122" fill="#454745" font-size="9">${st === 'week' ? '周一' : '1日'}</text>
+            <text x="150" y="122" fill="#454745" font-size="9">${st === 'week' ? '周四' : '15日'}</text>
+            <text x="272" y="122" fill="#454745" font-size="9">${st === 'week' ? '周日' : '31日'}</text>
+          </svg>
+        </div>
+        <div class="w-card">
+          <div class="w-sec"><span class="w-sec-t">${st === 'week' ? '本周资产变动' : '本月资产变动'}</span></div>
+          <div class="w-grid3">
+            <div style="background:#f4f6f3;border-radius:12px;padding:10px;"><div style="font-size:18px;font-weight:800;">+${st === 'week' ? 4 : 11}</div><div style="font-size:10px;color:#454745;">新增/回收</div></div>
+            <div style="background:#f4f6f3;border-radius:12px;padding:10px;"><div style="font-size:18px;font-weight:800;">${st === 'week' ? 2 : 6}</div><div style="font-size:10px;color:#454745;">售出车辆</div></div>
+            <div style="background:#f4f6f3;border-radius:12px;padding:10px;"><div style="font-size:18px;font-weight:800;color:#868685;">1</div><div style="font-size:10px;color:#454745;">已删除</div></div>
+          </div>
+        </div>
+        ${st === 'month' ? `<div class="w-card">
+          <div class="w-sec"><span class="w-sec-t">热门出租车型 TOP5</span></div>
+          <div class="w-row"><span style="font-weight:700;">1. 雅迪冠能 DT3</span><span style="color:#163300;font-weight:800;">16 次</span></div>
+          <div class="w-row"><span style="font-weight:700;">2. 爱玛指挥官 Pro</span><span style="color:#163300;font-weight:800;">12 次</span></div>
+          <div class="w-row"><span style="font-weight:700;">3. 台铃赤兔 N9</span><span style="color:#163300;font-weight:800;">9 次</span></div>
+        </div>` : ''}`;
+
+      return chrome('数据统计', '车辆 · 回收 · 出租 · 售出看板（不含金额）', false, `
+        <div class="w-seg">
+          <button class="w-seg-btn ${st === 'today' ? 'active' : ''}" onclick="setStatsTab('today')">今日</button>
+          <button class="w-seg-btn ${st === 'week' ? 'active' : ''}" onclick="setStatsTab('week')">本周</button>
+          <button class="w-seg-btn ${st === 'month' ? 'active' : ''}" onclick="setStatsTab('month')">本月</button>
+        </div>
+        ${body}
+      `, '', 2);
+    }
+
+    case 'profile': return chrome('我的', '门店资料与业务留痕', false, `
+      <div class="w-card" style="display:flex;align-items:center;gap:12px;">
+        <div style="width:58px;height:58px;border-radius:50%;background:#0e0f0c;color:#9fe870;font-size:22px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;">店</div>
+        <div>
+          <div style="font-size:16px;font-weight:800;">青柠电瓶车行 <span style="font-size:10px;background:#e8ebe6;padding:2px 7px;border-radius:999px;font-weight:600;">改名</span></div>
+          <div style="margin-top:5px;display:flex;align-items:center;gap:6px;"><span class="w-pill pos"><i></i>已认证</span><span style="font-size:11px;color:#868685;">南山区粤海街道</span></div>
+        </div>
+      </div>
+      <div class="w-card">
+        <div class="w-sec"><span class="w-sec-t">门店认证与基础信息</span><span style="font-size:11px;font-weight:700;color:#163300;">维护信息 ›</span></div>
+        <div class="w-row"><span class="w-k">门店区域</span><span class="w-v">广东省 深圳市 南山区</span></div>
+        <div class="w-row"><span class="w-k">街道/乡镇</span><span class="w-v">粤海街道高新南一道18号</span></div>
+        <div class="w-row"><span class="w-k">填报人</span><span class="w-v w-tab">陈志强 · 13800138001</span></div>
+        <div class="w-row"><span class="w-k">认证法人</span><span class="w-v w-tab">陈志强 · 13800138001</span></div>
+      </div>
+      <div class="w-card" style="padding:4px 14px;">
+        <div class="w-row" style="cursor:pointer;" onclick="go('query-center')"><div><b>五维综合查询中心</b><div style="font-size:10px;color:#868685;">车辆/原车主/新车主/出租/出售</div></div><span>›</span></div>
+        <div class="w-row" style="cursor:pointer;" onclick="go('operation-log')"><div><b>全流程操作日志</b><div style="font-size:10px;color:#868685;">按动作类型、关键词与日期追溯</div></div><span>›</span></div>
+      </div>
+      <div class="w-card">
+        <div class="w-sec"><span class="w-sec-t">演示模式 · 全角色体验</span></div>
+        <div style="display:flex;gap:8px;">
+          <button class="w-btn secondary sm flex" onclick="go('auth-gate')">未认证窗口</button>
+          <button class="w-btn primary sm flex" onclick="go('admin-home')">超管审核端</button>
+        </div>
+      </div>
+    `, '', 3);
+
+    case 'auth-gate': return chrome('门店资质认证', '未认证门店专属准入窗口', true, `
+      <div class="w-green">
+        <div style="font-size:13.5px;font-weight:800;margin-bottom:3px;">完成一次认证，解锁全部门店功能</div>
+        <div style="font-size:11px;">提交门店基础信息、营业执照与法人身份证，超级管理员通过后即刻解锁业务功能。</div>
+      </div>
+      <div class="w-card">
+        <div class="w-sec"><span class="w-sec-t">一、门店基础信息</span><span class="w-sec-s">填报时间自动生成</span></div>
+        <div class="w-lbl">门店名称<span class="w-req">*</span></div>
+        <div class="w-input ph">请输入门店名称</div>
+        <div class="w-lbl">门店区域（省/市/区）<span class="w-req">*</span></div>
+        <div class="w-input"><span>广东省 / 深圳市 / 南山区</span><span>›</span></div>
+        <div class="w-lbl">街道 / 乡镇与详细地址<span class="w-req">*</span></div>
+        <div class="w-input ph">请输入具体街道/乡镇及门牌号</div>
+        <div class="w-grid2">
+          <div><div class="w-lbl">填报人姓名<span class="w-req">*</span></div><div class="w-input ph">真实姓名</div></div>
+          <div><div class="w-lbl">填报人手机<span class="w-req">*</span></div><div class="w-input ph">11位手机号</div></div>
+        </div>
+      </div>
+      <div class="w-card">
+        <div class="w-sec"><span class="w-sec-t">二、营业执照与法人核验</span></div>
+        <div class="w-lbl">营业执照照片<span class="w-req">*</span></div>
+        <div class="w-photo" style="margin-bottom:8px;"><b>+</b><span>拍摄或选择营业执照</span></div>
+        <div class="w-grid2">
+          <div><div class="w-lbl">法人姓名<span class="w-req">*</span></div><div class="w-input ph">法人姓名</div></div>
+          <div><div class="w-lbl">法人电话<span class="w-req">*</span></div><div class="w-input ph">11位手机</div></div>
+        </div>
+        <div class="w-grid2">
+          <div class="w-photo"><b>+</b><span>身份证正面</span></div>
+          <div class="w-photo"><b>+</b><span>身份证反面</span></div>
+        </div>
+      </div>
+    `, `<button class="w-btn primary" onclick="go('admin-review')">提交门店认证审核（通知超管）</button>`);
+
+    case 'garage': return chrome('我的车库', '5 态车辆档案管理', true, `
+      <div class="w-search"><span>搜车牌号 / 车架号 / 车款名</span><b>搜索</b></div>
+      <div class="w-tabs">
+        <button class="w-tab-chip active">全部 5</button>
+        <button class="w-tab-chip">空闲 1</button>
+        <button class="w-tab-chip">租赁中 1</button>
+        <button class="w-tab-chip">待结算 1</button>
+        <button class="w-tab-chip">维修中 1</button>
+        <button class="w-tab-chip">已售出 1</button>
+      </div>
+
+      <div class="w-card">
+        <div style="display:flex;gap:10px;margin-bottom:10px;cursor:pointer;" onclick="go('garage-detail')">
+          <div class="w-photo filled" style="width:76px;height:76px;flex-shrink:0;">YADEA</div>
+          <div style="flex:1;min-width:0;">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <b style="font-size:14px;">雅迪冠能 DT3</b>
+              <span class="w-pill pos"><i></i>空闲在库</span>
+            </div>
+            <div style="margin:4px 0;"><span class="w-plate">粤B88201</span> <span style="font-size:10px;background:#e2f6d5;color:#054d28;padding:2px 6px;border-radius:999px;font-weight:700;">回收车</span></div>
+            <div style="font-size:10.5px;color:#868685;" class="w-tab">车架号：YD202604010018 · 60V锂电</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="w-btn primary sm" onclick="go('rental')">租赁</button>
+          <button class="w-btn secondary sm" onclick="go('sale')">出售</button>
+          <button class="w-btn secondary sm" onclick="go('garage-edit')">编辑</button>
+          <button class="w-btn danger sm">删除</button>
+        </div>
+      </div>
+
+      <div class="w-card">
+        <div style="display:flex;gap:10px;margin-bottom:10px;cursor:pointer;" onclick="go('garage-detail')">
+          <div class="w-photo filled" style="width:76px;height:76px;flex-shrink:0;background:#1e293b;color:#fde68a;">F90</div>
+          <div style="flex:1;min-width:0;">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <b style="font-size:14px;">九号 F90</b>
+              <span class="w-pill dark"><i></i>已售出</span>
+            </div>
+            <div style="margin:4px 0;"><span class="w-plate">粤B90188</span> <span style="font-size:10px;color:#868685;">终态锁定 · 永久留档</span></div>
+            <div style="font-size:10.5px;color:#868685;">新车主：陈海涛 · 南山区</div>
+          </div>
+        </div>
+        <button class="w-btn secondary sm" style="width:100%;" onclick="go('garage-detail')">查看全链路溯源详情</button>
+      </div>
+    `, `<button class="w-btn primary" onclick="go('car-add')">+ 新增车辆 / 二手车回收建档</button>`);
+
+    case 'car-add': {
+      const isAcq = uiState.carAddMode === 'acquisition';
+      return chrome('车辆入库', isAcq ? '二手车回收建档（主流程）' : '门店自有车快捷入库', true, `
+        <div class="w-seg">
+          <button class="w-seg-btn ${isAcq ? 'active' : ''}" onclick="setCarAddMode('acquisition')">二手车回收建档</button>
+          <button class="w-seg-btn ${!isAcq ? 'active' : ''}" onclick="setCarAddMode('self_owned')">门店自有车入库</button>
+        </div>
+        <div class="w-card">
+          <div class="w-sec"><span class="w-sec-t">车辆基本信息</span><span class="w-sec-s">同店车牌唯一</span></div>
+          <div class="w-grid2">
+            <div><div class="w-lbl">车款名<span class="w-req">*</span></div><div class="w-input ph">如 雅迪DT3</div></div>
+            <div><div class="w-lbl">品牌${isAcq ? '<span class="w-req">*</span>' : ''}</div><div class="w-input ph">如 雅迪</div></div>
+          </div>
+          <div class="w-grid2">
+            <div><div class="w-lbl">牌照号<span class="w-req">*</span></div><div class="w-input ph">如 粤B88201</div></div>
+            <div><div class="w-lbl">车架号${isAcq ? '<span class="w-req">*</span>' : ''}</div><div class="w-input ph">车架钢印号</div></div>
+          </div>
+        </div>
+        <div class="w-card">
+          <div class="w-sec"><span class="w-sec-t">车辆影像与号码拍照</span></div>
+          <div class="w-grid3" style="margin-bottom:8px;">
+            <div class="w-photo"><b>+</b><span>车前照${isAcq ? '*' : ''}</span></div>
+            <div class="w-photo"><b>+</b><span>车侧照${isAcq ? '*' : ''}</span></div>
+            <div class="w-photo"><b>+</b><span>车后照${isAcq ? '*' : ''}</span></div>
+          </div>
+          <div class="w-grid2">
+            <div class="w-photo"><b>+</b><span>车架号照片${isAcq ? '*' : ''}</span></div>
+            <div class="w-photo"><b>+</b><span>牌照号照片${isAcq ? '*' : ''}</span></div>
+          </div>
+        </div>
+        ${isAcq ? `<div class="w-card">
+          <div class="w-sec"><span class="w-sec-t">原车主与合法来源凭证</span></div>
+          <div class="w-grid2">
+            <div><div class="w-lbl">原车主姓名<span class="w-req">*</span></div><div class="w-input ph">登记人姓名</div></div>
+            <div><div class="w-lbl">原车主电话<span class="w-req">*</span></div><div class="w-input ph">11位手机</div></div>
+          </div>
+          <div class="w-grid2" style="margin-bottom:8px;">
+            <div class="w-photo"><b>+</b><span>原车主身份证正*</span></div>
+            <div class="w-photo"><b>+</b><span>原车主身份证反*</span></div>
+          </div>
+          <div class="w-grid2">
+            <div class="w-photo"><b>+</b><span>转让协议(车主-门店)*</span></div>
+            <div class="w-photo"><b>+</b><span>合法来源承诺书*</span></div>
+          </div>
+        </div>` : `<div class="w-green"><div style="font-size:11.5px;">自有车模式已隐藏原车主与协议项，仅需填写车款名与牌照号即可快速入库。</div></div>`}
+      `, `<button class="w-btn primary" onclick="go('garage')">确认提交入库</button>`);
+    }
+
+    case 'garage-detail': return chrome('车辆溯源详情', '前世今生全链路时间轴', true, `
+      <div class="w-card">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;">
+          <div>
+            <div style="font-size:16px;font-weight:800;">九号 F90</div>
+            <div style="margin-top:4px;"><span class="w-plate">粤B90188</span> <span style="font-size:11px;color:#868685;margin-left:4px;">九号 · 战斗灰</span></div>
+          </div>
+          <span class="w-pill dark"><i></i>已售出</span>
+        </div>
+        <div class="w-grid3" style="margin-bottom:10px;">
+          <div class="w-photo filled" style="height:54px;">前照</div>
+          <div class="w-photo filled" style="height:54px;">侧照</div>
+          <div class="w-photo filled" style="height:54px;">后照</div>
+        </div>
+        <div class="w-row"><span class="w-k">车架号</span><span class="w-v w-tab">NB202512210099</span></div>
+        <div class="w-row"><span class="w-k">电池型号</span><span class="w-v">48V 25Ah 锂电</span></div>
+      </div>
+
+      <div class="w-card">
+        <div class="w-sec"><span class="w-sec-t">全生命周期溯源时间轴</span></div>
+        <div class="tl-item">
+          <div class="tl-dot"></div>
+          <div style="font-size:11.5px;font-weight:800;color:#054d28;">① 回收建档 · 2026-11-18</div>
+          <div style="font-size:11px;color:#454745;margin:3px 0;">原车主：赵伟 · 13712345678</div>
+          <div class="w-grid3"><div class="w-photo doc" style="height:40px;">身份证</div><div class="w-photo doc" style="height:40px;">转让协议</div><div class="w-photo doc" style="height:40px;">承诺书</div></div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot info"></div>
+          <div style="font-size:11.5px;font-weight:800;color:#075985;">② 出租记录（1 次 · 已结算）</div>
+          <div style="font-size:11px;color:#454745;margin:3px 0;">租客：周杰 · 15天 · 车况完好归还</div>
+          <div class="w-grid2"><div class="w-photo filled" style="height:40px;">人车合影</div><div class="w-photo doc" style="height:40px;">还车照</div></div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot dark"></div>
+          <div style="font-size:11.5px;font-weight:800;color:#0e0f0c;">③ 售出归档 · 2026-12-20</div>
+          <div style="font-size:11px;color:#454745;margin:3px 0;">新车主：陈海涛 · 13511223344</div>
+          <div style="font-size:10.5px;color:#868685;margin-bottom:4px;">使用区域：南山区西丽街道留仙大道118号</div>
+          <div class="w-grid2"><div class="w-photo doc" style="height:40px;">新车主证</div><div class="w-photo doc" style="height:40px;">门店协议</div></div>
+        </div>
+      </div>
+    `, '');
+
+    case 'garage-edit': return chrome('编辑车辆', '仅未售出车辆允许修改', true, `
+      <div class="w-card">
+        <div class="w-sec"><span class="w-sec-t">基础档案修改</span><span class="w-pill pos"><i></i>空闲在库</span></div>
+        <div class="w-grid2">
+          <div><div class="w-lbl">车款名<span class="w-req">*</span></div><div class="w-input">雅迪冠能 DT3</div></div>
+          <div><div class="w-lbl">品牌</div><div class="w-input">雅迪</div></div>
+        </div>
+        <div class="w-grid2">
+          <div><div class="w-lbl">牌照号<span class="w-req">*</span></div><div class="w-input w-tab">粤B88201</div></div>
+          <div><div class="w-lbl">车架号</div><div class="w-input w-tab">YD202604010018</div></div>
+        </div>
+        <div class="w-grid2">
+          <div><div class="w-lbl">颜色</div><div class="w-input">松石绿</div></div>
+          <div><div class="w-lbl">电池型号</div><div class="w-input">60V 20Ah</div></div>
+        </div>
+      </div>
+      <div class="w-card">
+        <div class="w-sec"><span class="w-sec-t">车辆影像更新（增量上传）</span></div>
+        <div class="w-grid3">
+          <div class="w-photo filled">前照</div>
+          <div class="w-photo filled">侧照</div>
+          <div class="w-photo filled">后照</div>
+        </div>
+      </div>
+    `, `<button class="w-btn primary" onclick="go('garage')">保存修改</button>`);
+
+    case 'rental': return chrome('办理租赁', '自动带出车档 · 不涉及金额与支付', true, `
+      <div class="w-card">
+        <div class="w-sec"><span class="w-sec-t">已选车辆档案（自动带出）</span><span class="w-pill pos"><i></i>空闲</span></div>
+        <div style="display:flex;justify-content:space-between;margin-bottom:8px;"><b>雅迪冠能 DT3 · 雅迪</b><span class="w-plate">粤B88201</span></div>
+        <div class="w-grid4">
+          <div class="w-photo filled" style="height:48px;font-size:9px;">前照</div>
+          <div class="w-photo filled" style="height:48px;font-size:9px;">侧照</div>
+          <div class="w-photo doc" style="height:48px;font-size:9px;">车架照</div>
+          <div class="w-photo doc" style="height:48px;font-size:9px;">牌照照</div>
+        </div>
+      </div>
+
+      <div class="w-card">
+        <div class="w-sec"><span class="w-sec-t">租客合规信息</span></div>
+        <div class="w-grid2">
+          <div><div class="w-lbl">租客姓名<span class="w-req">*</span></div><div class="w-input ph">真实姓名</div></div>
+          <div><div class="w-lbl">联系电话<span class="w-req">*</span></div><div class="w-input ph">11位手机</div></div>
+        </div>
+        <div class="w-grid2" style="margin-bottom:8px;">
+          <div class="w-photo"><b>+</b><span>身份证正面*</span></div>
+          <div class="w-photo"><b>+</b><span>身份证反面*</span></div>
+        </div>
+        <div class="w-lbl">人车合影照片<span class="w-req">*</span> <span style="font-size:10px;background:#e2f6d5;color:#054d28;padding:1px 6px;border-radius:999px;">核心合规留档</span></div>
+        <div class="w-photo" style="height:76px;"><b>+</b><span>拍摄租客与车辆同框合影</span></div>
+      </div>
+
+      <div class="w-card">
+        <div class="w-sec"><span class="w-sec-t">租赁时间（按月 / 按天）</span></div>
+        <div class="w-grid3" style="margin-bottom:8px;">
+          <div style="height:34px;border-radius:10px;background:#f4f6f3;display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:600;">7天</div>
+          <div style="height:34px;border-radius:10px;background:#f4f6f3;display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:600;">15天</div>
+          <div style="height:34px;border-radius:10px;background:#0e0f0c;color:#9fe870;display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:700;">1个月</div>
+          <div style="height:34px;border-radius:10px;background:#f4f6f3;display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:600;">3个月</div>
+          <div style="height:34px;border-radius:10px;background:#f4f6f3;display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:600;">6个月</div>
+          <div style="height:34px;border-radius:10px;background:#f4f6f3;display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:600;">自定义</div>
+        </div>
+        <div style="background:#e2f6d5;border-radius:11px;padding:9px 12px;display:flex;justify-content:space-between;font-size:11.5px;">
+          <span style="color:#163300;font-weight:600;">自动生成结束时间</span>
+          <b class="w-tab">2027-01-28 09:41</b>
+        </div>
+      </div>
+    `, `<button class="w-btn primary" onclick="go('orders')">确认办理租赁（并订阅到期提醒）</button>`);
+
+    case 'renew': return chrome('续租车辆', '续租自动恢复租赁中状态', true, `
+      <div class="w-red">
+        <div style="font-size:11px;font-weight:700;">已超时 4小时18分钟</div>
+        <div style="font-size:10.5px;margin-top:2px;">提交续租后，车辆将自动由「待结算」恢复为「租赁中」。</div>
+      </div>
+      <div class="w-card">
+        <div style="display:flex;justify-content:space-between;margin-bottom:6px;"><b>台铃赤兔 N9</b><span class="w-plate">粤B50912</span></div>
+        <div class="w-row"><span class="w-k">当前租客</span><span class="w-v w-tab">张晓华 · 13966778899</span></div>
+        <div class="w-row"><span class="w-k">原到期时间</span><span class="w-v w-tab">2026-12-27 20:00</span></div>
+      </div>
+      <div class="w-card">
+        <div class="w-sec"><span class="w-sec-t">选择续租时长</span></div>
+        <div class="w-grid3" style="margin-bottom:8px;">
+          <div style="height:34px;border-radius:10px;background:#f4f6f3;display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:600;">7天</div>
+          <div style="height:34px;border-radius:10px;background:#0e0f0c;color:#9fe870;display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:700;">1个月</div>
+          <div style="height:34px;border-radius:10px;background:#f4f6f3;display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:600;">3个月</div>
+        </div>
+        <div style="background:#e2f6d5;border-radius:11px;padding:9px 12px;display:flex;justify-content:space-between;font-size:11.5px;">
+          <span style="color:#163300;font-weight:600;">顺延后新到期时间</span>
+          <b class="w-tab">2027-01-27 20:00</b>
+        </div>
+      </div>
+    `, `<button class="w-btn primary" onclick="go('orders')">确认续租</button>`);
+
+    case 'settle': return chrome('还车结算', '对照车况留档 · 释放车辆回空闲', true, `
+      <div class="w-card">
+        <div style="display:flex;justify-content:space-between;margin-bottom:6px;"><b>台铃赤兔 N9</b><span class="w-plate">粤B50912</span></div>
+        <div class="w-row"><span class="w-k">租客信息</span><span class="w-v w-tab">张晓华 · 13966778899</span></div>
+        <div class="w-row"><span class="w-k">本次租赁周期</span><span class="w-v w-tab">共 1 笔（10天）</span></div>
+      </div>
+      <div class="w-card">
+        <div class="w-sec"><span class="w-sec-t">租出留档对照（点击核验车损）</span></div>
+        <div class="w-grid3">
+          <div class="w-photo filled" style="height:56px;">人车合影</div>
+          <div class="w-photo filled" style="height:56px;">租出照1</div>
+          <div class="w-photo filled" style="height:56px;">租出照2</div>
+        </div>
+      </div>
+      <div class="w-card">
+        <div class="w-sec"><span class="w-sec-t">还车验车照片（选填 · 最多6张）</span></div>
+        <div class="w-grid3" style="margin-bottom:8px;">
+          <div class="w-photo"><b>+</b><span>上传验车照</span></div>
+        </div>
+        <div class="w-lbl">还车与配件归还备注（选填）</div>
+        <div class="w-input ph" style="height:54px;align-items:flex-start;padding-top:8px;">记录车况、电池、头盔、充电器归还情况...</div>
+      </div>
+    `, `<button class="w-btn primary" onclick="go('garage')">确认还车结算 · 释放车辆</button>`);
+
+    case 'sale': return chrome('二手车销售录入', '售出后车辆永久锁定为已售出', true, `
+      <div class="w-card">
+        <div class="w-sec"><span class="w-sec-t">待售车辆档案（自动带出）</span><span class="w-pill pos"><i></i>空闲</span></div>
+        <div style="display:flex;justify-content:space-between;margin-bottom:8px;"><b>雅迪冠能 DT3</b><span class="w-plate">粤B88201</span></div>
+        <div class="w-grid4">
+          <div class="w-photo filled" style="height:46px;font-size:9px;">前照</div>
+          <div class="w-photo filled" style="height:46px;font-size:9px;">侧照</div>
+          <div class="w-photo doc" style="height:46px;font-size:9px;">车架照</div>
+          <div class="w-photo doc" style="height:46px;font-size:9px;">牌照照</div>
+        </div>
+      </div>
+      <div class="w-card">
+        <div class="w-sec"><span class="w-sec-t">新车主与过户信息</span></div>
+        <div class="w-grid2">
+          <div><div class="w-lbl">新车主姓名<span class="w-req">*</span></div><div class="w-input ph">买车人姓名</div></div>
+          <div><div class="w-lbl">联系电话<span class="w-req">*</span></div><div class="w-input ph">11位手机</div></div>
+        </div>
+        <div class="w-lbl">使用区域（省/市/区）与详细住址<span class="w-req">*</span></div>
+        <div class="w-input"><span>广东省 / 深圳市 / 南山区</span><span>›</span></div>
+        <div class="w-input ph">请输入具体居住地或车辆使用区域</div>
+        <div class="w-grid2" style="margin-bottom:8px;">
+          <div class="w-photo"><b>+</b><span>新车主身份证正*</span></div>
+          <div class="w-photo"><b>+</b><span>新车主身份证反*</span></div>
+        </div>
+        <div class="w-lbl">转让协议（门店与新车主）<span class="w-req">*</span></div>
+        <div class="w-photo" style="height:64px;"><b>+</b><span>拍照上传门店转让协议（可多张）</span></div>
+      </div>
+    `, `<button class="w-btn primary" onclick="go('garage-detail')">确认售出并锁定车辆档案</button>`);
+
+    case 'query-center': {
+      const qt = uiState.queryTab;
+      const cards = {
+        car: `<div class="w-card" onclick="go('garage-detail')" style="cursor:pointer;">
+          <div style="display:flex;justify-content:space-between;margin-bottom:6px;"><b>九号 F90</b><span class="w-pill dark"><i></i>已售出</span></div>
+          <div style="margin-bottom:6px;"><span class="w-plate">粤B90188</span> <span style="font-size:10.5px;color:#868685;">回收车 · NB202512210099</span></div>
+          <div style="font-size:11px;color:#163300;font-weight:700;">点击穿透查看：回收来源 → 租赁 → 售出时间轴 ›</div>
+        </div>`,
+        origin: `<div class="w-card">
+          <div style="display:flex;justify-content:space-between;margin-bottom:4px;"><b>原车主：王建国</b><span class="w-tab" style="font-size:11.5px;color:#454745;">13611112222</span></div>
+          <div style="font-size:11px;color:#868685;margin-bottom:8px;">回收车辆：雅迪冠能 DT3 [粤B88201]</div>
+          <div class="w-grid3"><div class="w-photo doc" style="height:44px;">身份证</div><div class="w-photo doc" style="height:44px;">转让协议</div><div class="w-photo doc" style="height:44px;">承诺书</div></div>
+        </div>`,
+        buyer: `<div class="w-card">
+          <div style="display:flex;justify-content:space-between;margin-bottom:4px;"><b>新车主：陈海涛</b><span class="w-tab" style="font-size:11.5px;color:#454745;">13511223344</span></div>
+          <div style="font-size:11px;color:#454745;margin-bottom:6px;">区域：南山区西丽街道留仙大道118号</div>
+          <div style="font-size:11px;color:#868685;margin-bottom:8px;">所购车辆：九号 F90 [粤B90188]</div>
+          <div class="w-grid2"><div class="w-photo doc" style="height:44px;">新车主证</div><div class="w-photo doc" style="height:44px;">门店转让协议</div></div>
+        </div>`,
+        rental: `<div class="w-card">
+          <div style="display:flex;justify-content:space-between;margin-bottom:5px;"><b>爱玛指挥官 Pro</b><span class="w-pill info"><i></i>租赁中</span></div>
+          <div style="font-size:11px;color:#454745;margin-bottom:6px;">租客：李明 · 13822334455 · 租期 1个月</div>
+          <div class="w-grid2"><div class="w-photo filled" style="height:44px;">人车合影</div><div class="w-photo doc" style="height:44px;">租客证件</div></div>
+        </div>`,
+        sale: `<div class="w-card">
+          <div style="display:flex;justify-content:space-between;margin-bottom:5px;"><b>九号 F90 · 粤B90188</b><span class="w-pill dark"><i></i>已售出</span></div>
+          <div style="font-size:11px;color:#454745;margin-bottom:6px;">买家：陈海涛 · 2026-12-20 售出</div>
+          <div class="w-photo doc" style="height:44px;">门店与新车主转让协议</div>
+        </div>`,
+      };
+      return chrome('五维综合查询', '全链路数据打通 · 一键溯源', true, `
+        <div class="w-tabs">
+          ${[
+            ['car','车辆信息'],['origin','原车主'],['buyer','新车主'],['rental','出租信息'],['sale','出售信息']
+          ].map(([k,l])=>`<button class="w-tab-chip ${qt===k?'active':''}" onclick="setQueryTab('${k}')">${l}</button>`).join('')}
+        </div>
+        <div class="w-search"><span>搜车牌号 / 车架号 / 姓名 / 手机</span><b>搜索</b></div>
+        <div class="w-grid2" style="margin-bottom:10px;">
+          <div class="w-input ph" style="margin:0;height:34px;">起始日期</div>
+          <div class="w-input ph" style="margin:0;height:34px;">截止日期</div>
+        </div>
+        ${cards[qt]}
+      `, '');
+    }
+
+    case 'operation-log': return chrome('操作审计日志', '全流程留痕 · 可按类型与日期筛选', true, `
+      <div class="w-search"><span>搜备注 / 车牌 / 姓名</span><b>搜索</b></div>
+      <div class="w-tabs">
+        <button class="w-tab-chip active">全部操作</button>
+        <button class="w-tab-chip">车辆入库</button>
+        <button class="w-tab-chip">办理租赁</button>
+        <button class="w-tab-chip">二手车销售</button>
+      </div>
+      <div class="w-card">
+        <div style="display:flex;justify-content:space-between;margin-bottom:5px;"><span class="w-pill info"><i></i>办理租赁</span><span class="w-tab" style="font-size:10.5px;color:#868685;">2026-12-23 14:20</span></div>
+        <div style="font-size:12.5px;font-weight:600;">李明 租 爱玛指挥官 Pro[粤B66108]，1个月</div>
+        <div style="font-size:10px;color:#868685;margin-top:4px;">租赁业务</div>
+      </div>
+      <div class="w-card">
+        <div style="display:flex;justify-content:space-between;margin-bottom:5px;"><span class="w-pill dark"><i></i>二手车销售</span><span class="w-tab" style="font-size:10.5px;color:#868685;">2026-12-20 11:05</span></div>
+        <div style="font-size:12.5px;font-weight:600;">售出 九号 F90[粤B90188] 给新车主 陈海涛</div>
+        <div style="font-size:10px;color:#868685;margin-top:4px;">销售业务</div>
+      </div>
+      <div class="w-card">
+        <div style="display:flex;justify-content:space-between;margin-bottom:5px;"><span class="w-pill pos"><i></i>车辆入库</span><span class="w-tab" style="font-size:10.5px;color:#868685;">2026-12-03 09:30</span></div>
+        <div style="font-size:12.5px;font-weight:600;">回收建档 雅迪冠能 DT3[粤B88201]，原车主 王建国</div>
+        <div style="font-size:10px;color:#868685;margin-top:4px;">车辆档案</div>
+      </div>
+    `, '');
+
+    case 'admin-home': return chrome('超管审批工作台', '仅负责门店资质核验与启停', true, `
+      <div class="w-dark">
+        <div style="font-size:10.5px;color:#9fe870;font-weight:700;margin-bottom:8px;">门店准入概览</div>
+        <div class="w-grid4" style="margin-bottom:10px;">
+          <div><div style="font-size:22px;font-weight:800;color:#ffd11a;">1</div><div style="font-size:10px;color:#a3a8a0;">待审核</div></div>
+          <div><div style="font-size:22px;font-weight:800;color:#9fe870;">1</div><div style="font-size:10px;color:#a3a8a0;">已通过</div></div>
+          <div><div style="font-size:22px;font-weight:800;color:#ff8a8e;">1</div><div style="font-size:10px;color:#a3a8a0;">已驳回</div></div>
+          <div><div style="font-size:22px;font-weight:800;color:#a3a8a0;">0</div><div style="font-size:10px;color:#a3a8a0;">已停用</div></div>
+        </div>
+        <div style="font-size:10px;color:#a3a8a0;border-top:1px solid rgba(255,255,255,0.12);padding-top:8px;">隐私边界：超管仅审门店资质与启停，不展示各店业务明细</div>
+      </div>
+
+      <div class="w-tabs">
+        <button class="w-tab-chip active">待审核 1</button>
+        <button class="w-tab-chip">已通过 1</button>
+        <button class="w-tab-chip">已驳回 1</button>
+        <button class="w-tab-chip">已停用 0</button>
+      </div>
+
+      <div class="w-card" onclick="go('admin-review')" style="cursor:pointer;">
+        <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+          <b style="font-size:14px;">极速出行二手车专营店</b>
+          <span class="w-pill warn"><i></i>审核中</span>
+        </div>
+        <div style="font-size:11px;color:#454745;margin-bottom:4px;">广东省 深圳市 宝安区 · 西乡街道宝源路 66 号</div>
+        <div style="font-size:11px;color:#868685;display:flex;justify-content:space-between;">
+          <span>法人：林晓峰 · 13922223333</span>
+          <b style="color:#163300;">去核验 ›</b>
+        </div>
+      </div>
+    `, `<button class="w-btn secondary" onclick="go('home')">返回门店端预览</button>`);
+
+    case 'admin-review': return chrome('门店资质审核', '核验营业执照与法人身份证', true, `
+      <div class="w-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <b style="font-size:15px;">极速出行二手车专营店</b>
+          <span class="w-pill warn"><i></i>待审核</span>
+        </div>
+        <div class="w-row"><span class="w-k">门店区域</span><span class="w-v">广东省 深圳市 宝安区</span></div>
+        <div class="w-row"><span class="w-k">街道/乡镇</span><span class="w-v">西乡街道宝源路 66 号</span></div>
+        <div class="w-row"><span class="w-k">填报人</span><span class="w-v w-tab">林晓峰 · 13922223333</span></div>
+        <div class="w-row"><span class="w-k">法人信息</span><span class="w-v w-tab">林晓峰 · 13922223333</span></div>
+      </div>
+      <div class="w-card">
+        <div class="w-sec"><span class="w-sec-t">证件照片核验（点击放大）</span></div>
+        <div class="w-photo doc" style="height:84px;margin-bottom:8px;">营业执照原件照片（清晰可放大）</div>
+        <div class="w-grid2">
+          <div class="w-photo doc" style="height:64px;">法人身份证正面</div>
+          <div class="w-photo doc" style="height:64px;">法人身份证反面</div>
+        </div>
+      </div>
+    `, `<div style="display:flex;gap:8px;"><button class="w-btn danger flex" onclick="go('admin-home')">驳回申请</button><button class="w-btn primary flex" onclick="go('admin-home')">审核通过</button></div>`);
+  }
+  return '';
+}
+
+function renderNav() {
+  const groups = {};
+  PAGES.forEach((p, idx) => {
+    if (!groups[p.group]) groups[p.group] = [];
+    groups[p.group].push({ ...p, num: idx + 1 });
+  });
+  let html = '';
+  for (const [g, items] of Object.entries(groups)) {
+    html += `<div class="nav-group-title">${g}</div>`;
+    items.forEach((p) => {
+      html += `<button class="nav-item ${uiState.current === p.id ? 'active' : ''}" onclick="go('${p.id}')">
+        <span>${p.name}</span><span class="nav-num">${String(p.num).padStart(2, '0')}</span>
+      </button>`;
+    });
+  }
+  document.getElementById('navPanel').innerHTML = html;
+}
+
+function renderLive() {
+  const page = PAGES.find((p) => p.id === uiState.current) || PAGES[0];
+  document.getElementById('capTitle').textContent = page.name;
+  document.getElementById('capPath').textContent = page.path;
+  document.getElementById('liveScreen').innerHTML = renderScreen(page.id);
+  renderNav();
+}
+
+function renderGrid() {
+  const html = PAGES.map((p, i) => `
+    <div class="grid-card" onclick="openFromGrid('${p.id}')">
+      <div class="grid-card-head">
+        <strong>${String(i + 1).padStart(2, '0')} · ${p.name}</strong>
+        <span>${p.group}</span>
+      </div>
+      <div class="grid-phone-scale">
+        <div class="phone-frame">
+          <div class="phone-screen">${renderScreen(p.id)}</div>
+        </div>
+      </div>
+    </div>
+  `).join('');
+  document.getElementById('stageGrid').innerHTML = html;
+}
+
+window.go = function(id) {
+  uiState.current = id;
+  renderLive();
+};
+window.openFromGrid = function(id) {
+  uiState.current = id;
+  setMode('interactive');
+};
+window.setMode = function(mode) {
+  uiState.mode = mode;
+  document.getElementById('btnInteractive').classList.toggle('active', mode === 'interactive');
+  document.getElementById('btnGrid').classList.toggle('active', mode === 'grid');
+  document.getElementById('stageInteractive').classList.toggle('hidden', mode !== 'interactive');
+  document.getElementById('stageGrid').classList.toggle('visible', mode === 'grid');
+  if (mode === 'grid') renderGrid();
+  else renderLive();
+};
+window.setStatsTab = function(t) { uiState.statsTab = t; renderLive(); };
+window.setCarAddMode = function(m) { uiState.carAddMode = m; renderLive(); };
+window.setQueryTab = function(q) { uiState.queryTab = q; renderLive(); };
+
+renderLive();
+</script>
+</body>
+</html>

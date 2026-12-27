@@ -1,0 +1,127 @@
+<view class="page-wrap">
+  <nav-header title="在租监控" subtitle="按到期时间优先排序 · 每分钟自动刷新" />
+
+  <scroll-view class="orders-scroll" scroll-y scroll-into-view="{{scrollIntoId}}" scroll-with-animation>
+    <view class="page-body-tab">
+      <view wx:if="{{loading}}" class="loading-card">
+        <text>加载进行中订单...</text>
+      </view>
+
+      <block wx:else>
+        <!-- 顶部概览条 -->
+        <view class="summary-strip">
+          <view class="strip-item">
+            <text class="strip-num warn tabular">{{pendingOrders.length}}</text>
+            <text class="strip-lbl">待结算 / 超时</text>
+          </view>
+          <view class="strip-divider"></view>
+          <view class="strip-item">
+            <text class="strip-num tabular">{{rentingOrders.length}}</text>
+            <text class="strip-lbl">正常租赁中</text>
+          </view>
+          <view class="strip-link" bindtap="goToQueryCenter">查历史 ›</view>
+        </view>
+
+        <!-- 待结算 / 已超时置顶组 -->
+        <block wx:if="{{pendingOrders.length > 0}}">
+          <view class="section-head">
+            <text class="section-title">待结算（优先处理）</text>
+            <text class="section-sub tabular">{{pendingOrders.length}} 单</text>
+          </view>
+
+          <view
+            wx:for="{{pendingOrders}}"
+            wx:key="_id"
+            id="order-{{item._id}}"
+            class="card order-card is-pending {{highlightId === item._id ? 'is-highlight' : ''}}"
+          >
+            <view class="order-top" data-car-id="{{item.carId}}" bindtap="goToDetail">
+              <view class="car-meta">
+                <image wx:if="{{item.carCoverUrl}}" class="car-thumb" src="{{item.carCoverUrl}}" mode="aspectFill" />
+                <view wx:else class="car-thumb placeholder">车</view>
+                <view class="car-text">
+                  <view class="car-name">{{item.carName}}</view>
+                  <view class="car-row">
+                    <text class="plate-badge">{{item.carPlateNo}}</text>
+                    <text wx:if="{{item.renewCount > 0}}" class="renew-chip">已续租 {{item.renewCount}} 次</text>
+                  </view>
+                </view>
+              </view>
+              <status-pill domain="rental" status="{{1}}" />
+            </view>
+
+            <view class="countdown-bar urgent">
+              <text class="cd-label">已超时</text>
+              <text class="cd-value tabular">{{item.remainingText}}</text>
+            </view>
+
+            <view class="renter-row">
+              <text class="renter-name">租客：{{item.renterName}}</text>
+              <text class="renter-phone tabular">{{item.renterPhone}}</text>
+            </view>
+            <view class="time-sub tabular">到期时间：{{item.expireTimeStr}}</view>
+
+            <view class="order-btns">
+              <button class="btn-secondary btn-sm flex-1" data-car-id="{{item.carId}}" bindtap="goToRenew">续租延期</button>
+              <button class="btn-primary btn-sm flex-1" data-car-id="{{item.carId}}" bindtap="goToSettle">还车结算</button>
+            </view>
+          </view>
+        </block>
+
+        <!-- 租赁中组 -->
+        <block wx:if="{{rentingOrders.length > 0}}">
+          <view class="section-head">
+            <text class="section-title">租赁中</text>
+            <text class="section-sub tabular">{{rentingOrders.length}} 单</text>
+          </view>
+
+          <view
+            wx:for="{{rentingOrders}}"
+            wx:key="_id"
+            id="order-{{item._id}}"
+            class="card order-card is-renting {{highlightId === item._id ? 'is-highlight' : ''}}"
+          >
+            <view class="order-top" data-car-id="{{item.carId}}" bindtap="goToDetail">
+              <view class="car-meta">
+                <image wx:if="{{item.carCoverUrl}}" class="car-thumb" src="{{item.carCoverUrl}}" mode="aspectFill" />
+                <view wx:else class="car-thumb placeholder">车</view>
+                <view class="car-text">
+                  <view class="car-name">{{item.carName}}</view>
+                  <view class="car-row">
+                    <text class="plate-badge">{{item.carPlateNo}}</text>
+                    <text wx:if="{{item.renewCount > 0}}" class="renew-chip">已续租 {{item.renewCount}} 次</text>
+                  </view>
+                </view>
+              </view>
+              <status-pill domain="rental" status="{{0}}" />
+            </view>
+
+            <view class="countdown-bar">
+              <text class="cd-label">剩余可用</text>
+              <text class="cd-value tabular">{{item.remainingText}}</text>
+            </view>
+
+            <view class="renter-row">
+              <text class="renter-name">租客：{{item.renterName}}</text>
+              <text class="renter-phone tabular">{{item.renterPhone}}</text>
+            </view>
+            <view class="time-sub tabular">到期时间：{{item.expireTimeStr}}</view>
+
+            <view class="order-btns">
+              <button class="btn-secondary btn-sm flex-1" data-car-id="{{item.carId}}" bindtap="goToRenew">办理续租</button>
+              <button class="btn-primary btn-sm flex-1" data-car-id="{{item.carId}}" bindtap="goToSettle">提前结算</button>
+            </view>
+          </view>
+        </block>
+
+        <empty-state
+          wx:if="{{pendingOrders.length === 0 && rentingOrders.length === 0}}"
+          title="暂无进行中的租赁订单"
+          desc="当前车库内车辆均为空闲或已归档，可随时发起新租赁"
+          actionText="立即选车租赁"
+          bind:action="goToRental"
+        />
+      </block>
+    </view>
+  </scroll-view>
+</view>

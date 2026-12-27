@@ -1,12 +1,51 @@
-# 云开发 quickstart
+# YeaRent 二手电动车合规管理与租赁小程序（v2.0）
 
-这是云开发的快速启动指引，其中演示了如何上手使用云开发的三大基础能力：
+面向二手电动车经营门店的一体化微信小程序，覆盖 **门店资质认证与超管审批 → 二手车回收建档 / 自有车入库 → 门店租赁 / 续租 / 到期提醒 / 还车结算 → 二手车销售录入 → 五维综合溯源查询 → 经营看板与操作审计日志**。
 
-- 数据库：一个既可在小程序前端操作，也能在云函数中读写的 JSON 文档型数据库
-- 文件存储：在小程序前端直接上传/下载云端文件，在云开发控制台可视化管理
-- 云函数：在云端运行的代码，微信私有协议天然鉴权，开发者只需编写业务逻辑代码
+> 本版本定位为**纯合规登记与门店资产台账工具**，不涉及租金、押金、支付方式及资金交易；零 npm 依赖，微信开发者工具开箱即跑。
 
-## 参考文档
+---
 
-- [云开发文档](https://developers.weixin.qq.com/miniprogram/dev/wxcloud/basis/getting-started.html)
+## 快速体验与运行
 
+1. **零配置本地演示预览**：使用微信开发者工具直接导入本项目根目录即可运行。当 `miniprogram/config/constants.js` 中的 `CLOUD_ENV` 为空时，自动启用内置演示数据；在「我的」页面可一键切换预览 **未认证门禁窗口 / 已认证门店端 / 超管审核端** 全部 17 个页面。
+2. **浏览器直接查看 17 页交互设计稿**：双击打开 [docs/ui-preview.html](./docs/ui-preview.html)。
+3. **接入真实微信云开发**：按 [docs/CLOUD_SECURITY_RULES.md](./docs/CLOUD_SECURITY_RULES.md) 填入 `CLOUD_ENV`、建集合、配置安全规则并上传 3 个云函数。
+4. **运行端到端自动化测试**：
+   ```bash
+   node tests/run-tests.js
+   ```
+
+---
+
+## 核心文档导航
+
+- 产品需求文档（研发版）：[docs/PRD.md](./docs/PRD.md)
+- 老板审阅版需求说明书（图文 PDF）：[docs/二手电动车管理小程序-需求说明书.pdf](./docs/二手电动车管理小程序-需求说明书.pdf)
+- 视觉设计规范（Wise 风格）：[DESIGN.md](./DESIGN.md)
+- 17 页离线交互设计稿：[docs/ui-preview.html](./docs/ui-preview.html)
+- 云开发安全规则与部署指引：[docs/CLOUD_SECURITY_RULES.md](./docs/CLOUD_SECURITY_RULES.md)
+
+---
+
+## 目录结构
+
+```text
+├── DESIGN.md                        # Wise 风格视觉设计规范
+├── docs/                            # PRD、老板审阅版 PDF、UI 预览稿、云安全规则
+├── tests/run-tests.js               # 端到端核心业务逻辑自动化测试
+├── cloudfunctions/
+│   ├── getOpenId/                   # 静默登录与角色识别
+│   ├── storeAuthNotify/             # 门店认证提交提醒超管 + 超管审批通知门店
+│   └── checkExpiredRentals/         # 每分钟分批巡检到期租单 + 微信订阅提醒
+└── miniprogram/
+    ├── config/constants.js          # 环境配置、状态枚举、订阅模板、快捷租期
+    ├── utils/                       # 日期顺延计算、手机号/身份证校验
+    ├── services/                    # 鉴权、存储、车辆、租赁、销售、日志、统计服务（突破 20 条分页）
+    ├── components/                  # 5 个原生通用组件 + custom-tab-bar
+    ├── pages/                       # 主包 5 页：auth-gate / home / orders / stats / profile
+    └── subPackages/
+        ├── car/pages/               # 车库 4 页：garage / car-add / garage-detail / garage-edit
+        ├── business/pages/          # 业务 6 页：rental / renew / settle / sale / query-center / operation-log
+        └── admin/pages/             # 超管 2 页：admin-home / admin-review
+```

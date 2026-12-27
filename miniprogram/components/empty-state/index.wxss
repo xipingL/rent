@@ -1,0 +1,52 @@
+.empty-card {
+  background-color: #ffffff;
+  border-radius: 44rpx;
+  padding: 72rpx 40rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  margin: 24rpx 0;
+}
+
+.empty-mark {
+  width: 96rpx;
+  height: 96rpx;
+  border-radius: 50%;
+  background-color: #e8ebe6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 24rpx;
+}
+
+.empty-ring {
+  width: 40rpx;
+  height: 40rpx;
+  border-radius: 50%;
+  border: 6rpx solid #868685;
+}
+
+.empty-title {
+  font-size: 30rpx;
+  font-weight: 700;
+  color: #0e0f0c;
+  margin-bottom: 10rpx;
+}
+
+.empty-desc {
+  font-size: 25rpx;
+  color: #868685;
+  max-width: 480rpx;
+  line-height: 1.5;
+}
+
+.empty-btn {
+  margin-top: 28rpx;
+  padding: 18rpx 44rpx;
+  border-radius: 9999rpx;
+  background-color: #9fe870;
+  color: #0e0f0c;
+  font-size: 26rpx;
+  font-weight: 700;
+}

@@ -1,0 +1,233 @@
+<view class="page-wrap">
+  <nav-header title="办理租赁" subtitle="门店二手电动车合规租赁登记" showBack="{{true}}" />
+
+  <view wx:if="{{loading}}" class="loading-card">
+    <text>正在加载车辆档案...</text>
+  </view>
+
+  <view wx:elif="{{car}}" class="page-body-footer">
+    <!-- 自动调取只读车辆档案卡 -->
+    <view class="card">
+      <view class="car-card-head">
+        <view class="car-title-wrap">
+          <view class="car-title-row">
+            <text class="car-name">{{car.name}}</text>
+            <status-pill domain="car" status="{{car.status}}" />
+          </view>
+          <text class="car-readonly-tag">自动调取车辆档案 · 只读</text>
+        </view>
+        <text class="plate-badge">{{car.plateNo || '未上牌'}}</text>
+      </view>
+
+      <view class="car-meta-grid">
+        <view class="car-meta-cell">
+          <text class="meta-label">车辆品牌</text>
+          <text class="meta-val">{{car.brand || '-'}}</text>
+        </view>
+        <view class="car-meta-cell">
+          <text class="meta-label">车架号</text>
+          <text class="meta-val tabular">{{car.frameNo || '-'}}</text>
+        </view>
+      </view>
+
+      <view wx:if="{{archivePhotos.length > 0}}" class="archive-photos-block">
+        <view class="archive-photos-head">
+          <text class="archive-photos-title">车辆原始档案照</text>
+          <text class="archive-photos-tip">点击查看大图</text>
+        </view>
+        <scroll-view scroll-x="{{true}}" class="archive-scroll" enable-flex="{{true}}">
+          <view class="archive-list">
+            <view
+              wx:for="{{archivePhotos}}"
+              wx:key="label"
+              class="archive-item"
+              data-index="{{index}}"
+              bindtap="onPreviewArchivePhoto"
+            >
+              <image class="archive-thumb" src="{{item.url}}" mode="aspectFill" />
+              <text class="archive-caption">{{item.label}}</text>
+            </view>
+          </view>
+        </scroll-view>
+      </view>
+    </view>
+
+    <!-- 租车人基本信息 -->
+    <view class="card">
+      <view class="section-head">
+        <text class="section-title">租车人信息</text>
+        <text class="section-sub">实名合规登记</text>
+      </view>
+
+      <view class="form-group">
+        <view class="form-label">
+          <text>租车人姓名</text>
+          <text class="form-req">*</text>
+        </view>
+        <input
+          class="form-input"
+          placeholder="请输入租车人真实姓名"
+          placeholder-class="form-input-placeholder"
+          value="{{form.renterName}}"
+          maxlength="30"
+          data-field="renterName"
+          bindinput="onInput"
+        />
+      </view>
+
+      <view class="form-group">
+        <view class="form-label">
+          <text>租车人手机号</text>
+          <text class="form-req">*</text>
+        </view>
+        <input
+          class="form-input tabular"
+          type="number"
+          placeholder="请输入11位手机号码"
+          placeholder-class="form-input-placeholder"
+          value="{{form.renterPhone}}"
+          maxlength="11"
+          data-field="renterPhone"
+          bindinput="onInput"
+        />
+      </view>
+    </view>
+
+    <!-- 证件与人车合影留档 -->
+    <view class="card">
+      <view class="section-head">
+        <text class="section-title">证件与交车留档</text>
+        <text class="section-sub">清晰无遮挡</text>
+      </view>
+
+      <view class="id-grid">
+        <view class="id-col">
+          <photo-uploader
+            label="身份证正面"
+            required="{{true}}"
+            single="{{true}}"
+            value="{{form.idCardFront}}"
+            placeholder="上传人像面"
+            data-field="idCardFront"
+            bind:change="onPhotoChange"
+          />
+        </view>
+        <view class="id-col">
+          <photo-uploader
+            label="身份证反面"
+            required="{{true}}"
+            single="{{true}}"
+            value="{{form.idCardBack}}"
+            placeholder="上传国徽面"
+            data-field="idCardBack"
+            bind:change="onPhotoChange"
+          />
+        </view>
+      </view>
+
+      <!-- 高亮人车合影区块 -->
+      <view class="highlight-photo-box">
+        <view class="highlight-head">
+          <text class="highlight-badge">核心合规留档</text>
+          <text class="highlight-note">面部与车辆须清晰同框</text>
+        </view>
+        <photo-uploader
+          label="人车合影照片"
+          required="{{true}}"
+          single="{{true}}"
+          value="{{form.personCarPhoto}}"
+          placeholder="拍摄租车人与所租车辆合影"
+          hint="交车必拍凭证，用于租期核验与归还对照"
+          data-field="personCarPhoto"
+          bind:change="onPhotoChange"
+        />
+      </view>
+
+      <view class="extra-photo-box">
+        <photo-uploader
+          label="租出车况补充照"
+          required="{{false}}"
+          single="{{false}}"
+          maxCount="{{6}}"
+          value="{{form.vehiclePhotos}}"
+          placeholder="补充车况照"
+          hint="未传则默认沿用车辆档案照片"
+          data-field="vehiclePhotos"
+          bind:change="onPhotoChange"
+        />
+      </view>
+    </view>
+
+    <!-- 租期与配件备注 -->
+    <view class="card">
+      <view class="section-head">
+        <text class="section-title">租期设置</text>
+        <text class="section-sub">纯台账记录，不涉资金</text>
+      </view>
+
+      <view class="form-grid-2">
+        <view class="form-group">
+          <view class="form-label">
+            <text>起租日期</text>
+            <text class="form-req">*</text>
+          </view>
+          <picker mode="date" value="{{startDate}}" bindchange="onStartDateChange">
+            <view class="form-picker">
+              <text class="tabular">{{startDate || '选择日期'}}</text>
+              <text class="picker-arrow">更改</text>
+            </view>
+          </picker>
+        </view>
+
+        <view class="form-group">
+          <view class="form-label">
+            <text>起租时间</text>
+            <text class="form-req">*</text>
+          </view>
+          <picker mode="time" value="{{startTimeOnly}}" bindchange="onStartTimeChange">
+            <view class="form-picker">
+              <text class="tabular">{{startTimeOnly || '选择时间'}}</text>
+              <text class="picker-arrow">更改</text>
+            </view>
+          </picker>
+        </view>
+      </view>
+
+      <view class="duration-section">
+        <duration-picker
+          label="租赁时长"
+          startTime="{{startTime}}"
+          defaultKey="1m"
+          bind:change="onDurationChange"
+        />
+      </view>
+
+      <view class="form-group remark-group">
+        <view class="form-label">
+          <text>配件与交车备注</text>
+          <text class="form-opt">选填</text>
+        </view>
+        <textarea
+          class="form-textarea"
+          placeholder="选填：随车充电器、头盔、钥匙数量及车身既有划痕说明"
+          placeholder-class="form-input-placeholder"
+          value="{{form.remark}}"
+          maxlength="300"
+          data-field="remark"
+          bindinput="onInput"
+        />
+      </view>
+    </view>
+  </view>
+
+  <!-- 底部吸底确认栏 -->
+  <view wx:if="{{car}}" class="sticky-footer">
+    <view class="footer-summary">
+      <text class="footer-summary-label">预计到期（共 {{durationDays}} 天）</text>
+      <text class="footer-summary-val tabular">{{expireTimeStr || '-'}}</text>
+    </view>
+    <button class="btn-primary" loading="{{submitting}}" disabled="{{submitting}}" bindtap="onSubmit">
+      确认办理租赁
+    </button>
+  </view>
+</view>

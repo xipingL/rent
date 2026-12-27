@@ -1,0 +1,402 @@
+<view class="page-wrap">
+  <nav-header title="车辆档案与溯源" subtitle="一车一档 · 全生命周期记录" showBack="{{true}}" />
+
+  <view class="page-body">
+    <view wx:if="{{loading}}" class="loading-card">
+      <text>正在加载车辆完整档案...</text>
+    </view>
+
+    <empty-state
+      wx:elif="{{!car}}"
+      title="未找到该车辆档案"
+      desc="车辆可能已被删除或不属于当前门店"
+      actionText="返回车库"
+      bind:action="goBackGarage"
+    />
+
+    <block wx:else>
+      <!-- 顶部车辆总览卡 -->
+      <view class="card hero-card">
+        <view class="hero-top">
+          <view class="hero-cover-wrap" data-group="vehicle" data-current="{{car.coverUrl}}" bindtap="previewImageGroup">
+            <image wx:if="{{car.coverUrl}}" class="hero-cover" src="{{car.coverUrl}}" mode="aspectFill" />
+            <view wx:else class="hero-cover placeholder">暂无照片</view>
+          </view>
+          <view class="hero-meta">
+            <view class="hero-title-row">
+              <text class="hero-name">{{car.name}}</text>
+              <status-pill domain="car" status="{{car.status}}" />
+            </view>
+            <view class="hero-badges">
+              <text class="plate-badge">{{car.plateNo || '未填牌照'}}</text>
+              <text class="source-pill {{car.sourceType === 'acquisition' ? 'is-acq' : 'is-self'}}">
+                {{car.sourceType === 'acquisition' ? '二手回收车' : '门店自有车'}}
+              </text>
+            </view>
+            <view class="hero-time tabular">建档时间：{{createTimeStr}}</view>
+          </view>
+        </view>
+
+        <!-- 快捷业务 CTA 栏 -->
+        <view wx:if="{{car.status === 0}}" class="biz-cta-row">
+          <button class="btn-primary biz-btn" data-type="rental" bindtap="goToBusiness">办理租赁</button>
+          <button class="btn-dark biz-btn" data-type="sale" bindtap="goToBusiness">办理销售</button>
+        </view>
+        <view wx:elif="{{car.status === 1 || car.status === 2}}" class="biz-cta-row">
+          <button class="btn-secondary biz-btn" data-type="renew" bindtap="goToBusiness">办理续租</button>
+          <button class="btn-primary biz-btn" data-type="settle" bindtap="goToBusiness">还车结算</button>
+        </view>
+        <view wx:elif="{{car.status === 4}}" class="locked-banner">
+          <text class="locked-title">该车辆已售出归档</text>
+          <text class="locked-desc">编辑、删除与租售操作均已锁定，以下完整保留前世今生溯源档案。</text>
+        </view>
+
+        <!-- 管理操作栏（非已售出时显示） -->
+        <view wx:if="{{car.status !== 4}}" class="manage-row">
+          <button class="mg-btn mg-outline" bindtap="goToEdit">编辑档案</button>
+          <button
+            wx:if="{{car.status === 0 || car.status === 3}}"
+            class="mg-btn mg-secondary"
+            bindtap="onToggleMaintenance"
+          >
+            {{car.status === 0 ? '标记维修' : '恢复空闲'}}
+          </button>
+          <button
+            wx:if="{{car.status === 0 || car.status === 3}}"
+            class="mg-btn mg-danger"
+            bindtap="onDeleteCar"
+          >
+            删除车辆
+          </button>
+        </view>
+      </view>
+
+      <!-- 车辆参数档案卡 -->
+      <view class="card">
+        <view class="section-head">
+          <text class="section-title">车辆基础档案</text>
+          <text class="section-sub">{{car.brand || '未填品牌'}}</text>
+        </view>
+
+        <view class="spec-grid">
+          <view class="spec-cell">
+            <text class="cell-k">品牌</text>
+            <text class="cell-v">{{car.brand || '未填写'}}</text>
+          </view>
+          <view class="spec-cell">
+            <text class="cell-k">牌照号</text>
+            <text class="cell-v tabular">{{car.plateNo || '未填写'}}</text>
+          </view>
+          <view class="spec-cell full">
+            <text class="cell-k">车架号</text>
+            <text class="cell-v tabular">{{car.frameNo || '未填写'}}</text>
+          </view>
+          <view class="spec-cell">
+            <text class="cell-k">车身颜色</text>
+            <text class="cell-v">{{car.color || '未填写'}}</text>
+          </view>
+          <view class="spec-cell">
+            <text class="cell-k">电池规格</text>
+            <text class="cell-v tabular">{{car.battery || '未填写'}}</text>
+          </view>
+        </view>
+
+        <view wx:if="{{car.note}}" class="note-box">
+          <text class="note-k">随车备注</text>
+          <text class="note-v">{{car.note}}</text>
+        </view>
+      </view>
+
+      <!-- 车辆实拍图库（点击放大预览） -->
+      <view class="card">
+        <view class="section-head">
+          <text class="section-title">车辆实拍留档</text>
+          <text class="section-sub tabular">{{vehicleGallery.length}} 张 · 点击可放大</text>
+        </view>
+
+        <view wx:if="{{vehicleGallery.length > 0}}" class="gallery-grid">
+          <view
+            wx:for="{{vehicleGallery}}"
+            wx:key="url"
+            class="gallery-item"
+            data-group="vehicle"
+            data-current="{{item.url}}"
+            bindtap="previewImageGroup"
+          >
+            <image class="gallery-img" src="{{item.url}}" mode="aspectFill" />
+            <view class="gallery-caption">{{item.label}}</view>
+          </view>
+        </view>
+        <view wx:else class="empty-inline">暂未上传车辆实拍照片</view>
+      </view>
+
+      <!-- 前世今生溯源时间轴 -->
+      <view class="card timeline-card">
+        <view class="section-head">
+          <text class="section-title">前世今生溯源时间轴</text>
+          <text class="section-sub">来源 · 租赁 · 售出全链路</text>
+        </view>
+
+        <view class="timeline">
+          <!-- 节点 1：回收来源 / 入库档案 -->
+          <view class="tl-node">
+            <view class="tl-rail">
+              <view class="tl-dot active">01</view>
+              <view class="tl-line"></view>
+            </view>
+            <view class="tl-content">
+              <view class="tl-head">
+                <text class="tl-title">{{car.sourceType === 'acquisition' ? '回收来源档案' : '门店自有入库'}}</text>
+                <text class="tl-time tabular">{{acquisitionTimeStr}}</text>
+              </view>
+
+              <view wx:if="{{car.sourceType === 'acquisition'}}" class="tl-box">
+                <view class="kv-row">
+                  <text class="kv-k">原车主姓名</text>
+                  <text class="kv-v">{{car.originOwnerName || '未填写'}}</text>
+                </view>
+                <view class="kv-row">
+                  <text class="kv-k">原车主电话</text>
+                  <text
+                    class="kv-v phone-link tabular"
+                    data-phone="{{car.originOwnerPhone}}"
+                    bindtap="onCallPhone"
+                  >
+                    {{car.originOwnerPhone || '未填写'}}
+                  </text>
+                </view>
+
+                <view wx:if="{{originDocs.idCards.length > 0}}" class="doc-section">
+                  <text class="doc-label">原车主身份证件</text>
+                  <view class="doc-grid">
+                    <view
+                      wx:for="{{originDocs.idCards}}"
+                      wx:key="url"
+                      class="doc-thumb"
+                      data-group="originId"
+                      data-current="{{item.url}}"
+                      bindtap="previewImageGroup"
+                    >
+                      <image class="doc-img" src="{{item.url}}" mode="aspectFill" />
+                      <text class="doc-cap">{{item.label}}</text>
+                    </view>
+                  </view>
+                </view>
+
+                <view wx:if="{{originDocs.agreements.length > 0}}" class="doc-section">
+                  <text class="doc-label">二手车转让协议（{{originDocs.agreements.length}} 张）</text>
+                  <view class="doc-grid">
+                    <view
+                      wx:for="{{originDocs.agreements}}"
+                      wx:key="*this"
+                      class="doc-thumb"
+                      data-group="originAgreement"
+                      data-current="{{item}}"
+                      bindtap="previewImageGroup"
+                    >
+                      <image class="doc-img" src="{{item}}" mode="aspectFill" />
+                    </view>
+                  </view>
+                </view>
+
+                <view wx:if="{{originDocs.commitments.length > 0}}" class="doc-section">
+                  <text class="doc-label">车辆合法来源承诺书（{{originDocs.commitments.length}} 张）</text>
+                  <view class="doc-grid">
+                    <view
+                      wx:for="{{originDocs.commitments}}"
+                      wx:key="*this"
+                      class="doc-thumb"
+                      data-group="originCommitment"
+                      data-current="{{item}}"
+                      bindtap="previewImageGroup"
+                    >
+                      <image class="doc-img" src="{{item}}" mode="aspectFill" />
+                    </view>
+                  </view>
+                </view>
+              </view>
+
+              <view wx:else class="tl-box">
+                <view class="kv-row">
+                  <text class="kv-k">车辆来源</text>
+                  <text class="kv-v">门店自有车入库</text>
+                </view>
+                <view class="kv-row">
+                  <text class="kv-k">入库时间</text>
+                  <text class="kv-v tabular">{{createTimeStr}}</text>
+                </view>
+              </view>
+            </view>
+          </view>
+
+          <!-- 节点 2：历次租赁记录 -->
+          <view class="tl-node">
+            <view class="tl-rail">
+              <view class="tl-dot {{rentals.length > 0 ? 'active' : ''}}">02</view>
+              <view class="tl-line"></view>
+            </view>
+            <view class="tl-content">
+              <view class="tl-head">
+                <text class="tl-title">历次租赁记录</text>
+                <text class="tl-time tabular">共 {{rentals.length}} 条</text>
+              </view>
+
+              <view wx:if="{{rentals.length === 0}}" class="tl-empty">
+                暂无租赁记录
+              </view>
+
+              <block wx:else>
+                <view wx:for="{{rentals}}" wx:key="_id" class="tl-box rental-box">
+                  <view class="rental-top">
+                    <view class="rental-type-tag {{item.type === 1 ? 'is-renew' : 'is-first'}}">
+                      {{item.typeLabel}}
+                    </view>
+                    <status-pill domain="rental" status="{{item.status}}" />
+                  </view>
+
+                  <view class="kv-row">
+                    <text class="kv-k">租客姓名</text>
+                    <text class="kv-v">{{item.renterName || '-'}}</text>
+                  </view>
+                  <view class="kv-row">
+                    <text class="kv-k">联系电话</text>
+                    <text
+                      class="kv-v phone-link tabular"
+                      data-phone="{{item.renterPhone}}"
+                      bindtap="onCallPhone"
+                    >
+                      {{item.renterPhone || '-'}}
+                    </text>
+                  </view>
+                  <view class="kv-row">
+                    <text class="kv-k">起租时间</text>
+                    <text class="kv-v tabular">{{item.startTimeStr}}</text>
+                  </view>
+                  <view class="kv-row">
+                    <text class="kv-k">到期时间</text>
+                    <text class="kv-v tabular">{{item.expireTimeStr}}</text>
+                  </view>
+                  <view wx:if="{{item.settleTimeStr}}" class="kv-row">
+                    <text class="kv-k">结算时间</text>
+                    <text class="kv-v tabular">{{item.settleTimeStr}}</text>
+                  </view>
+                  <view wx:if="{{item.remark}}" class="kv-row">
+                    <text class="kv-k">租赁备注</text>
+                    <text class="kv-v">{{item.remark}}</text>
+                  </view>
+                  <view wx:if="{{item.settleRemark}}" class="kv-row">
+                    <text class="kv-k">还车备注</text>
+                    <text class="kv-v">{{item.settleRemark}}</text>
+                  </view>
+
+                  <view wx:if="{{item.photos.length > 0}}" class="doc-section">
+                    <text class="doc-label">租赁与还车凭证（{{item.photos.length}} 张）</text>
+                    <view class="doc-grid">
+                      <view
+                        wx:for="{{item.photos}}"
+                        wx:for-item="photo"
+                        wx:for-index="pIdx"
+                        wx:key="pIdx"
+                        class="doc-thumb"
+                        data-group="rental"
+                        data-index="{{index}}"
+                        data-current="{{photo.url}}"
+                        bindtap="previewImageGroup"
+                      >
+                        <image class="doc-img" src="{{photo.url}}" mode="aspectFill" />
+                        <text class="doc-cap">{{photo.label}}</text>
+                      </view>
+                    </view>
+                  </view>
+                </view>
+              </block>
+            </view>
+          </view>
+
+          <!-- 节点 3：售出归档 -->
+          <view class="tl-node last">
+            <view class="tl-rail">
+              <view class="tl-dot {{sale ? 'sold' : ''}}">03</view>
+            </view>
+            <view class="tl-content">
+              <view class="tl-head">
+                <text class="tl-title">售出归档</text>
+                <text class="tl-time tabular">{{sale ? sale.saleTimeStr : '尚未售出'}}</text>
+              </view>
+
+              <view wx:if="{{!sale}}" class="tl-empty">
+                车辆当前尚未办理销售，处于门店在库/运营周期内
+              </view>
+
+              <view wx:else class="tl-box sale-box">
+                <view class="kv-row">
+                  <text class="kv-k">新车主姓名</text>
+                  <text class="kv-v">{{sale.buyerName || '-'}}</text>
+                </view>
+                <view class="kv-row">
+                  <text class="kv-k">联系电话</text>
+                  <text
+                    class="kv-v phone-link tabular"
+                    data-phone="{{sale.buyerPhone}}"
+                    bindtap="onCallPhone"
+                  >
+                    {{sale.buyerPhone || '-'}}
+                  </text>
+                </view>
+                <view class="kv-row">
+                  <text class="kv-k">身份证号</text>
+                  <text class="kv-v tabular">{{sale.buyerIdCardNo || '未填写'}}</text>
+                </view>
+                <view class="kv-row">
+                  <text class="kv-k">区域住址</text>
+                  <text class="kv-v">{{sale.buyerRegionText}} {{sale.buyerAddress}}</text>
+                </view>
+                <view class="kv-row">
+                  <text class="kv-k">售出时间</text>
+                  <text class="kv-v tabular">{{sale.saleTimeStr}}</text>
+                </view>
+                <view wx:if="{{sale.remark}}" class="kv-row">
+                  <text class="kv-k">售出备注</text>
+                  <text class="kv-v">{{sale.remark}}</text>
+                </view>
+
+                <view wx:if="{{saleIdCards.length > 0}}" class="doc-section">
+                  <text class="doc-label">新车主身份证件</text>
+                  <view class="doc-grid">
+                    <view
+                      wx:for="{{saleIdCards}}"
+                      wx:key="url"
+                      class="doc-thumb"
+                      data-group="saleId"
+                      data-current="{{item.url}}"
+                      bindtap="previewImageGroup"
+                    >
+                      <image class="doc-img" src="{{item.url}}" mode="aspectFill" />
+                      <text class="doc-cap">{{item.label}}</text>
+                    </view>
+                  </view>
+                </view>
+
+                <view wx:if="{{sale.saleAgreementUrls && sale.saleAgreementUrls.length > 0}}" class="doc-section">
+                  <text class="doc-label">门店转让协议（{{sale.saleAgreementUrls.length}} 张）</text>
+                  <view class="doc-grid">
+                    <view
+                      wx:for="{{sale.saleAgreementUrls}}"
+                      wx:key="*this"
+                      class="doc-thumb"
+                      data-group="saleAgreement"
+                      data-current="{{item}}"
+                      bindtap="previewImageGroup"
+                    >
+                      <image class="doc-img" src="{{item}}" mode="aspectFill" />
+                    </view>
+                  </view>
+                </view>
+              </view>
+            </view>
+          </view>
+        </view>
+      </view>
+    </block>
+  </view>
+</view>

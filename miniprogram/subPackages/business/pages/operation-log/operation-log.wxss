@@ -1,0 +1,237 @@
+.filter-card {
+  padding: 26rpx 28rpx;
+}
+
+.log-search {
+  background-color: var(--color-canvas-subtle);
+  margin-bottom: 18rpx;
+}
+
+.clear-x {
+  font-size: 23rpx;
+  color: var(--color-mute);
+  padding: 8rpx 16rpx;
+}
+
+.picker-row,
+.date-row {
+  display: flex;
+  align-items: center;
+  gap: 14rpx;
+  margin-bottom: 16rpx;
+}
+
+.row-label {
+  font-size: 23rpx;
+  font-weight: 600;
+  color: var(--color-body);
+  width: 108rpx;
+  flex-shrink: 0;
+}
+
+.action-picker {
+  flex: 1;
+}
+
+.picker-pill {
+  height: 68rpx;
+  padding: 0 24rpx;
+  border-radius: 20rpx;
+  background-color: var(--color-canvas-subtle);
+  border: 2rpx solid var(--color-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 25rpx;
+  font-weight: 600;
+  color: var(--color-ink);
+}
+
+.picker-arrow {
+  color: var(--color-mute);
+  font-size: 22rpx;
+}
+
+.date-picker {
+  flex: 1;
+}
+
+.date-chip {
+  height: 64rpx;
+  border-radius: 18rpx;
+  background-color: var(--color-canvas-subtle);
+  border: 2rpx solid var(--color-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 23rpx;
+  color: var(--color-mute);
+  padding: 0 10rpx;
+}
+
+.date-chip.filled {
+  background-color: var(--color-primary-pale);
+  border-color: var(--color-ink-deep);
+  color: var(--color-ink-deep);
+  font-weight: 600;
+}
+
+.date-sep {
+  font-size: 22rpx;
+  color: var(--color-mute);
+  flex-shrink: 0;
+}
+
+.filter-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 16rpx;
+  border-top: 2rpx solid var(--color-divider);
+}
+
+.count-text {
+  font-size: 23rpx;
+  color: var(--color-mute);
+}
+
+.count-strong {
+  color: var(--color-ink);
+  font-weight: 800;
+}
+
+.clear-btn {
+  font-size: 24rpx;
+  font-weight: 600;
+  color: var(--color-negative-deep);
+}
+
+/* Timeline */
+.timeline-list {
+  padding-top: 4rpx;
+}
+
+.timeline-item {
+  display: flex;
+  align-items: stretch;
+  gap: 18rpx;
+}
+
+.timeline-rail {
+  width: 28rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.rail-dot {
+  width: 20rpx;
+  height: 20rpx;
+  border-radius: 50%;
+  margin-top: 36rpx;
+  background-color: var(--color-ink);
+  border: 4rpx solid var(--color-canvas-soft);
+  flex-shrink: 0;
+}
+
+.rail-dot.tone-positive {
+  background-color: var(--color-positive);
+}
+
+.rail-dot.tone-info {
+  background-color: var(--color-info);
+}
+
+.rail-dot.tone-warning {
+  background-color: var(--color-warning);
+}
+
+.rail-dot.tone-negative {
+  background-color: var(--color-negative);
+}
+
+.rail-dot.tone-dark {
+  background-color: var(--color-surface-dark);
+}
+
+.rail-dot.tone-neutral {
+  background-color: var(--color-mute);
+}
+
+.rail-line {
+  width: 4rpx;
+  flex: 1;
+  background-color: var(--color-border);
+  margin-top: 8rpx;
+  border-radius: 2rpx;
+}
+
+.log-card {
+  flex: 1;
+  min-width: 0;
+  padding: 26rpx 28rpx;
+  margin-bottom: 20rpx;
+}
+
+.log-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12rpx;
+  margin-bottom: 14rpx;
+  flex-wrap: wrap;
+}
+
+.log-badges {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+}
+
+.collection-tag {
+  font-size: 21rpx;
+  font-weight: 600;
+  padding: 4rpx 14rpx;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-canvas-subtle);
+  color: var(--color-body);
+}
+
+.log-time {
+  font-size: 22rpx;
+  color: var(--color-mute);
+}
+
+.log-remark {
+  font-size: 27rpx;
+  font-weight: 600;
+  color: var(--color-ink);
+  line-height: 1.5;
+  word-break: break-all;
+}
+
+.log-foot {
+  margin-top: 14rpx;
+  padding-top: 12rpx;
+  border-top: 2rpx solid var(--color-divider);
+  display: flex;
+  justify-content: flex-end;
+}
+
+.log-link {
+  font-size: 23rpx;
+  font-weight: 700;
+  color: var(--color-ink-deep);
+}
+
+.pager-foot {
+  display: flex;
+  justify-content: center;
+  padding: 16rpx 0 36rpx 0;
+}
+
+.pager-end {
+  font-size: 23rpx;
+  color: var(--color-mute);
+}

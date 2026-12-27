@@ -1,428 +1,480 @@
-# YeaRent 电瓶车租赁管理系统 — 产品需求文档（PRD）
+# YeaRent 二手电动车合规管理与租赁系统 — 产品需求文档（PRD v2.0）
 
-> **文档版本**：v1.0（基于代码逆向梳理）  
-> **代码基线**：`origin/superpowers` 分支（commit `56baf23`，更新至 2026-05-03）  
-> **应用版本**：v1.0.0  
-> **整理日期**：2026-12-17  
+> **文档版本**：v2.0（`orca` 分支需求对齐确认版）  
+> **适用端**：微信小程序（微信云开发）  
+> **商业边界**：纯门店管理与合规登记工具，**不包含租金、押金、支付方式及任何资金交易功能**  
+> **更新日期**：2026-12-17  
 
 ---
 
 ## 1. 产品概述
 
 ### 1.1 产品定位
-**YeaRent（电瓶车租赁管理系统）** 是一款面向电瓶车租赁门店/个体商家的轻量级 B 端微信小程序。系统基于微信云开发构建，围绕门店日常经营核心闭环——**车辆入库管理 → 租车登记 → 续租延期 → 到期提醒 → 还车结算 → 数据统计与操作追溯**，帮助商家替代纸质台账，实现车辆状态实时掌控与租期自动化管理。
+**YeaRent** 是一款面向二手电动车经营门店的 **回收 · 租赁 · 销售 · 全链路溯源一体化小程序**。  
+系统在原有电瓶车租赁管理（车库、租车、续租、结算、到期提醒、统计、审计日志）的基础上，全面融入 **门店实名资质认证与超管审批**、**二手车回收建档（原车主与合法来源凭证）**、**二手车销售登记（新车主与转让协议）** 及 **全链路五维综合查询**，打通“门店资质 → 车辆回收/入库 → 出租/续租/还车 → 售出归档”完整数据链。
 
-### 1.2 目标用户与使用场景
-- **核心用户**：中小型电瓶车租赁商家 / 门店经营者（通过微信静默登录自动创建独立商家空间，各商家数据按 `openId` 相互隔离）。
-- **典型场景**：
-  1. 新车入库建档，留存车架号、牌照号、电池型号与车辆实拍照片；
-  2. 客户到店租车，登记身份信息、拍照留底、设定租期并自动计算归还时间；
-  3. 租赁期内实时查看剩余租期，客户申请续租时一键延长租期；
-  4. 订单到期由云端定时任务自动变更状态并推送微信订阅消息提醒；
-  5. 客户还车时对比租出车况照片、上传还车验车照片并完成结算释放车辆；
-  6. 通过统计看板与历史订单/操作日志复盘门店运营情况。
+### 1.2 角色与权限模型
 
-### 1.3 技术架构概览
-| 维度 | 实现方案 |
-| :--- | :--- |
-| 前端框架 | 微信小程序原生框架（基础库 `3.15.0`，启用 `lazyCodeLoading`、自定义 TabBar、主包 + 双分包架构） |
-| UI 组件库 | Vant WeApp `v0.5.29`（弹窗、时间选择器、多列滚轮选择器、底部导航栏等） |
-| 图表可视化 | 原生 Canvas 2D 自绘贝塞尔平滑折线图与点击气泡提示（注：仓库虽引入 `echarts-for-weixin`/`ec-canvas`，但统计页当前未调用） |
-| 后端服务 | 微信云开发（云数据库 + 云存储 + Node.js 云函数 `wx-server-sdk`） |
-| 定时任务 | 云函数 `checkExpiredRentals` 配置每分钟定时触发器（`0 * * * * *`） |
+| 角色 | 身份识别方式 | 核心权限范围 | 数据隔离规则 |
+| :--- | :--- | :--- | :--- |
+| **未认证门店** | 微信静默登录（`openId`） | 仅可见**单一门店认证提交/审核状态窗口**，禁止访问任何业务功能页 | 仅读写本人提交的 `store` 认证记录 |
+| **已认证门店（商家）** | `store.status === 'approved'` | 使用全部门店业务：首页、车库、回收/入库、租赁/续租/结算、二手车销售、五维查询、订单监控、数据统计、操作日志、门店资料查看 | 全表按 `storeId` 严格隔离（单人单店默认 `storeId = store._id`，数据结构预留多店员扩展能力） |
+| **超级管理员** | 预设管理员 `openId`（`user.role === 'admin'`） | 接收新门店认证订阅通知；审核门店资质（通过 / 驳回并填原因）；管理已认证门店的**启用 / 停用**状态 | **仅管理门店认证与启停状态，不查看各门店具体车辆、车主、租客、出售业务明细** |
 
 ---
 
-## 2. 信息架构与页面地图
+## 2. 信息架构与核心业务闭环
 
-### 2.1 分包与路由结构
-
-```text
-主包 (TabBar 4 页)
-├── pages/home/home                         首页（数据概览 + 核心业务入口）
-├── pages/orders/orders                     订单（进行中 / 待结算订单监控）
-├── pages/stats/stats                       统计（今日 / 本周 / 本月运营看板）
-└── pages/profile/profile                   我的（个人资料 + 历史订单 + 操作记录）
-
-车辆分包 (subPackages/car)
-├── pages/garage/garage                     我的车库（普通管理模式 / 业务选车模式）
-├── pages/car-add/car-add                   新增车辆
-├── pages/garage-detail/garage-detail       车辆详情（含该车历史租聘记录）
-└── pages/garage-edit/garage-edit           编辑车辆
-
-订单分包 (subPackages/order)
-├── pages/rental/rental                     租聘车辆（新建首单）
-├── pages/renew/renew                       续租车辆（新建续租单）
-├── pages/settle/settle                     结算还车
-├── pages/order-history/order-history       历史订单查询
-└── pages/operation-log/operation-log       操作审计日志
-```
-
-### 2.2 核心业务导航流
+### 2.1 全链路数据关联模型
 
 ```mermaid
 flowchart LR
-    Home["首页"] -->|"我的车库"| GarageNormal["车库（管理模式）"]
-    Home -->|"租聘 (carStatus=0)"| GarageSelect0["车库（选空闲车）"] --> Rental["租聘页面"]
-    Home -->|"续租 (carStatus=1)"| GarageSelect1["车库（选租聘中车）"] --> Renew["续租页面"]
-    Home -->|"结算 (carStatus=2)"| GarageSelect2["车库（选待结算车）"] --> Settle["结算页面"]
-    Home -->|"添加车辆"| CarAdd["新增车辆"]
-    Home -->|"历史订单"| OrderHistory["历史订单"]
-    Home -->|"数据统计"| Stats["统计页 (Tab)"]
+    Store["门店认证与基础信息<br/>(store)"] --> Car["车辆档案<br/>(car · 回收/自有入库)"]
+    Car -->|"sourceType=acquisition"| Origin["原车主与合规协议<br/>(登记人/身份证/转让协议/承诺书)"]
+    Car -->|"status: 0→1→2→0"| Rental["租赁 / 续租 / 结算链<br/>(rental · 租客/人车合影/还车照)"]
+    Car -->|"status: 0→4 (终态)"| Sale["二手车销售记录<br/>(sale · 新车主/使用区域/转让协议)"]
+    Car -.-> Query["五维综合查询中心<br/>(车辆/原车主/新车主/出租/出售)"]
+    Rental -.-> Query
+    Sale -.-> Query
+    Car -.-> Log["操作审计日志<br/>(operation_log)"]
+    Rental -.-> Log
+    Sale -.-> Log
+```
 
-    GarageNormal -->|"点击卡片"| CarDetail["车辆详情"] -->|"编辑"| CarEdit["编辑车辆"]
-    GarageNormal -->|"卡片按钮: 租聘/续租/结算/编辑"| Rental
-    Orders["订单页 (Tab)"] -->|"续租"| Renew
-    Orders -->|"结算"| Settle
-    Profile["我的 (Tab)"] --> OrderHistory
-    Profile --> OpLog["操作记录"]
+### 2.2 小程序入口与门禁分流规则
+
+```mermaid
+flowchart TD
+    Launch["启动小程序 · getOpenId 静默登录"] --> RoleCheck{"是否超级管理员?"}
+    RoleCheck -->|"是"| AdminHome["超管工作台<br/>(待审核门店 / 已认证门店启停)"]
+    RoleCheck -->|"否"| StoreCheck{"查询当前 openId 门店认证状态"}
+    StoreCheck -->|"未提交 / 审核中 / 已驳回 / 已停用"| AuthGate["门店认证单窗口<br/>(填报/查看进度/修改重提)"]
+    StoreCheck -->|"approved (已通过且启用)"| MerchantApp["门店业务主界面 (TabBar)"]
+```
+
+### 2.3 页面结构规划（门店端 + 超管端）
+
+```text
+主包
+├── pages/auth-gate/auth-gate               门店认证单窗口（未认证/审核中/已驳回/已停用唯一入口）
+├── pages/home/home                         首页（核心 KPI + 回收/租赁/续租/结算/销售/查询快捷入口）
+├── pages/orders/orders                     订单（进行中 / 待结算租赁倒计时监控）
+├── pages/stats/stats                       统计（今日 / 本周 / 本月运营看板）
+└── pages/profile/profile                   我的（门店资质/基础信息、头像昵称、查询入口、操作记录）
+
+车辆分包 (subPackages/car)
+├── pages/garage/garage                     我的车库（管理模式 / 业务选车模式）
+├── pages/car-add/car-add                   车辆入库（Tab 切换：二手车回收建档 / 门店自有车入库）
+├── pages/garage-detail/garage-detail       车辆详情（档案 + 前世今生时间轴：来源/租赁历史/售出记录）
+└── pages/garage-edit/garage-edit           编辑车辆信息
+
+业务分包 (subPackages/business)
+├── pages/rental/rental                     门店二手电动车租赁（新签）
+├── pages/renew/renew                       续租车辆
+├── pages/settle/settle                     还车结算
+├── pages/sale/sale                         门店二手车销售录入（新增）
+├── pages/query-center/query-center         五维综合查询中心（车辆/原车主/新车主/出租/出售）
+└── pages/operation-log/operation-log       操作审计日志
+
+管理分包 (subPackages/admin)
+├── pages/admin-home/admin-home             超管工作台（待审核 / 已通过 / 已驳回 / 已停用门店列表）
+└── pages/admin-review/admin-review         门店认证资料审核详情页（通过 / 驳回 / 启停）
 ```
 
 ---
 
-## 3. 核心业务规则与状态机
+## 3. 核心状态机设计
 
-### 3.1 车辆状态流转（`car.status`）
+### 3.1 门店认证状态（`store.status`）
 
-| 状态码 | 状态名称 | 含义 | 可执行业务操作 |
+| 状态值 | 含义 | 前端表现 |
+| :--- | :--- | :--- |
+| `unsubmitted` | 未提交认证 | 展示门店认证+基础信息填报表单 |
+| `pending` | 审核中 | 展示“认证审核中”状态页与已填资料摘要，不可修改，等待超管审批 |
+| `approved` | 已通过（正常经营） | 放行进入门店业务主界面（TabBar） |
+| `rejected` | 已驳回 | 展示驳回原因，预填历史资料，允许修改后重新提交 |
+| `disabled` | 已停用 | 拦截业务访问，提示“门店已被管理员停用，请联系管理员” |
+
+### 3.2 车辆状态机（`car.status`）
+
+| 状态码 | 状态名称 | 允许操作 | 禁止操作 |
 | :---: | :--- | :--- | :--- |
-| `0` | 空闲 | 车辆在库可出租 | 租聘、编辑、删除 |
-| `1` | 租聘中 | 车辆已租出且在租期内 | 续租、结算（提前还车）、编辑、删除 |
-| `2` | 待结算 | 租期已到期，等待还车结算 | 续租、结算、编辑、删除 |
+| `0` | 空闲在库 | 租赁、出售、标记维修、编辑、删除 | 续租、结算 |
+| `1` | 租赁中 | 续租、提前结算、编辑基础信息 | 再次租赁、出售、标记维修、**删除** |
+| `2` | 待结算 | 续租（恢复为 `1`）、结算（恢复为 `0`）、编辑基础信息 | 再次租赁、出售、标记维修、**删除** |
+| `3` | 维修/停用 | 恢复为空闲（`0`）、编辑、删除 | 租赁、出售、续租、结算 |
+| `4` | 已售出（终态） | 仅查看详情与五维查询溯源 | 租赁、续租、结算、再次出售、维修、编辑、**删除** |
 
 ```mermaid
 stateDiagram-v2
-    [*] --> 空闲_0: 新增车辆入库
-    空闲_0 --> 租聘中_1: 商家办理租车 (rental)
-    租聘中_1 --> 待结算_2: 云函数检测订单全部到期 (checkExpiredRentals)
-    租聘中_1 --> 空闲_0: 商家提前办理结算 (settle)
+    [*] --> 空闲_0: 二手车回收建档 / 自有车入库
+    空闲_0 --> 租赁中_1: 办理租赁 (rental)
+    空闲_0 --> 维修中_3: 商家标记维修/停用
+    维修中_3 --> 空闲_0: 维修完成恢复在库
+    空闲_0 --> 已售出_4: 办理二手车销售 (sale)
+    租赁中_1 --> 待结算_2: 云函数检测到无有效租单到期
+    租赁中_1 --> 空闲_0: 商家提前还车结算 (settle)
     待结算_2 --> 空闲_0: 商家办理还车结算 (settle)
-    待结算_2 --> 租聘中_1: 续租后应恢复为租聘中（当前代码待修复）
+    待结算_2 --> 租赁中_1: 商家办理续租 (renew · 同步恢复状态)
+    已售出_4 --> [*]: 终态锁定 · 永久留档溯源
 ```
 
-### 3.2 订单状态与类型（`rental.status` & `rental.type`）
-
-- **订单类型（`type`）**：
-  - `0`：首次租聘单（包含完整租车人信息、身份证照片、租出车辆照片及订阅 `renterOpenId`）。
-  - `1`：续租单（通过 `parentRentalId` 串联上一笔订单，起租时间顺延自上一笔订单的 `expireTime`，不重复存储租车人姓名与手机号）。
-- **订单状态（`status`）**：
-  - `0`（租聘中）→ 到达 `expireTime` 后由定时任务 `checkExpiredRentals` 置为 `1`（待结算）；
-  - `0` 或 `1` → 商家完成结算后，该车辆下所有未结算订单（含首单及关联续租单）统一置为 `2`（已结算），写入 `settleTime`、`settlePhotos`、`remark`。
-
-### 3.3 账号与数据隔离规则
-- **静默登录**：小程序 `App.onLaunch` 自动调用云函数 `getOpenId` 获取微信 `OPENID`，存入 `globalData.openId`。
-- **自动建档**：获取 `openId` 后查询 `user` 集合；若不存在则自动写入默认商家记录（`name: "商家用户"`, `avatar: ""`）。
-- **数据隔离**：
-  - 车辆（`car`）和订单（`rental`）写入时记录 `create_by = openId`，查询时强制按 `create_by` 和 `is_delete: false` 过滤；
-  - 车辆详情、编辑、删除及租车/续租/结算页加载时校验 `vehicle.create_by === openId`，非本人车辆拦截并返回上一页；
-  - 操作日志（`operation_log`）写入 `operator = openId`，查询时仅返回本人日志。
+### 3.3 租赁订单状态与类型（`rental.status` & `rental.type`）
+- **订单类型 (`type`)**：`0` = 首次租赁，`1` = 续租（通过 `parentRentalId` 关联上一笔订单）。
+- **订单状态 (`status`)**：
+  - `0`（租赁中）→ 到达 `expireTime` 后由定时云函数置为 `1`（待结算）；
+  - `0` 或 `1` → 结算时该车下全部未结算订单统一更新为 `2`（已结算）。
 
 ---
 
 ## 4. 功能模块详细需求
 
-### 4.1 首页（`pages/home/home`）
-- **定位**：商家工作台，展示实时核心指标与高频业务快捷入口。
-- **页面元素与逻辑**：
-  1. **加载等待**：`onShow` 时检查 `globalData.openId`，未就绪则每 500ms 轮询等待；就绪后拉取统计数据。
-  2. **顶部品牌与数据概览卡**：
-     - 标题 `YeaRent` / 副标题 `商家电瓶车租聘管理平台`；
-     - 3 项实时统计指标：
-       - **在租车辆**：当前商家未删除且 `status === 1` 的车辆数；
-       - **空闲车辆**：当前商家未删除且 `status === 0` 的车辆数；
-       - **今日订单**：当前商家未删除且 `createTime >= 今日 00:00:00` 的订单总数（含首次租聘与续租）。
-  3. **核心功能区**：
-     - **我的车库**：跳转车库普通管理模式；
-     - **租聘**：跳转车库选择模式（`carStatus=0`，仅筛空闲车）；
-     - **续租**：跳转车库选择模式（`carStatus=1`，仅筛租聘中车）；
-     - **结算**：跳转车库选择模式（`carStatus=2`，仅筛待结算车）。
-  4. **快捷操作列表**：
-     - **添加车辆** → `subPackages/car/pages/car-add/car-add`；
-     - **历史订单** → `subPackages/order/pages/order-history/order-history`；
-     - **数据统计** → `wx.switchTab` 至 `pages/stats/stats`。
+### 4.1 门店认证与基础信息（模块一）
+
+#### 4.1.1 门店认证窗口（`pages/auth-gate/auth-gate`）
+未通过认证的商家登录后强制停留在本页面，一次性采集**资质验证信息**与**门店基础信息**：
+
+| 分组 | 字段名 | 控件/类型 | 是否必填 | 校验/说明 |
+| :--- | :--- | :--- | :---: | :--- |
+| **门店基础信息** | 填报时间 (`submitTime`) | 系统自动生成 | 自动 | 提交时写入服务端时间 |
+| | 门店名称 (`storeName`) | 文本输入 | 必填 | 用于展示与超管辨识门店 |
+| | 门店区域 (`region`) | 省/市/区三级选择器 | 必填 | 使用小程序 `picker mode="region"` |
+| | 街道/乡镇 (`street`) | 文本输入 | 必填 | 详细至街道/乡镇及门牌 |
+| | 填报人姓名 (`reporterName`) | 文本输入 | 必填 | 非空校验 |
+| | 填报人手机号 (`reporterPhone`) | 手机号输入 | 必填 | 11 位手机号正则 `/^1[3-9]\d{9}$/` |
+| **资质认证信息** | 营业执照照片 (`businessLicense`) | 拍照/相册单选 | 必填 | 压缩上传至云存储 `store-auth/` |
+| | 法人姓名 (`legalPersonName`) | 文本输入 | 必填 | 非空校验 |
+| | 法人电话 (`legalPersonPhone`) | 手机号输入 | 必填 | 11 位手机号校验 |
+| | 法人身份证照片 (`legalIdCardFront` / `legalIdCardBack`) | 拍照/相册（正反两面） | 必填 | 压缩上传至 `store-auth/` |
+
+- **提交流程与双向通知**：
+  1. 校验全部必填项；
+  2. 调用 `wx.requestSubscribeMessage` 引导门店订阅**“审核结果通知”**模板消息（拒绝订阅仍允许提交）；
+  3. 上传证件照片 → 写入/更新 `store` 文档（`status: 'pending'`）；
+  4. 调用云函数通知超级管理员（发送待审核订阅消息给预设超管 `openId`）；
+  5. 页面切换为“审核中”卡片态；认证通过后，商家可在“个人中心 → 门店信息”查看资质，并允许修改基础信息（街道、填报人姓名/电话等非核心资质字段）。
+
+#### 4.1.2 超级管理员审批端（`subPackages/admin`）
+- **工作台列表 (`admin-home`)**：
+  - 顶部状态分组 Tab：`待审核`（带红点数量）/ `已通过` / `已驳回` / `已停用`；
+  - 卡片展示门店名称、门店区域+街道、法人姓名/电话、提交时间、状态标签；
+  - 顶部提供“订阅待审核提醒”按钮，方便超管随时补充订阅消息配额。
+- **审核详情页 (`admin-review`)**：
+  - 展示完整基础信息与资质信息（营业执照、法人身份证正反面支持 `wx.previewImage` 高清放大核验）；
+  - 待审核状态操作：
+    - **审核通过**：将 `store.status` 更新为 `approved`，记录 `reviewedBy`、`reviewTime`，并向门店发送审核通过订阅消息；
+    - **驳回申请**：弹窗填写驳回原因（必填），更新 `store.status = 'rejected'` 与 `rejectReason`，发送驳回订阅消息；
+  - 已通过 / 已停用状态操作：支持一键切换 **停用门店** / **重新启用**。
+- **权限隔离保障**：超管端**不提供**任何业务数据（车库/车主/订单/销售）查询入口，数据库安全规则层面同样禁止超管跨店读取业务集合。
 
 ---
 
-### 4.2 车辆管理模块（`subPackages/car`）
+### 4.2 车辆入库与车库管理（模块二）
 
-#### 4.2.1 我的车库（`garage`）
-- **双模式交互**：
-  - **普通管理模式**（无 `carStatus` 参数）：
-    - 顶部标题“我的车库”，右侧 `+` 按钮跳转新增车辆；
-    - 提供 4 个筛选 Tab：`全部` / `空闲` / `租聘中` / `待结算`；
-    - 车辆卡片展示封面图（自动换取云存储临时链接）、状态角标、车款名、品牌、车架号、颜色、牌照号、电池型号、备注；
-    - 点击卡片进入车辆详情；底部操作栏按状态动态展示：
-      - 空闲（`0`）：`租聘`、`编辑`、`删除`；
-      - 租聘中（`1`）/ 待结算（`2`）：`续租`、`结算`、`编辑`、`删除`。
-  - **业务选车模式**（带 `carStatus=0|1|2` 参数）：
-    - 导航栏标题分别设为“租聘”/“续租”/“结算”，页头标题显示“选择车辆”；
-    - 隐藏筛选 Tab 和卡片操作按钮，顶部展示引导提示（如“点击卡片选择要租聘的车辆”）；
-    - 自动仅过滤对应状态车辆，点击整张卡片直接携带 `id` 跳转对应操作页（`rental` / `renew` / `settle`）。
-- **空状态处理**：数据加载完成后列表为空时展示空状态插图（`全部` 用 `empty-car.png`，其余筛选项用 `empty-car-notfont.png`）。
-- **删除逻辑**：二次确认弹窗 → 校验归属权限 → 删除云存储中的封面及车辆照片 → 数据库软删除（`is_delete: true`）→ 写入 `operation_log(action: 'delete')` → 立即刷新本地列表。
+#### 4.2.1 车辆入库（`subPackages/car/pages/car-add`）
+支持顶部切换两种入库模式，默认选中 **“二手车回收建档”**：
 
-#### 4.2.2 新增车辆（`car-add`）
-- **表单字段与校验规则**：
-  | 字段 | 控件 | 是否必填 | 校验/限制 |
-  | :--- | :--- | :---: | :--- |
-  | 封面图片（`image`） | 相册/拍照单选 | 必填 | 压缩上传，路径 `vehicle-covers/{ts}-{rand}.jpg` |
-  | 车款名（`name`） | 文本输入 | 必填 | 非空校验 |
-  | 品牌（`brand`） | 文本输入 | 必填 | 非空校验 |
-  | 车架号（`frameNo`） | 文本输入 | 必填 | 非空校验（不校验唯一性） |
-  | 牌照号（`plateNo`） | 文本输入 | 必填 | 非空校验（不校验唯一性） |
-  | 颜色（`color`） | 文本输入 | 必填 | 非空校验 |
-  | 电池型号（`battery`） | 文本输入 | 必填 | 非空校验 |
-  | 备注（`note`） | 文本输入 | 选填 | 默认为空字符串 |
-  | 车辆照片（`photos`） | 相册/拍照多选 | 必填 | 至少 1 张，单次最多选 9 张，支持删除，路径 `vehicle-photos/...` |
-- **提交流程**：表单校验 → 先传封面图 → 批量上传车辆照片 → 写入 `car`（`status: 0, is_delete: false, create_by: openId`）→ 写入 `operation_log(action: 'create')` → 提示成功 1.5s 后 `redirectTo` 至车库。
+1. **模式 A：二手电动车回收建档（`sourceType = 'acquisition'`，主流程）**
+   - **车辆基础信息**：
+     - 车款名（`name`，必填）、品牌（`brand`，必填）、牌照号（`plateNo`，必填，**校验同门店内未删除车辆不重复**）；
+     - 车架号（`frameNo`，必填）、颜色（`color`，选填）、电池型号（`battery`，选填）、备注（`note`，选填）。
+   - **车辆影像采集（合规必填）**：
+     - 车辆 **前照**（`photoFront`，必填）、**侧照**（`photoSide`，必填）、**后照**（`photoBack`，必填）——系统默认取“前照”作为车辆封面图（也支持单独指定封面）；
+     - **车架号照片**（`frameNoPhoto`，必填）；
+     - **牌照号照片**（`plateNoPhoto`，必填）；
+     - 补充车辆照片（`extraPhotos`，选填，最多 6 张）。
+   - **原车主与合法来源凭证（合规必填）**：
+     - 登记人/原车主姓名（`originOwnerName`，必填）；
+     - 原车主电话（`originOwnerPhone`，必填，11 位校验）；
+     - 原车主身份证照片（`originOwnerIdFront` / `originOwnerIdBack`，必填）；
+     - **转让协议照片（车主与门店）**（`acquisitionAgreementPhotos`，必填，支持多张，最多 6 张）；
+     - **合法来源承诺书照片（车主）**（`legalCommitmentPhotos`，必填，支持多张，最多 6 张）。
 
-#### 4.2.3 车辆详情（`garage-detail`）
-- **权限拦截**：仅车辆创建者可查看，否则提示“无权查看此车辆”并返回。
-- **展示内容**：
-  - 顶部编辑（✏️）与删除（🗑️）按钮；
-  - 车辆封面与状态角标；
-  - 基础信息网格（车款名、品牌、车架号、牌照号、颜色、电池型号、备注）；
-  - 车辆照片网格（换取云存储临时链接）；
-  - **租聘记录列表**：按 `createTime` 倒序展示该车所有历史与进行中订单（租车人姓名、手机号、起租时间、到期时间或已结算时的结算时间、租期天数）。
+2. **模式 B：门店自有车入库（`sourceType = 'self_owned'`，便捷通道）**
+   - 仅 **车款名**、**牌照号**（同门店唯一校验）为必填项；
+   - 品牌、车架号、颜色、电池型号、备注及车辆照片均为选填；
+   - 隐藏原车主信息、转让协议与合法来源承诺书区块。
 
-#### 4.2.4 编辑车辆（`garage-edit`）
-- **权限与加载**：携带 `id` 进入，校验 `create_by === openId`；回填车辆基本信息、封面与照片（最多 9 张）。
-- **必填校验**：编辑模式下仅强制校验车款名（`name`）与牌照号（`plateNo`）非空。
-- **增量图片上传**：保留已有 `cloud://` 文件 ID，仅上传新选择的临时文件；更新 `car` 记录与 `updateTime`，写入 `operation_log(action: 'update')`，1.5s 后返回上一页。
+- **提交结果**：写入 `car` 文档（初始 `status: 0`, `is_delete: false`, `storeId`, `create_by`）→ 写入 `operation_log(action: 'create')` → 跳转车库。
 
----
+#### 4.2.2 我的车库（`subPackages/car/pages/garage`）
+- **管理模式**（无 `selectMode` 参数）：
+  - 筛选 Tab：`全部` / `空闲` / `租赁中` / `待结算` / `维修中` / `已售出`（展示各状态数量角标）；
+  - 顶部支持按车牌号/车款名/车架号快捷搜索，以及右上角 `+` 入库按钮；
+  - 卡片展示封面图、状态标签、来源标签（回收车/自有车）、车款名、品牌、车牌号、车架号、颜色/电池；
+  - 卡片操作按钮按状态动态呈现：
+    - `空闲(0)`：`租赁`、`出售`、`维修`、`编辑`、`删除`；
+    - `租赁中(1)` / `待结算(2)`：`续租`、`结算`、`编辑`；
+    - `维修中(3)`：`恢复空闲`、`编辑`、`删除`；
+    - `已售出(4)`：仅`查看详情`（全操作锁定）。
+- **业务选车模式**（从首页点击“租赁 / 续租 / 结算 / 销售”进入）：
+  - 租赁/销售 → 仅筛 `status = 0`（空闲）；
+  - 续租 → 筛 `status in [1, 2]`（租赁中与待结算均允许续租）；
+  - 结算 → 筛 `status in [1, 2]`（默认置顶 `待结算(2)`，也支持对 `租赁中(1)` 提前结算）；
+  - 顶部展示选车提示与车牌/车架号检索框，点击卡片直接进入目标业务表单。
+- **删除规则**：严格校验仅 `status === 0`（空闲）或 `status === 3`（维修中）可删除；二次确认后软删除 `car`（`is_delete: true`），同步清理不再被历史订单/销售记录引用的冗余图片，写入 `operation_log(action: 'delete')`。
 
-### 4.3 租赁、续租与结算模块（`subPackages/order`）
-
-#### 4.3.1 租聘车辆（`rental`）
-- **前置校验**：校验车辆存在、归属当前商家、且 `car.status === 0`（空闲），否则弹窗提示并返回。
-- **表单内容与规则**：
-  1. **车辆摘要卡片**：展示车款名、牌照号、颜色、电池型号、“空闲车辆”标签。
-  2. **租车人信息**：
-     - 姓名（必填，去首尾空格）；
-     - 手机号（必填，输入时自动过滤非数字并截断 11 位，提交时正则校验 `/^1[3-9]\d{9}$/`）；
-     - 身份证正面、反面照片（均必填，支持拍照/相册，压缩上传）。
-  3. **车辆照片**：选填，最多 9 张；页面明确提示“若未上传，系统将使用车辆档案中的默认图片作为订单中的车辆照片”。
-  4. **租聘时间信息**：
-     - **起租时间**：默认当前时间，使用 `van-datetime-picker` 选择，可选最小时间为 7 天前；
-     - **租聘时长**：默认 7 天；支持快捷选项 `1天 / 3天 / 7天 / 15天 / 30天 / 自定义`；
-     - **自定义时长**：3 列滚轮选择器（`0~10年`、`0~12月`、`0~31天`），换算公式：`总天数 = 年×365 + 月×30 + 天`；
-     - **预计归还时间（`expireTime`）**：根据 `startTime + duration × 86400000ms` 自动实时计算并展示。
-- **提交流程**：
-  1. 校验表单；
-  2. 调用 `wx.requestSubscribeMessage` 请求到期通知订阅授权（模板 ID：`Kpp_Cw-mOX28aKmWmvfcE-XCmi8YtkpU6_el84_4Ttc`），无论用户同意或拒绝均进入保存流程；
-  3. 并发上传身份证正反面及车辆照片至 `rental/` 目录；
-  4. 新增 `rental` 文档（`type: 0, status: 0, is_delete: false, create_by: openId`）；
-  5. 并行更新 `car.status = 1` 与写入 `operation_log(action: 'rent', remark: "{姓名}，{起租日}至{到期日}")`；
-  6. 完成后 `redirectTo` 至车库页。
-
-#### 4.3.2 续租车辆（`renew`）
-- **前置加载**：校验车辆归属；查询该车辆下所有 `status in [0, 1]` 且未删除的订单（按 `createTime` 升序），自动将首次租聘单（`type=0`）的租车人姓名/手机号补全到所有续租单展示对象中。
-- **核心展示**：
-  - 车辆摘要卡片；
-  - **剩余/超时时间提醒条**：基于最新一条订单的 `expireTime` 与当前时间对比，未过期显示“剩余可使用：剩余 X天 X小时”，已过期显示“已超时：已过期 X天 X小时”（已过期仍允许续租）；
-  - **当前租聘信息列表**：列出本次周期内所有首次租聘与历史续租记录（类型、天数、起租/到期时间、租车人）。
-- **续租设置**：
-  - 快捷时长：`1天 / 3天 / 7天 / 15天 / 30天 / 自定义`（默认 1 天），自定义同样支持年/月/日 3 列选择；
-  - 新到期时间：在最新一条订单 `expireTime` 基础上顺延 `actualDuration` 天。
-- **提交流程**：校验存在有效订单且续租天数 > 0 → 新增 `rental` 记录（`type: 1, status: 0, parentRentalId: latestRental._id, startTime: latestRental.expireTime, expireTime: 新到期时间`）→ 写入 `operation_log(action: 'renew')` → `redirectTo` 至车库。
-
-#### 4.3.3 结算还车（`settle`）
-- **前置加载**：校验车辆归属；查询该车所有 `status in [0, 1]` 的未删除订单（按 `createTime` 升序），拉取首次租聘时留存的 `vehiclePhotos` 临时链接。
-- **页面内容**：
-  - 车辆摘要卡片 + 租车人信息；
-  - 本次租赁周期内全部首次租聘及续租记录明细；
-  - **租聘时车辆照片**（供还车查验车况对比）；
-  - **结算照片**（选填，最多上传 6 张，存储至 `settle/` 目录）；
-  - **结算备注**（选填多行文本，记录车况、扣款或归还说明）。
-- **提交流程**：上传结算照片 → 批量将该车辆下所有未结算 `rental` 记录更新为 `status: 2` 并写入 `settleTime`、`settlePhotos`、`remark` → 将 `car.status` 重置为 `0`（空闲）→ 写入 `operation_log(action: 'settle')` → `redirectTo` 至车库。
+#### 4.2.3 车辆详情与编辑（`garage-detail` / `garage-edit`）
+- **车辆详情 (`garage-detail`)**：
+  - 使用 WXS 正确渲染 5 态状态标签；支持所有照片点击放大预览；
+  - **全生命周期时间轴**：
+    1. **入库/回收档案**：若为回收车，完整展示原车主姓名/电话、身份证照片、转让协议、合法来源承诺书、车架号照与牌照照；
+    2. **历次租赁记录**：倒序展示每次租车/续租/结算记录及人车合影、还车照；
+    3. **售出归档**：若已售出，展示新车主姓名/电话/身份证/使用区域及门店转让协议。
+- **编辑车辆 (`garage-edit`)**：`已售出(4)` 车辆禁止编辑；非售出车辆可更新基础信息与照片，兼容全端临时路径判断（`!p.startsWith('cloud://')`），写入 `operation_log(action: 'update')`。
 
 ---
 
-### 4.4 订单管理模块
+### 4.3 门店二手电动车租赁、续租与结算（模块三）
 
-#### 4.4.1 当前订单页（`pages/orders/orders`，Tab 2）
-- **查询范围**：查询当前商家 `type === 0`（首次租聘单）、`status !== 2`、`is_delete === false` 的订单，按 `expireTime` 升序排列（最紧急/最先到期的排在前面），并关联车辆封面图、车名、牌照号。
-- **分组展示**：
-  - **待结算组（`status === 1`）**：红色/橙色警示角标 + 数量徽标，展示“已超时 X天X小时X分钟”，提供`结算`按钮；
-  - **租聘中组（`status === 0`）**：绿色状态角标 + 数量徽标，展示“剩余时间 X天X小时X分钟”，提供`续租`与`结算`按钮；
-  - 两组均无数据时展示“暂无进行中的订单”。
-- **实时倒计时**：启动 60 秒间隔定时器（`setInterval(..., 60000)`），仅对文本发生变化的订单做差量 `setData` 更新，页面卸载时销毁定时器。
-- **订阅消息落地**：支持接收 URL 参数 `options.id` 作为高亮目标订单（注：当前 `scrollToOrder` 方法尚未实现，详见第 7 节）。
+#### 4.3.1 门店二手电动车租赁（`subPackages/business/pages/rental`）
+- **车辆自动拉取**：选择 `status === 0` 的空闲车后，页面自动带出并只读展示：
+  - 车辆品牌 / 车款名、车架号（号码 + 照片）、牌照号（号码 + 照片）、车辆前/侧/后照片。
+- **租客与租期表单（无金额/支付字段）**：
+  | 字段 | 是否必填 | 规则说明 |
+  | :--- | :---: | :--- |
+  | 租客姓名 (`renterName`) | 必填 | 非空校验 |
+  | 租客电话 (`renterPhone`) | 必填 | 11 位手机号校验 |
+  | 租客身份证照片 (`idCardFront` / `idCardBack`) | 必填 | 正反两面拍照/相册上传 |
+  | **人车合影照片** (`personCarPhoto`) | **必填** | 租客与该电动车同框合影（合规核心留存） |
+  | 租出车况补充照 (`vehiclePhotos`) | 选填 | 最多 6 张；未传时默认关联车辆档案中的前/侧/后照片 |
+  | 租赁开始日期/时间 (`startTime`) | 必填 | 默认当前时间，支持前后调整（最早可选 7 天前） |
+  | 租赁时长 (`durationUnit` + `durationValue`) | 必填 | **同时支持按月与按天**：快捷选项 `7天 / 15天 / 1个月 / 3个月 / 6个月 / 12个月` + 自定义（年/月/日 3 列滚轮） |
+  | 租赁结束时间 (`expireTime`) | 自动计算 | 按月按自然月顺延（如 3 月 15 日 + 1 月 = 4 月 15 日，月末自动对齐），按天顺延对应天数 |
+  | 备注 (`remark`) | 选填 | 车辆配件（头盔、充电器、钥匙数量等）说明 |
+- **提交流程**：校验表单 → 请求商家到期提醒订阅消息 → 上传照片至 `rental/` → 新增 `rental(type: 0, status: 0)` → 更新 `car.status = 1` → 写入 `operation_log(rent)` → 跳转车库或订单页。
 
-#### 4.4.2 历史订单页（`subPackages/order/pages/order-history`）
-- **查询范围**：查询当前商家全部未删除的 `rental` 记录（包含租聘中/待结算/已结算、首单与续租单），按 `startTime` 倒序排列。
-- **搜索与筛选**：
-  - **关键词搜索**（点击“搜索”按钮触发，服务端数据库查询）：不区分大小写正则模糊匹配 **车辆名称**、**牌照号** 或 **租车人姓名**；
-  - **起止日期筛选**（选择即触发）：按订单 `startTime` 过滤（起始日 `00:00:00` 至截止日 `23:59:59.999`），内置非法区间校验（起始时间不能晚于截止时间）。
-- **卡片信息**：车辆缩略图、车款名、牌照号、订单状态标签（租聘中/待结算/已结算）、实际租期天数（已结算按 `settleTime - startTime` 向上取整，未结算按 `expireTime - startTime` 向上取整）、起租日期、到期/结算日期、租车人姓名与手机号（续租单自动回溯父订单补齐）。
+#### 4.3.2 续租车辆（`subPackages/business/pages/renew`）
+- 加载该车当前周期全部未结算订单（`status in [0, 1]`），格式化展示每次起止时间与剩余/超时时长；
+- 续租时长同样支持 **按月与按天快捷 + 自定义**，基于最新一条订单的 `expireTime` 自动推算新结束时间；
+- 提交时：新增续租记录（`type: 1, status: 0, parentRentalId: latestRental._id`）；**若原车为 `待结算(2)`，同步将 `car.status` 恢复为 `1`（租赁中）**；同时请求商家补充一次到期订阅消息配额；写入 `operation_log(renew)`。
 
----
-
-### 4.5 数据统计模块（`pages/stats/stats`，Tab 3）
-
-提供 **今日 / 本周 / 本月** 三个时间维度 Tab：
-
-| Tab 维度 | 展示模块与统计口径 |
-| :--- | :--- |
-| **今日** | 1. **车辆状态分布**：当前在库车辆中 `租聘中(1)` / `空闲(0)` / `待结算(2)` 数量；<br>2. **今日概况**：今日新增车辆数（`car.createTime >= 今日0点`）、车辆总数。 |
-| **本周** | 1. **本周累计订单**：本周一 00:00 至今创建的全部未删除订单数；<br>2. **近 7 天订单趋势图**：Canvas 2D 绘制周一~周日平滑面积折线图，点击数据点（命中半径 40px）弹出气泡显示“周X · N单”；<br>3. **本周概况**：本周新增车辆数。 |
-| **本月** | 1. **本月累计订单**：本月 1 日 00:00 至今创建的全部未删除订单数；<br>2. **近 30 天订单趋势图**：Canvas 2D 绘制 1日~30日平滑面积折线图（X 轴每 5 天标注），支持点击数据点弹出气泡；<br>3. **本月概况**：本月新增车辆数；<br>4. **热门车型 TOP5**：按本月订单中 `carId` 出现频次降序统计前 5 辆车及其出租次数。 |
-
----
-
-### 4.6 个人中心与操作日志模块
-
-#### 4.6.1 个人中心（`pages/profile/profile`，Tab 4）
-- **商家资料**：
-  - 头像展示与更换（点击头像选图/拍照 → 上传云存储 `user-avatar/{openId}-{ts}.jpg` → 更新 `user.avatar`）；
-  - 商家名称展示与修改（点击 ✏️ 弹出可编辑 `wx.showModal` → 更新 `user.name`）。
-- **功能菜单**：
-  - **历史订单** → 跳转 `order-history`；
-  - **操作记录** → 跳转 `operation-log`。
-- **底部版本信息**：`电瓶车租赁管理系统 v1.0.0`。
-
-#### 4.6.2 操作记录（`subPackages/order/pages/operation-log`）
-- **记录覆盖范围**：覆盖 6 类核心写操作——`create`（创建车辆）、`update`（编辑车辆）、`delete`（删除车辆）、`rent`（租车）、`renew`（续租）、`settle`（结算）。
-- **友好文案组装**：加载日志后批量关联 `car` 集合（含已软删除记录），自动拼装可读业务描述：
-  - 示例：`张三 租 雅迪DT3[A88888]，2026-04-01至2026-04-08`、`张三 续租 雅迪DT3[A88888]，续租7天`、`张三 归还 雅迪DT3[A88888]`；
-  - 若车辆已软删除，自动降级显示 `创建车辆（车辆已删除）` 等提示。
-- **筛选能力**（前端内存组合过滤）：
-  - 操作类型下拉选择（全部 / 6 种类型）；
-  - 备注关键词模糊搜索；
-  - 起始/截止日期范围选择（含日期合法性校验）。
+#### 4.3.3 还车结算（`subPackages/business/pages/settle`）
+- 展示租客信息、本次租赁及续租明细、租出时的车辆照片与人车合影（供对照核验）；
+- 上传还车验车照片（选填，最多 6 张，支持增删；不传时严格存空数组 `[]`）；填写还车备注（车况、配件归还说明，无金额字段）；
+- 提交时：将该车下全部 `status in [0, 1]` 订单更新为 `status: 2`（已结算），写入 `settleTime`、`settlePhotos`、`settleRemark`；将 `car.status` 重置为 `0`（空闲）；写入 `operation_log(settle)`。
 
 ---
 
-### 4.7 云端后台服务（Cloud Functions）
+### 4.4 门店二手车销售录入（模块四 · 新增）
+
+- **页面路径**：`subPackages/business/pages/sale`
+- **前置校验**：仅 `car.status === 0`（空闲在库）的车辆可办理出售。
+- **车辆信息自动拉取（只读回显）**：
+  - 车辆品牌 / 车款名、车辆前/侧/后照片、车架号照片及号码、牌照号照片及号码（同时保存快照至 `sale` 记录，确保永久溯源一致）。
+- **新车主与交易凭证表单（无金额/支付字段）**：
+  | 字段 | 是否必填 | 规则说明 |
+  | :--- | :---: | :--- |
+  | 新车主姓名 (`buyerName`) | 必填 | 非空校验 |
+  | 新车主电话 (`buyerPhone`) | 必填 | 11 位手机号校验 |
+  | 新车主身份证号 (`buyerIdCardNo`) | 选填/推荐 | 18 位身份证号格式校验（可与照片配合检索） |
+  | 新车主身份证照片 (`buyerIdCardFront` / `buyerIdCardBack`) | 必填 | 正反两面拍照/相册上传 |
+  | 住址 / 使用区域 (`buyerAddress` + `buyerRegion`) | 必填 | 区域选择 + 详细住址/使用区域 |
+  | **转让协议照片（门店与新车主）** (`saleAgreementPhotos`) | **必填** | 拍照/相册多选，最多 6 张 |
+  | 销售时间 (`saleTime`) | 默认当前 | 可选择日期时间 |
+  | 备注 (`remark`) | 选填 | 移交配件说明 |
+- **提交流程**：表单校验 → 二次确认弹窗（提示“确认售出后该车辆将锁定为已售出，不可再出租或删除”）→ 上传照片至 `sale/` → 新增 `sale` 记录 → 更新 `car.status = 4`（已售出）→ 写入 `operation_log(action: 'sale')` → 跳转车辆详情或车库。
+
+---
+
+### 4.5 五维综合查询中心（模块五 · 数据链打通）
+
+- **页面路径**：`subPackages/business/pages/query-center`（首页与“我的”均有直达入口，替代并升级旧版单一历史订单页）
+- **通用能力**：严格按当前门店 `storeId` 隔离数据；全维度支持**关键词模糊搜索 + 起止日期筛选 + 触底分页加载**（彻底消除 20 条查询截断）。
+- **五大查询 Tab**：
+
+| 查询 Tab | 检索条件 | 列表展示与详情穿透 |
+| :--- | :--- | :--- |
+| **1. 车辆信息查询** | 车牌号、车架号、品牌/车款名、车辆状态（5 态）、来源（回收/自有） | 展示车辆卡片与当前状态；点击进入车辆详情，一站式查看“回收来源 → 租赁记录 → 出售去向”完整链路 |
+| **2. 原车主信息查询** | 原车主姓名、原车主电话、车牌号/车架号、回收时间范围 | 展示原车主姓名/电话、对应车辆及回收时间；点击查看身份证照片、转让协议、合法来源承诺书及车辆当前状态 |
+| **3. 新车主信息查询** | 新车主姓名、新车主电话、使用区域/住址、车牌号、出售时间范围 | 展示新车主姓名/电话/使用区域、所购车辆及售出时间；点击查看新车主证件照与门店转让协议 |
+| **4. 出租信息查询** | 租客姓名、租客电话、车牌号/车架号、订单状态（租赁中/待结算/已结算）、起租日期范围 | 整合原历史订单查询；展示租客信息、起止/结算时间、租期（月/天）、状态；点击查看身份证、人车合影、租出/还车照片及续租链 |
+| **5. 出售信息查询** | 车牌号、车架号、新车主姓名/电话、出售日期范围 | 按售出时间倒序展示全部售出单；点击查看完整车辆快照、新车主信息及转让协议 |
+
+---
+
+### 4.6 首页、订单监控、统计看板与个人中心
+
+1. **首页 (`pages/home/home`)**：
+   - 展示门店名称与认证标识；
+   - 核心指标卡：在租车辆、空闲车辆、待结算车辆、今日新增订单（含今日新租/续租）；
+   - 核心业务入口：我的车库、**回收/入库**、**租赁**、**续租**、**结算**、**二手车销售**；
+   - 快捷入口：**综合查询中心**、数据统计、操作记录。
+2. **当前订单监控 (`pages/orders/orders`)**：
+   - `onShow` 自动刷新；按车辆聚合进行中租赁周期（展示**最新续租后的真实到期时间**，解决旧版只看首单到期时间的缺陷）；
+   - 分组展示：`待结算`（置顶，红色超时计数）与 `租赁中`（每分钟前端差量刷新倒计时）；
+   - 支持订阅消息点击传入 `id` 后通过 `scrollToOrder` 自动滚动高亮目标订单；提供一键“续租”“结算”。
+3. **数据统计看板 (`pages/stats/stats`)**：
+   - 保留 **今日 / 本周 / 本月** 三个 Tab（不含金额维度）；
+   - 统计指标：
+     - 今日：车辆 5 态分布（空闲/租赁中/待结算/维修中/已售出）、今日新增/回收车辆、今日出租单、今日售出车辆、车辆总数；
+     - 本周 / 本月：累计出租单数、新增回收车辆数、售出车辆数、删除车辆数（真实统计不再写死 0）、近 7 天 / 完整自然月（28~31 天）租赁订单趋势折线图（Canvas 2D + 点击气泡）、本月热门出租车型 TOP5。
+4. **个人中心 (`pages/profile/profile`)**：
+   - 商家头像（数据库仅存 `fileID`，展示时换取临时 URL，防过期裂图）、昵称编辑；
+   - 门店认证状态徽章 + 查看/维护门店基础信息；
+   - 入口菜单：综合查询中心、操作记录、订阅消息提醒设置；版本号展示。
+5. **操作审计日志 (`subPackages/business/pages/operation-log`)**：
+   - 覆盖操作类型：`create`（车辆入库/回收）、`update`（编辑车辆）、`delete`（删除车辆）、`maintenance`（维修状态变更）、`rent`（租赁）、`renew`（续租）、`settle`（还车结算）、`sale`（二手车销售）；
+   - 支持按操作类型、关键词、日期范围筛选与触底分页加载。
+
+---
+
+### 4.7 云函数与自动化任务
 
 | 云函数名 | 触发方式 | 核心职责 |
 | :--- | :--- | :--- |
-| `getOpenId` | 小程序启动调用 | 通过 `cloud.getWXContext()` 返回当前用户 `openId` |
-| `checkExpiredRentals` | 定时触发（`0 * * * * *`，每分钟） | 1. 查询所有 `status=0, is_delete=false` 的订单；<br>2. 筛选 `expireTime < Date.now()` 的过期订单；<br>3. 批量查询对应车牌号，并发向 `rental.renterOpenId` 发送订阅消息提醒（携带车牌号、起租时间、到期时间，点击跳转 `pages/orders/orders?id={rentalId}`）；<br>4. 批量将过期订单 `status` 更新为 `1`（待结算）；<br>5. 检查涉及车辆是否仍有 `status=0` 订单，若无则将 `car.status` 更新为 `2`（待结算）。 |
+| `getOpenId` | 小程序启动调用 | 返回微信 `openId` 及当前用户角色（普通门店 / 超级管理员） |
+| `storeAuthNotify` | 门店提交认证 / 超管审批时调用 | 1. 门店提交认证后，向所有超管 `openId` 发送“待审核门店提醒”订阅消息；<br>2. 超管点击通过/驳回时，服务端校验超管身份 → 更新 `store` 状态 → 向申请门店 `openId` 发送“审核结果通知”订阅消息 |
+| `checkExpiredRentals` | 定时触发（`0 * * * * *`，每分钟） | 1. 分批拉取（突破 100 条上限）全部 `status=0, is_delete=false` 订单，筛选 `expireTime < now`；<br>2. 批量将过期订单置为 `status=1`（待结算）；<br>3. 检查关联车辆是否已无 `status=0` 有效租单，若无则将 `car.status` 置为 `2`（待结算）；<br>4. 向对应门店 `create_by` 发送到期提醒订阅消息（`config.json` 明确声明 `permissions.openapi: ["subscribeMessage.send"]`） |
 
 ---
 
-## 5. 数据模型设计
+## 5. 数据模型设计（微信云数据库）
 
-### 5.1 `car`（车辆集合）
-| 字段名 | 类型 | 必填 | 说明 |
-| :--- | :--- | :---: | :--- |
-| `_id` | string | 系统生成 | 车辆唯一 ID |
-| `name` | string | 是 | 车款名称（如“雅迪DT3”） |
-| `brand` | string | 是 | 品牌（如“雅迪”） |
-| `frameNo` | string | 是 | 车架号 |
-| `plateNo` | string | 是 | 牌照号（如“A88888”） |
-| `color` | string | 是 | 车辆颜色 |
-| `battery` | string | 是 | 电池型号 |
-| `note` | string | 否 | 备注信息 |
-| `image` | string | 是 | 封面图片云存储 `fileID` |
-| `photos` | string[] | 是 | 车辆照片云存储 `fileID` 数组 |
-| `status` | number | 是 | `0`=空闲，`1`=租聘中，`2`=待结算 |
-| `is_delete` | boolean | 是 | 软删除标记（`false`=有效，`true`=已删除） |
-| `create_by` | string | 是 | 所属商家 `openId` |
-| `createTime` | Date | 是 | 创建时间（服务端时间） |
-| `updateTime` | Date | 否 | 最近更新时间（编辑时写入） |
+> 所有业务集合均预留 `storeId` 字段（单人单店阶段自动关联 `store._id`），便于未来平滑扩展至“一店多店员”。所有图片字段统一存储云存储 **`fileID`**，禁止将限时 `tempFileURL` 持久化写入数据库。
 
-### 5.2 `rental`（租聘订单集合）
-| 字段名 | 类型 | 必填 | 说明 |
-| :--- | :--- | :---: | :--- |
-| `_id` | string | 系统生成 | 订单唯一 ID |
-| `carId` | string | 是 | 关联 `car._id` |
-| `type` | number | 是 | `0`=首次租聘，`1`=续租 |
-| `parentRentalId` | string | 续租必填 | 续租关联的上一笔 `rental._id` |
-| `renterName` | string | 首单必填 | 租车人姓名 |
-| `renterPhone` | string | 首单必填 | 租车人 11 位手机号 |
-| `renterOpenId` | string | 否 | 订阅消息接收者 OpenID（当前写入操作商家 `openId`） |
-| `idCardFront` | string | 首单必填 | 身份证正面云存储 `fileID` |
-| `idCardBack` | string | 首单必填 | 身份证反面云存储 `fileID` |
-| `vehiclePhotos` | string[] | 首单写入 | 租出时车辆照片 `fileID` 数组（未传时回退为 `car.photos`） |
-| `startTime` | Date | 是 | 起租时间 |
-| `duration` | number | 是 | 租聘时长（天） |
-| `expireTime` | Date | 是 | 预计到期时间 |
-| `status` | number | 是 | `0`=租聘中，`1`=待结算，`2`=已结算 |
-| `settleTime` | Date | 结算写入 | 结算时间（服务端时间） |
-| `settlePhotos` | string[] | 结算写入 | 结算还车照片 `fileID` 数组 |
-| `remark` | string | 结算写入 | 结算备注 |
-| `is_delete` | boolean | 是 | 软删除标记 |
-| `create_by` | string | 是 | 操作商家 `openId` |
-| `createTime` | Date | 是 | 创建时间 |
+### 5.1 `user`（用户集合）
+| 字段 | 类型 | 说明 |
+| :--- | :--- | :--- |
+| `_id` | string | 主键 |
+| `openId` | string | 微信唯一标识 |
+| `role` | string | `merchant`（默认门店用户） / `admin`（超级管理员） |
+| `storeId` | string | 关联门店 `store._id`（认证提交后绑定） |
+| `name` | string | 昵称（默认“商家用户”） |
+| `avatar` | string | 头像云存储 `fileID` |
+| `createTime` / `updateTime` | Date | 创建/更新时间 |
 
-### 5.3 `user`（用户集合）
-| 字段名 | 类型 | 必填 | 说明 |
-| :--- | :--- | :---: | :--- |
-| `_id` | string | 系统生成 | 用户记录 ID |
-| `openId` | string | 是 | 微信 `openId` |
-| `name` | string | 是 | 商家名称（默认 `"商家用户"`） |
-| `avatar` | string | 否 | 头像地址（默认 `""`） |
-| `createTime` | Date | 是 | 注册时间 |
-| `updateTime` | Date | 否 | 更新时间 |
+### 5.2 `store`（门店认证与基础信息集合 · 新增）
+| 字段 | 类型 | 说明 |
+| :--- | :--- | :--- |
+| `_id` | string | 门店 ID（即各业务表的 `storeId`） |
+| `ownerOpenId` | string | 申请门店微信 `openId` |
+| `storeName` | string | 门店名称 |
+| `region` | string[] | 门店区域 `[省, 市, 区]` |
+| `street` | string | 街道 / 乡镇及详细地址 |
+| `reporterName` | string | 填报人姓名 |
+| `reporterPhone` | string | 填报人手机号 |
+| `businessLicense` | string | 营业执照照片 `fileID` |
+| `legalPersonName` | string | 法人姓名 |
+| `legalPersonPhone` | string | 法人电话 |
+| `legalIdCardFront` | string | 法人身份证正面 `fileID` |
+| `legalIdCardBack` | string | 法人身份证反面 `fileID` |
+| `status` | string | `pending` / `approved` / `rejected` / `disabled` |
+| `rejectReason` | string | 驳回原因 |
+| `submitTime` | Date | 填报/重提时间 |
+| `reviewedBy` | string | 审核超管 `openId` |
+| `reviewTime` | Date | 审核时间 |
+| `createTime` / `updateTime` | Date | 创建/更新时间 |
 
-### 5.4 `operation_log`（操作日志集合）
-| 字段名 | 类型 | 必填 | 说明 |
-| :--- | :--- | :---: | :--- |
-| `_id` | string | 系统生成 | 日志 ID |
-| `operator` | string | 是 | 操作人 `openId` |
-| `action` | string | 是 | `create` / `update` / `delete` / `rent` / `renew` / `settle` |
-| `collection` | string | 是 | 目标集合：`car` / `rental` |
-| `record_id` | string | 是 | 目标记录 `_id` |
-| `car_id` | string | 是 | 关联车辆 `_id` |
-| `remark` | string | 否 | 原始业务备注（供日志页格式化解析） |
-| `createTime` | Date | 是 | 操作时间 |
+### 5.3 `car`（车辆与回收档案集合）
+| 字段 | 类型 | 说明 |
+| :--- | :--- | :--- |
+| `_id` | string | 车辆 ID |
+| `storeId` | string | 所属门店 ID |
+| `sourceType` | string | `acquisition`（二手车回收） / `self_owned`（门店自有车） |
+| `name` | string | 车款名称（必填） |
+| `brand` | string | 车辆品牌 |
+| `frameNo` | string | 车架号 |
+| `plateNo` | string | 牌照号（必填，同门店未删唯一） |
+| `color` / `battery` / `note` | string | 颜色、电池型号、备注 |
+| `image` | string | 封面图 `fileID`（默认取 `photoFront`） |
+| `photoFront` / `photoSide` / `photoBack` | string | 车辆前 / 侧 / 后照片 `fileID` |
+| `frameNoPhoto` / `plateNoPhoto` | string | 车架号照片、牌照号照片 `fileID` |
+| `extraPhotos` | string[] | 其他补充车辆照片 `fileID[]` |
+| `originOwnerName` | string | 原车主/登记人姓名（回收模式必填） |
+| `originOwnerPhone` | string | 原车主电话（回收模式必填） |
+| `originOwnerIdFront` / `originOwnerIdBack` | string | 原车主身份证正反面 `fileID` |
+| `acquisitionAgreementPhotos` | string[] | 转让协议（车主与门店）`fileID[]` |
+| `legalCommitmentPhotos` | string[] | 合法来源承诺书（车主）`fileID[]` |
+| `acquisitionTime` | Date | 回收登记时间 |
+| `status` | number | `0`=空闲，`1`=租赁中，`2`=待结算，`3`=维修中，`4`=已售出 |
+| `is_delete` | boolean | 软删除标记 |
+| `create_by` | string | 创建人 `openId` |
+| `createTime` / `updateTime` | Date | 创建/更新时间 |
 
-### 5.5 云存储目录规划
-| 路径前缀 | 用途 |
+### 5.4 `rental`（租赁与续租订单集合 · 无金额字段）
+| 字段 | 类型 | 说明 |
+| :--- | :--- | :--- |
+| `_id` | string | 订单 ID |
+| `storeId` | string | 所属门店 ID |
+| `carId` | string | 关联 `car._id` |
+| `carSnapshot` | object | 车辆摘要快照 `{ name, brand, plateNo, frameNo }`（便于查询与展示） |
+| `type` | number | `0`=首次租赁，`1`=续租 |
+| `parentRentalId` | string | 续租关联的上一笔 `rental._id` |
+| `rootRentalId` | string | 本次租赁周期首单 `_id`（便于按周期聚合与查询） |
+| `renterName` / `renterPhone` | string | 租客姓名与手机号（首单与续租均冗余存储，简化多维查询） |
+| `idCardFront` / `idCardBack` | string | 租客身份证正反面 `fileID` |
+| `personCarPhoto` | string | **人车合影照片 `fileID`**（首单必填） |
+| `vehiclePhotos` | string[] | 租出车况照片 `fileID[]` |
+| `startTime` / `expireTime` | Date | 租赁开始时间 / 自动计算的结束时间 |
+| `durationUnit` | string | `month` / `day` / `custom` |
+| `durationValue` | number | 对应单位数值（如 `3` 个月） |
+| `durationDays` | number | 换算天数（便于展示与统计） |
+| `status` | number | `0`=租赁中，`1`=待结算，`2`=已结算 |
+| `settleTime` | Date | 结算时间 |
+| `settlePhotos` | string[] | 还车验车照片 `fileID[]`（无图存 `[]`） |
+| `remark` / `settleRemark` | string | 租出备注 / 还车结算备注 |
+| `notifyOpenId` | string | 到期订阅提醒接收者（操作商家 `openId`） |
+| `is_delete` | boolean | 软删除标记 |
+| `create_by` | string | 操作人 `openId` |
+| `createTime` | Date | 创建时间 |
+
+### 5.5 `sale`（二手车销售记录集合 · 新增 · 无金额字段）
+| 字段 | 类型 | 说明 |
+| :--- | :--- | :--- |
+| `_id` | string | 销售记录 ID |
+| `storeId` | string | 所属门店 ID |
+| `carId` | string | 关联 `car._id` |
+| `carSnapshot` | object | 售出时车辆完整摘要快照 `{ name, brand, plateNo, frameNo, photoFront, photoSide, photoBack, frameNoPhoto, plateNoPhoto }` |
+| `buyerName` | string | 新车主姓名 |
+| `buyerPhone` | string | 新车主电话 |
+| `buyerIdCardNo` | string | 新车主身份证号（选填） |
+| `buyerIdCardFront` / `buyerIdCardBack` | string | 新车主身份证正反面 `fileID` |
+| `buyerRegion` | string[] | 新车主使用区域 `[省, 市, 区]` |
+| `buyerAddress` | string | 新车主详细住址/使用区域 |
+| `saleAgreementPhotos` | string[] | 转让协议（门店与新车主）`fileID[]` |
+| `saleTime` | Date | 销售时间 |
+| `remark` | string | 销售备注 |
+| `is_delete` | boolean | 软删除标记 |
+| `create_by` | string | 操作人 `openId` |
+| `createTime` | Date | 创建时间 |
+
+### 5.6 `operation_log`（操作审计日志集合）
+| 字段 | 类型 | 说明 |
+| :--- | :--- | :--- |
+| `_id` | string | 日志 ID |
+| `storeId` | string | 所属门店 ID |
+| `operator` | string | 操作人 `openId` |
+| `action` | string | `create` / `update` / `delete` / `maintenance` / `rent` / `renew` / `settle` / `sale` |
+| `collection` | string | `car` / `rental` / `sale` |
+| `record_id` | string | 目标记录 `_id` |
+| `car_id` | string | 关联车辆 `_id` |
+| `remark` | string | 业务可读备注 |
+| `createTime` | Date | 操作时间 |
+
+### 5.7 云存储目录规范
+| 目录前缀 | 用途 |
 | :--- | :--- |
-| `vehicle-covers/` | 车辆封面图 |
-| `vehicle-photos/` | 车辆档案照片及编辑上传照片 |
-| `rental/` | 租车身份证正反面照片、租出车辆照片 |
-| `settle/` | 还车结算照片 |
+| `store-auth/` | 门店营业执照、法人身份证正反面 |
+| `car-media/` | 车辆前/侧/后照、车架号照、牌照号照、补充照 |
+| `car-acquisition/` | 原车主身份证、回收转让协议、合法来源承诺书 |
+| `rental/` | 租客身份证、人车合影、租出车况照 |
+| `settle/` | 还车验车结算照片 |
+| `sale/` | 新车主身份证、门店与新车主转让协议 |
 | `user-avatar/` | 商家用户头像 |
 
 ---
 
-## 6. 非功能性需求
+## 6. 工程质量与安全基线（从设计期根治历史缺陷）
 
-- **视觉规范**：品牌主色 `#00D4AA`（青绿色），页面背景 `#F8F9FA`，卡片圆角与阴影风格统一；车辆状态色区分明确（空闲/租聘中/待结算）。
-- **包体积优化**：启用 `lazyCodeLoading: "requiredComponents"`，按业务域拆分车辆与订单双分包，降低首次冷启动体积。
-- **交互体验**：关键写操作均配备 Loading 态防误触；列表/详情图片自动批量调用 `wx.cloud.getTempFileURL` 换取链接；订单页倒计时采用差量比对避免无意义重渲染。
-
----
-
-## 7. 现状代码审计发现（已知缺陷与技术债）
-
-基于 `origin/superpowers` 源码逐文件核查，以下问题建议在下一迭代优先修复：
-
-### 7.1 P0 — 阻断/数据正确性问题
-1. **云数据库 20 条/100 条查询上限截断**：客户端 `.get()` 默认最多返回 20 条记录、云函数默认 100 条。目前车库、首页统计、订单页、历史订单、操作日志、统计页及 `checkExpiredRentals` 均未做分页或分批拉取，一旦商家车辆或订单超过 20 条（全量进行中订单超过 100 条）将出现漏查、漏统计、漏发过期提醒。
-2. **已过期车辆续租后状态不一致**：车辆因到期变为 `car.status = 2`（待结算）后，商家为其办理续租时，`renew.js` 仅新增一条 `rental(status=0)`，**未将 `car.status` 改回 `1`**，导致车辆仍停留在“待结算”状态；同时 `orders.js` 只查询 `type=0` 的首次订单，续租后订单页展示的仍是首单已过期的 `expireTime`，而非最新续租到期时间。
-3. **缺少云端数据库安全规则**：数据隔离完全依赖前端 `where({ create_by: openId })` 与客户端判断，存在抓包篡改越权读写风险；此外 `garage-edit.js` 的新增模式分支未写入 `create_by`。
-4. **真机编辑图片无法上传**：`garage-edit.js` 仅通过 `startsWith('http://tmp/')` 识别新选图片，真机（尤其 iOS）临时路径常以 `wxfile://` 开头，会导致编辑换图时跳过上传直接把临时路径写入数据库。
-
-### 7.2 P1 — 功能与交互缺陷
-5. **车辆详情页状态标签不显示**：`garage-detail.wxml` 直接调用 `{{getStatusText(vehicle.status)}}`，WXML 不支持直接调用 Page JS 方法（需改用 WXS 或在 `setData` 时计算 `statusText`）。
-6. **订单页未在 `onShow` 刷新 & `scrollToOrder` 未定义**：`orders.js` 仅在 `onLoad` 加载数据，从续租/结算返回或切换 Tab 时列表不会刷新；点击订阅消息跳转时调用 `this.scrollToOrder(...)` 但该方法未实现，会触发运行时异常。
-7. **订阅消息配置与接收人语义**：`checkExpiredRentals/config.json` 未声明 `permissions.openapi: ["subscribeMessage.send"]`（云函数调用订阅消息可能报权限错误）；另 `rental.js` 将 `renterOpenId` 写入当前操作商家的 `openId`，提醒实际发给商家而非租客（若产品意图为“提醒商家”，建议字段与文案明确为商家提醒）。
-8. **结算页两处实现瑕疵**：
-   - 未上传结算照片时，`settle.js` 使用 `[Promise.resolve([])]` 导致写入数据库的 `settlePhotos` 为 `[[]]` 而非 `[]`；
-   - `settle.wxml` 的结算照片网格缺少删除按钮（JS 已实现 `deleteSettlePhoto` 但模板未绑定）。
-9. **续租页日期未格式化**：`renew.wxml` 直接渲染 `item.startTime` / `item.expireTime` 原始对象，在真机/开发者工具中可能显示异常，需格式化为 `YYYY-MM-DD HH:mm`。
-10. **删除车辆与弹窗提示不一致**：`garage.js` 删除弹窗提示“相关订单也将被删除！”，实际仅软删 `car` 表，未同步处理关联 `rental`；`garage-detail.js` 删除车辆未清理云存储图片。
-11. **商家头像存储临时链接会过期**：`profile.js` 将 `getTempFileURL` 返回的限时链接直接存入 `user.avatar`，过期后头像裂图（应存云存储 `fileID`）。
-
-### 7.3 P2 — 体验与代码清理
-12. **统计页口径补全**：`deletedCars` 写死为 `0`；本月趋势图固定截取前 30 天（31 号订单未展示）；`todayOrdersRes` 查询后未写入 `todayStats`；未使用的 `ec-canvas` / `echarts.js` 可清理以减小分包体积。
-13. **无效跳转代码**：`home.js` 中 `goToOrders()` 对 TabBar 页面调用了 `wx.navigateTo`（应为 `wx.switchTab`）。
-14. **文案规范**：多处页面文案将“租赁”写作“租聘”，建议全局统一修正为“租赁”。
-
----
-
-## 8. 后续产品演进规划（Roadmap）
-
-结合代码仓库 TODO 与业务完整度，建议分阶段推进：
-
-| 阶段 | 核心规划项 |
-| :--- | :--- |
-| **V1.1 稳定性与安全加固** | 修复第 7 节全部 P0/P1 缺陷；为车库/订单/日志接入分页加载与云函数聚合统计；配置云数据库安全规则（`_openid` 权限控制）或将核心写操作收敛至云函数；统一“租赁”文案。 |
-| **V1.2 财务与计费闭环** | 新增租金定价体系（日租/周租/月租单价）、押金管理（收取/扣款/退还）；支持逾期费用自动计算规则；结算页生成费用明细清单。 |
-| **V1.3 经营赋能与扩展** | 商家经营报表导出（Excel/CSV）；用户反馈模块（提交反馈、回复与邮件通知）；车辆维修/保养/换电记录管理；支持多店员协同与角色权限划分。 |
+1. **突破查询上限**：客户端全部列表/查询/统计接入分页或分批拉取；云函数 `checkExpiredRentals` 改为 `skip + limit(100)` 全量分页扫描。
+2. **云端安全规则**：为 `store`、`car`、`rental`、`sale`、`operation_log`、`user` 配置微信云数据库权限规则，防止客户端抓包跨店读写；超管审批动作必须经云函数二次校验 `role === 'admin'`。
+3. **状态一致性**：
+   - 已过期车辆续租时同步恢复 `car.status = 1`；
+   - 仅允许对 `空闲(0)` 车辆发起租赁或出售，且服务端/提交前再次复检状态防并发冲突；
+   - 仅允许删除 `空闲(0)` 或 `维修中(3)` 车辆。
+4. **媒体与渲染健壮性**：
+   - 全表仅存云存储 `fileID`，渲染前批量换取临时 URL；
+   - 编辑页判断新选本地图片统一用 `!path.startsWith('cloud://')`，兼容真机 `wxfile://`；
+   - 模板中一律采用 WXS 或预处理字符串渲染日期与状态，禁止在 WXML 中直接调用 Page JS 方法；
+   - 全项目统一使用“**租赁**”二字，消除“租聘”错别字。

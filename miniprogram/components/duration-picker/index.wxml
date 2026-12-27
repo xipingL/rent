@@ -1,0 +1,34 @@
+<view class="dp-wrap">
+  <view class="dp-label">
+    <text>{{label}}</text>
+    <text class="dp-req">*</text>
+  </view>
+
+  <view class="preset-grid">
+    <view
+      wx:for="{{presets}}"
+      wx:key="key"
+      class="preset-btn {{selectedKey === item.key ? 'active' : ''}}"
+      data-key="{{item.key}}"
+      bindtap="onSelectPreset"
+    >
+      {{item.label}}
+    </view>
+    <picker
+      mode="multiSelector"
+      range="{{customRange}}"
+      value="{{customIndex}}"
+      bindchange="onCustomChange"
+      class="preset-picker"
+    >
+      <view class="preset-btn {{selectedKey === 'custom' ? 'active' : ''}}">
+        {{selectedKey === 'custom' ? customText : '自定义'}}
+      </view>
+    </picker>
+  </view>
+
+  <view class="expire-bar">
+    <text class="expire-label">自动生成结束时间</text>
+    <text class="expire-value tabular">{{expireTimeStr || '-'}}</text>
+  </view>
+</view>

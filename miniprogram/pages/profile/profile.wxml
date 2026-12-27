@@ -1,0 +1,114 @@
+<view class="page-wrap">
+  <nav-header title="我的" subtitle="门店资料与业务留痕" />
+
+  <view class="page-body-tab">
+    <!-- 用户头卡 -->
+    <view class="card profile-hero">
+      <view class="avatar-box" bindtap="onChooseAvatar">
+        <image wx:if="{{userInfo.avatarUrl}}" class="avatar-img" src="{{userInfo.avatarUrl}}" mode="aspectFill" />
+        <view wx:else class="avatar-fallback">店</view>
+        <view class="avatar-tag">更换</view>
+      </view>
+      <view class="user-meta">
+        <view class="name-row" bindtap="onEditName">
+          <text class="user-name">{{userInfo.name}}</text>
+          <text class="edit-pill">改名</text>
+        </view>
+        <view class="status-row">
+          <status-pill domain="store" status="{{store ? store.status : 'approved'}}" />
+          <text class="store-sub">{{store ? store.storeName : ''}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 门店基础信息卡 -->
+    <view wx:if="{{store}}" class="card">
+      <view class="section-head">
+        <text class="section-title">门店认证与基础信息</text>
+        <text class="edit-link" bindtap="onOpenStoreEdit">维护信息 ›</text>
+      </view>
+      <view class="info-row"><text class="ik">门店区域</text><text class="iv">{{regionText || '-'}}</text></view>
+      <view class="info-row"><text class="ik">街道/乡镇</text><text class="iv">{{store.street || '-'}}</text></view>
+      <view class="info-row"><text class="ik">填报人</text><text class="iv tabular">{{store.reporterName}} · {{store.reporterPhone}}</text></view>
+      <view class="info-row"><text class="ik">认证法人</text><text class="iv tabular">{{store.legalPersonName}} · {{store.legalPersonPhone}}</text></view>
+    </view>
+
+    <!-- 功能菜单 -->
+    <view class="card menu-card">
+      <view class="menu-row" bindtap="goToQueryCenter">
+        <view>
+          <view class="m-title">五维综合查询中心</view>
+          <view class="m-sub">车辆 · 原车主 · 新车主 · 出租 · 出售全链路检索</view>
+        </view>
+        <text class="m-arrow">›</text>
+      </view>
+      <view class="menu-row" bindtap="goToOperationLog">
+        <view>
+          <view class="m-title">全流程操作日志</view>
+          <view class="m-sub">按动作类型、关键词与日期追溯每一步记录</view>
+        </view>
+        <text class="m-arrow">›</text>
+      </view>
+      <view class="menu-row" bindtap="onSubscribeExpire">
+        <view>
+          <view class="m-title">补充到期微信提醒次数</view>
+          <view class="m-sub">租期到期自动向门店推送订阅消息</view>
+        </view>
+        <text class="m-arrow">›</text>
+      </view>
+    </view>
+
+    <!-- 演示模式预览切换 -->
+    <view wx:if="{{demoMode}}" class="card demo-card">
+      <view class="section-head">
+        <text class="section-title">演示模式 · 全角色体验</text>
+      </view>
+      <view class="demo-btn-row">
+        <button class="btn-secondary btn-sm flex-1" bindtap="onDemoSwitchAuthGate">预览未认证窗口</button>
+        <button class="btn-primary btn-sm flex-1" bindtap="onDemoSwitchAdmin">切换超管审核端</button>
+      </view>
+    </view>
+
+    <view class="version-foot">YeaRent 二手电动车合规管理与租赁系统 · v2.0.0</view>
+  </view>
+
+  <!-- 维护门店基础信息弹窗 -->
+  <view wx:if="{{showEditStore}}" class="modal-mask" bindtap="onCloseStoreEdit">
+    <view class="modal-sheet" catchtap="true">
+      <view class="modal-head">
+        <text class="modal-title">维护门店基础信息</text>
+        <text class="modal-close" bindtap="onCloseStoreEdit">×</text>
+      </view>
+      <view class="form-group">
+        <view class="form-label">门店名称<text class="form-req">*</text></view>
+        <input class="form-input" value="{{editForm.storeName}}" data-field="storeName" bindinput="onEditInput" />
+      </view>
+      <view class="form-group">
+        <view class="form-label">门店区域<text class="form-req">*</text></view>
+        <picker mode="region" value="{{editForm.region}}" bindchange="onEditRegion">
+          <view class="form-picker">
+            <text>{{editForm.region.length ? editForm.region[0] + ' / ' + editForm.region[1] + ' / ' + editForm.region[2] : '请选择区域'}}</text>
+            <text>›</text>
+          </view>
+        </picker>
+      </view>
+      <view class="form-group">
+        <view class="form-label">街道/乡镇<text class="form-req">*</text></view>
+        <input class="form-input" value="{{editForm.street}}" data-field="street" bindinput="onEditInput" />
+      </view>
+      <view class="form-grid-2">
+        <view class="form-group">
+          <view class="form-label">填报人<text class="form-req">*</text></view>
+          <input class="form-input" value="{{editForm.reporterName}}" data-field="reporterName" bindinput="onEditInput" />
+        </view>
+        <view class="form-group">
+          <view class="form-label">手机号<text class="form-req">*</text></view>
+          <input class="form-input tabular" type="number" maxlength="11" value="{{editForm.reporterPhone}}" data-field="reporterPhone" bindinput="onEditInput" />
+        </view>
+      </view>
+      <view class="modal-foot">
+        <button class="btn-primary" bindtap="onSaveStoreBasic">保存修改</button>
+      </view>
+    </view>
+  </view>
+</view>

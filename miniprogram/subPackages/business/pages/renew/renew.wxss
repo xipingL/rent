@@ -1,0 +1,273 @@
+.countdown-banner {
+  border-radius: var(--radius-xl);
+  padding: 32rpx;
+  margin-bottom: 24rpx;
+}
+
+.banner-active {
+  background-color: var(--color-primary-pale);
+  color: var(--color-ink-deep);
+}
+
+.banner-expired {
+  background-color: var(--color-negative-bg);
+  color: var(--color-negative-deep);
+  border: 2rpx solid rgba(208, 50, 56, 0.24);
+}
+
+.banner-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12rpx;
+  margin-bottom: 18rpx;
+}
+
+.banner-tag {
+  display: inline-block;
+  padding: 6rpx 18rpx;
+  border-radius: var(--radius-pill);
+  font-size: 22rpx;
+  font-weight: 700;
+}
+
+.tag-active {
+  background-color: var(--color-surface-forest);
+  color: var(--color-primary);
+}
+
+.tag-expired {
+  background-color: var(--color-negative);
+  color: #ffffff;
+}
+
+.banner-expire-label {
+  font-size: 22rpx;
+  opacity: 0.85;
+}
+
+.banner-main {
+  display: flex;
+  align-items: baseline;
+  gap: 14rpx;
+  margin-bottom: 14rpx;
+}
+
+.banner-prefix {
+  font-size: 28rpx;
+  font-weight: 700;
+}
+
+.banner-value {
+  font-size: 46rpx;
+  font-weight: 800;
+  line-height: 1.15;
+}
+
+.banner-restore-note {
+  font-size: 24rpx;
+  line-height: 1.5;
+  padding: 16rpx 20rpx;
+  border-radius: var(--radius-md);
+  background-color: rgba(255, 255, 255, 0.65);
+  color: var(--color-negative-deep);
+  font-weight: 600;
+}
+
+.banner-normal-note {
+  font-size: 24rpx;
+  line-height: 1.45;
+  opacity: 0.85;
+}
+
+.car-summary-row {
+  display: flex;
+  gap: 24rpx;
+  align-items: center;
+  margin-bottom: 24rpx;
+}
+
+.car-cover {
+  width: 148rpx;
+  height: 148rpx;
+  border-radius: var(--radius-md);
+  background-color: var(--color-canvas-subtle);
+  flex-shrink: 0;
+}
+
+.car-summary-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.car-summary-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12rpx;
+  margin-bottom: 10rpx;
+}
+
+.car-summary-name {
+  font-size: 32rpx;
+  font-weight: 800;
+  color: var(--color-ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.car-summary-sub {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  margin-bottom: 8rpx;
+}
+
+.car-brand {
+  font-size: 24rpx;
+  color: var(--color-body);
+}
+
+.car-frame {
+  display: block;
+  font-size: 22rpx;
+  color: var(--color-mute);
+}
+
+.renter-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background-color: var(--color-canvas-subtle);
+  border-radius: var(--radius-md);
+  padding: 20rpx 24rpx;
+}
+
+.renter-strip-left {
+  display: flex;
+  align-items: center;
+  gap: 14rpx;
+}
+
+.renter-strip-label {
+  font-size: 24rpx;
+  color: var(--color-mute);
+}
+
+.renter-strip-name {
+  font-size: 28rpx;
+  font-weight: 700;
+  color: var(--color-ink);
+}
+
+.renter-phone-btn {
+  font-size: 26rpx;
+  font-weight: 700;
+  color: var(--color-ink-deep);
+  background-color: var(--color-primary-pale);
+  padding: 8rpx 20rpx;
+  border-radius: var(--radius-pill);
+}
+
+.base-time-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background-color: var(--color-canvas-subtle);
+  border-radius: var(--radius-md);
+  padding: 20rpx 24rpx;
+  margin-bottom: 24rpx;
+}
+
+.base-time-label {
+  font-size: 24rpx;
+  color: var(--color-body);
+}
+
+.base-time-val {
+  font-size: 26rpx;
+  font-weight: 700;
+  color: var(--color-ink);
+}
+
+.remark-group {
+  margin-top: 24rpx;
+}
+
+.record-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
+}
+
+.record-item {
+  background-color: var(--color-canvas-subtle);
+  border-radius: var(--radius-lg);
+  padding: 22rpx 24rpx;
+}
+
+.record-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12rpx;
+  margin-bottom: 12rpx;
+}
+
+.record-head-left {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.record-days {
+  font-size: 24rpx;
+  font-weight: 700;
+  color: var(--color-ink);
+}
+
+.record-renter {
+  font-size: 23rpx;
+  color: var(--color-mute);
+}
+
+.record-dates {
+  font-size: 26rpx;
+  font-weight: 600;
+  color: var(--color-ink);
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10rpx;
+}
+
+.date-sep {
+  font-size: 22rpx;
+  color: var(--color-mute);
+  font-weight: 400;
+}
+
+.record-remark {
+  margin-top: 10rpx;
+  font-size: 23rpx;
+  color: var(--color-body);
+}
+
+.footer-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16rpx;
+}
+
+.footer-summary-label {
+  font-size: 24rpx;
+  color: var(--color-body);
+}
+
+.footer-summary-val {
+  font-size: 26rpx;
+  font-weight: 700;
+  color: var(--color-ink);
+}

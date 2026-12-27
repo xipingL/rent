@@ -1,16 +1,80 @@
 {
   "pages": [
-    "pages/index/index",
-    "pages/example/index"
+    "pages/home/home",
+    "pages/orders/orders",
+    "pages/stats/stats",
+    "pages/profile/profile",
+    "pages/auth-gate/auth-gate"
   ],
+  "tabBar": {
+    "custom": true,
+    "color": "#868685",
+    "selectedColor": "#0e0f0c",
+    "backgroundColor": "#ffffff",
+    "list": [
+      {
+        "pagePath": "pages/home/home",
+        "text": "首页"
+      },
+      {
+        "pagePath": "pages/orders/orders",
+        "text": "订单"
+      },
+      {
+        "pagePath": "pages/stats/stats",
+        "text": "统计"
+      },
+      {
+        "pagePath": "pages/profile/profile",
+        "text": "我的"
+      }
+    ]
+  },
   "window": {
-    "backgroundColor": "#F6F6F6",
-    "backgroundTextStyle": "light",
-    "navigationBarBackgroundColor": "#F6F6F6",
-    "navigationBarTitleText": "云开发 QuickStart",
+    "backgroundColor": "#e8ebe6",
+    "backgroundTextStyle": "dark",
+    "navigationStyle": "custom",
+    "navigationBarBackgroundColor": "#e8ebe6",
+    "navigationBarTitleText": "YeaRent",
     "navigationBarTextStyle": "black"
   },
   "sitemapLocation": "sitemap.json",
   "style": "v2",
-  "lazyCodeLoading": "requiredComponents"
+  "lazyCodeLoading": "requiredComponents",
+  "usingComponents": {
+    "nav-header": "/components/nav-header/index",
+    "status-pill": "/components/status-pill/index",
+    "photo-uploader": "/components/photo-uploader/index",
+    "duration-picker": "/components/duration-picker/index",
+    "empty-state": "/components/empty-state/index"
+  },
+  "subPackages": [
+    {
+      "root": "subPackages/car",
+      "pages": [
+        "pages/garage/garage",
+        "pages/car-add/car-add",
+        "pages/garage-detail/garage-detail",
+        "pages/garage-edit/garage-edit"
+      ]
+    },
+    {
+      "root": "subPackages/business",
+      "pages": [
+        "pages/rental/rental",
+        "pages/renew/renew",
+        "pages/settle/settle",
+        "pages/sale/sale",
+        "pages/query-center/query-center",
+        "pages/operation-log/operation-log"
+      ]
+    },
+    {
+      "root": "subPackages/admin",
+      "pages": [
+        "pages/admin-home/admin-home",
+        "pages/admin-review/admin-review"
+      ]
+    }
+  ]
 }

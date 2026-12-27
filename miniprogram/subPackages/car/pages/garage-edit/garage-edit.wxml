@@ -1,0 +1,235 @@
+<view class="page-wrap">
+  <nav-header title="编辑车辆档案" subtitle="修改车辆参数与实拍照片" showBack="{{true}}" />
+
+  <view wx:if="{{loading}}" class="page-body">
+    <view class="loading-card">
+      <text>正在加载车辆档案...</text>
+    </view>
+  </view>
+
+  <block wx:else>
+    <view class="page-body-footer">
+      <!-- 来源提示条 -->
+      <view class="card-green meta-strip">
+        <view class="meta-strip-top">
+          <text class="meta-strip-tag">{{sourceType === 'acquisition' ? '二手回收车' : '门店自有车'}}</text>
+          <status-pill domain="car" status="{{carStatus}}" />
+        </view>
+        <text class="meta-strip-desc">
+          {{sourceType === 'acquisition' ? '原车主与合规回收凭证为永久溯源档案，此处仅允许更新车辆参数与实拍照片。' : '可自由更新车款信息、牌照号、电池配置与车辆实拍照片。'}}
+        </text>
+      </view>
+
+      <!-- 车辆基本信息 -->
+      <view class="card">
+        <view class="section-head">
+          <text class="section-title">车辆基本信息</text>
+          <text class="section-sub">带 * 为必填</text>
+        </view>
+
+        <view class="form-group">
+          <view class="form-label">
+            <text>车款名称</text>
+            <text class="form-req">*</text>
+          </view>
+          <input
+            class="form-input"
+            placeholder="请输入车款名称"
+            placeholder-class="form-input-placeholder"
+            value="{{form.name}}"
+            data-field="name"
+            bindinput="onFieldInput"
+          />
+        </view>
+
+        <view class="form-grid-2">
+          <view class="form-group">
+            <view class="form-label">
+              <text>品牌</text>
+              <text class="form-opt">选填</text>
+            </view>
+            <input
+              class="form-input"
+              placeholder="例如：雅迪 / 爱玛"
+              placeholder-class="form-input-placeholder"
+              value="{{form.brand}}"
+              data-field="brand"
+              bindinput="onFieldInput"
+            />
+          </view>
+
+          <view class="form-group">
+            <view class="form-label">
+              <text>牌照号</text>
+              <text class="form-req">*</text>
+            </view>
+            <input
+              class="form-input tabular"
+              placeholder="例如：粤B88201"
+              placeholder-class="form-input-placeholder"
+              value="{{form.plateNo}}"
+              data-field="plateNo"
+              bindinput="onFieldInput"
+            />
+          </view>
+        </view>
+
+        <view class="form-group">
+          <view class="form-label">
+            <text>车架号</text>
+            <text class="form-opt">选填</text>
+          </view>
+          <input
+            class="form-input tabular"
+            placeholder="请输入车架钢印号"
+            placeholder-class="form-input-placeholder"
+            value="{{form.frameNo}}"
+            data-field="frameNo"
+            bindinput="onFieldInput"
+          />
+        </view>
+
+        <view class="form-grid-2">
+          <view class="form-group">
+            <view class="form-label">
+              <text>车身颜色</text>
+              <text class="form-opt">选填</text>
+            </view>
+            <input
+              class="form-input"
+              placeholder="例如：松石绿"
+              placeholder-class="form-input-placeholder"
+              value="{{form.color}}"
+              data-field="color"
+              bindinput="onFieldInput"
+            />
+          </view>
+
+          <view class="form-group">
+            <view class="form-label">
+              <text>电池规格</text>
+              <text class="form-opt">选填</text>
+            </view>
+            <input
+              class="form-input tabular"
+              placeholder="例如：60V 20Ah"
+              placeholder-class="form-input-placeholder"
+              value="{{form.battery}}"
+              data-field="battery"
+              bindinput="onFieldInput"
+            />
+          </view>
+        </view>
+
+        <view class="form-group">
+          <view class="form-label">
+            <text>随车配件与备注</text>
+            <text class="form-opt">选填</text>
+          </view>
+          <textarea
+            class="form-textarea"
+            placeholder="可记录钥匙数量、充电器、头盔或车况说明"
+            placeholder-class="form-input-placeholder"
+            value="{{form.note}}"
+            data-field="note"
+            bindinput="onFieldInput"
+            maxlength="300"
+          />
+        </view>
+      </view>
+
+      <!-- 车辆实拍照片 -->
+      <view class="card">
+        <view class="section-head">
+          <text class="section-title">车辆实拍照片</text>
+          <text class="section-sub">未更换照片将保留原档</text>
+        </view>
+
+        <view class="photo-grid-2">
+          <view class="photo-cell">
+            <photo-uploader
+              label="车辆前照"
+              required="{{false}}"
+              single="{{true}}"
+              value="{{form.photoFront}}"
+              placeholder="拍摄车头正面"
+              data-field="photoFront"
+              bind:change="onPhotoChange"
+            />
+          </view>
+          <view class="photo-cell">
+            <photo-uploader
+              label="车辆侧照"
+              required="{{false}}"
+              single="{{true}}"
+              value="{{form.photoSide}}"
+              placeholder="拍摄整车侧面"
+              data-field="photoSide"
+              bind:change="onPhotoChange"
+            />
+          </view>
+          <view class="photo-cell">
+            <photo-uploader
+              label="车辆后照"
+              required="{{false}}"
+              single="{{true}}"
+              value="{{form.photoBack}}"
+              placeholder="拍摄车尾全貌"
+              data-field="photoBack"
+              bind:change="onPhotoChange"
+            />
+          </view>
+          <view class="photo-cell">
+            <photo-uploader
+              label="车架号照片"
+              required="{{false}}"
+              single="{{true}}"
+              value="{{form.frameNoPhoto}}"
+              placeholder="拍摄清晰钢印"
+              data-field="frameNoPhoto"
+              bind:change="onPhotoChange"
+            />
+          </view>
+        </view>
+
+        <view class="photo-block">
+          <photo-uploader
+            label="牌照号照片"
+            required="{{false}}"
+            single="{{true}}"
+            value="{{form.plateNoPhoto}}"
+            placeholder="拍摄清晰车牌特写"
+            data-field="plateNoPhoto"
+            bind:change="onPhotoChange"
+          />
+        </view>
+
+        <view class="photo-block">
+          <photo-uploader
+            label="补充细节照片"
+            required="{{false}}"
+            single="{{false}}"
+            maxCount="{{6}}"
+            value="{{form.extraPhotos}}"
+            placeholder="添加细节"
+            hint="最多支持 6 张补充照片"
+            data-field="extraPhotos"
+            bind:change="onPhotoChange"
+          />
+        </view>
+      </view>
+    </view>
+
+    <!-- 吸底操作栏 -->
+    <view class="sticky-footer footer-row">
+      <button class="btn-secondary footer-cancel" bindtap="goBack">取消</button>
+      <button
+        class="btn-primary footer-save {{submitting ? 'is-disabled' : ''}}"
+        disabled="{{submitting}}"
+        bindtap="onSubmit"
+      >
+        {{submitting ? '保存中...' : '保存车辆修改'}}
+      </button>
+    </view>
+  </block>
+</view>

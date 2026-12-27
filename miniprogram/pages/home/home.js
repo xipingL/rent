@@ -1,0 +1,83 @@
+const app = getApp();
+const statsService = require('../../services/stats');
+
+Page({
+  data: {
+    loading: true,
+    storeName: 'YeaRent 门店',
+    demoMode: false,
+    todayStats: {
+      totalCars: 0,
+      idleCars: 0,
+      rentingCars: 0,
+      pendingSettle: 0,
+      maintenanceCars: 0,
+      soldCars: 0,
+      todayOrders: 0,
+    },
+  },
+
+  async onShow() {
+    if (typeof this.getTabBar === 'function' && this.getTabBar()) {
+      this.getTabBar().setData({ active: 0 });
+    }
+    const allowed = await app.ensureMerchantAccess();
+    if (!allowed) return;
+
+    this.setData({
+      storeName: (app.globalData.store && app.globalData.store.storeName) || 'YeaRent 门店',
+      demoMode: app.globalData.demoMode,
+    });
+    this.loadSummary();
+  },
+
+  async loadSummary() {
+    try {
+      const { todayStats } = await statsService.getStatsBundle();
+      this.setData({ loading: false, todayStats });
+    } catch (err) {
+      console.error('加载首页统计失败:', err);
+      this.setData({ loading: false });
+    }
+  },
+
+  goToGarage() {
+    wx.navigateTo({ url: '/subPackages/car/pages/garage/garage' });
+  },
+
+  goToCarAdd() {
+    wx.navigateTo({ url: '/subPackages/car/pages/car-add/car-add' });
+  },
+
+  goToRental() {
+    wx.navigateTo({ url: '/subPackages/car/pages/garage/garage?selectMode=rental' });
+  },
+
+  goToRenew() {
+    wx.navigateTo({ url: '/subPackages/car/pages/garage/garage?selectMode=renew' });
+  },
+
+  goToSettle() {
+    wx.navigateTo({ url: '/subPackages/car/pages/garage/garage?selectMode=settle' });
+  },
+
+  goToSale() {
+    wx.navigateTo({ url: '/subPackages/car/pages/garage/garage?selectMode=sale' });
+  },
+
+  goToQueryCenter() {
+    wx.navigateTo({ url: '/subPackages/business/pages/query-center/query-center' });
+  },
+
+  goToOperationLog() {
+    wx.navigateTo({ url: '/subPackages/business/pages/operation-log/operation-log' });
+  },
+
+  goToStats() {
+    wx.switchTab({ url: '/pages/stats/stats' });
+  },
+
+  goToOrders() {
+    wx.switchTab({ url: '/pages/orders/orders' });
+  },
+});

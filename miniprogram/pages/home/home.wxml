@@ -1,0 +1,129 @@
+<view class="page-wrap">
+  <nav-header title="YeaRent" subtitle="{{storeName}}" />
+
+  <view class="page-body-tab">
+    <!-- Wise Signature Dark KPI Card -->
+    <view class="card-dark kpi-hero">
+      <view class="kpi-top">
+        <view>
+          <view class="kpi-store">{{storeName}}</view>
+          <view class="kpi-sub">二手电动车回收 · 租赁 · 销售台账</view>
+        </view>
+        <status-pill domain="store" status="approved" />
+      </view>
+
+      <view class="kpi-grid">
+        <view class="kpi-cell" bindtap="goToOrders">
+          <text class="kpi-num lime tabular">{{todayStats.rentingCars}}</text>
+          <text class="kpi-lbl">租赁中</text>
+        </view>
+        <view class="kpi-cell" bindtap="goToGarage">
+          <text class="kpi-num tabular">{{todayStats.idleCars}}</text>
+          <text class="kpi-lbl">空闲在库</text>
+        </view>
+        <view class="kpi-cell" bindtap="goToOrders">
+          <text class="kpi-num warn tabular">{{todayStats.pendingSettle}}</text>
+          <text class="kpi-lbl">待结算</text>
+        </view>
+        <view class="kpi-cell" bindtap="goToStats">
+          <text class="kpi-num tabular">{{todayStats.todayOrders}}</text>
+          <text class="kpi-lbl">今日租单</text>
+        </view>
+      </view>
+
+      <view class="kpi-foot tabular">
+        <text>在库总数 {{todayStats.totalCars}} 辆</text>
+        <text class="kpi-sep">·</text>
+        <text>维修 {{todayStats.maintenanceCars}}</text>
+        <text class="kpi-sep">·</text>
+        <text>已售出 {{todayStats.soldCars}}</text>
+      </view>
+    </view>
+
+    <!-- 核心资产入口 -->
+    <view class="section-head">
+      <text class="section-title">车辆与入库</text>
+      <text class="section-sub">回收建档 / 车库总览</text>
+    </view>
+    <view class="duo-grid">
+      <view class="duo-card primary-tint" bindtap="goToCarAdd">
+        <view class="duo-tag">主流程</view>
+        <view class="duo-title">回收 / 入库</view>
+        <view class="duo-desc">二手车回收建档与自有车录入</view>
+      </view>
+      <view class="duo-card" bindtap="goToGarage">
+        <view class="duo-tag dark-tag tabular">{{todayStats.totalCars}} 辆</view>
+        <view class="duo-title">我的车库</view>
+        <view class="duo-desc">5 态筛选、详情与编辑管理</view>
+      </view>
+    </view>
+
+    <!-- 四大业务流转入口 -->
+    <view class="section-head">
+      <text class="section-title">核心业务办理</text>
+      <text class="section-sub">选车自动带出车辆档案</text>
+    </view>
+    <view class="biz-grid">
+      <view class="biz-card" bindtap="goToRental">
+        <view class="biz-icon ico-rent">租</view>
+        <view class="biz-title">办理租赁</view>
+        <view class="biz-desc">选空闲车 · 人车合影</view>
+      </view>
+      <view class="biz-card" bindtap="goToRenew">
+        <view class="biz-icon ico-renew">续</view>
+        <view class="biz-title">办理续租</view>
+        <view class="biz-desc">按月/按天顺延租期</view>
+      </view>
+      <view class="biz-card" bindtap="goToSettle">
+        <view class="biz-icon ico-settle">结</view>
+        <view class="biz-title">还车结算</view>
+        <view class="biz-desc">验车对照 · 释放车辆</view>
+      </view>
+      <view class="biz-card sale-card" bindtap="goToSale">
+        <view class="biz-icon ico-sale">售</view>
+        <view class="biz-title">二手车销售</view>
+        <view class="biz-desc">新车主与转让协议</view>
+      </view>
+    </view>
+
+    <!-- 五维综合查询突出入口 -->
+    <view class="card query-banner" bindtap="goToQueryCenter">
+      <view class="query-left">
+        <view class="query-eyebrow">全链路数据打通</view>
+        <view class="query-title">五维综合查询中心</view>
+        <view class="query-tags">
+          <text class="q-chip">车辆</text>
+          <text class="q-chip">原车主</text>
+          <text class="q-chip">新车主</text>
+          <text class="q-chip">出租</text>
+          <text class="q-chip">出售</text>
+        </view>
+      </view>
+      <view class="query-arrow">→</view>
+    </view>
+
+    <!-- 快捷辅助列表 -->
+    <view class="card quick-list">
+      <view class="quick-row" bindtap="goToStats">
+        <view class="quick-left">
+          <view class="quick-dot dot-lime"></view>
+          <view>
+            <view class="quick-title">经营数据统计</view>
+            <view class="quick-desc">今日 / 本周 / 本月回收、出租、售出趋势</view>
+          </view>
+        </view>
+        <text class="quick-chevron">›</text>
+      </view>
+      <view class="quick-row" bindtap="goToOperationLog">
+        <view class="quick-left">
+          <view class="quick-dot dot-dark"></view>
+          <view>
+            <view class="quick-title">全流程操作日志</view>
+            <view class="quick-desc">入库、租赁、续租、结算、销售全程留痕</view>
+          </view>
+        </view>
+        <text class="quick-chevron">›</text>
+      </view>
+    </view>
+  </view>
+</view>

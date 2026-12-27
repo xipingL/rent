@@ -1,0 +1,110 @@
+.gate-badge {
+  margin-bottom: 18rpx;
+}
+
+.gate-hero {
+  font-size: 44rpx;
+  font-weight: 800;
+  color: #9fe870;
+  margin-bottom: 12rpx;
+}
+
+.gate-desc {
+  font-size: 26rpx;
+  color: #d5dad2;
+  line-height: 1.55;
+}
+
+.gate-meta {
+  margin-top: 20rpx;
+  font-size: 23rpx;
+  color: #868685;
+}
+
+.gate-actions {
+  margin-top: 28rpx;
+}
+
+.reject-banner {
+  background-color: #fdecec;
+  border: 2rpx solid #f5c2c4;
+  border-radius: 32rpx;
+  padding: 26rpx 30rpx;
+  margin-bottom: 24rpx;
+}
+
+.reject-title {
+  font-size: 28rpx;
+  font-weight: 700;
+  color: #a72027;
+  margin-bottom: 8rpx;
+}
+
+.reject-reason {
+  font-size: 25rpx;
+  color: #7f1d1d;
+  line-height: 1.5;
+}
+
+.intro-title {
+  font-size: 30rpx;
+  font-weight: 800;
+  color: #163300;
+  margin-bottom: 8rpx;
+}
+
+.intro-desc {
+  font-size: 25rpx;
+  color: #163300;
+  line-height: 1.55;
+  opacity: 0.88;
+}
+
+.summary-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 20rpx;
+  padding: 16rpx 0;
+  border-bottom: 2rpx solid #eef0ec;
+  font-size: 26rpx;
+}
+.summary-row:last-child {
+  border-bottom: none;
+}
+
+.s-k {
+  color: #868685;
+  flex-shrink: 0;
+}
+
+.s-v {
+  color: #0e0f0c;
+  font-weight: 600;
+  text-align: right;
+}
+
+.picker-chevron {
+  font-size: 34rpx;
+  color: #868685;
+}
+
+.demo-bar {
+  background-color: #ffffff;
+  border: 2rpx dashed #868685;
+  border-radius: 32rpx;
+  padding: 24rpx;
+  margin-top: 12rpx;
+}
+
+.demo-tip {
+  display: block;
+  font-size: 23rpx;
+  color: #454745;
+  margin-bottom: 16rpx;
+}
+
+.demo-btns {
+  display: flex;
+  gap: 16rpx;
+}

@@ -1,0 +1,41 @@
+<view class="uploader">
+  <view wx:if="{{label}}" class="u-head">
+    <view class="u-label">
+      <text>{{label}}</text>
+      <text wx:if="{{required}}" class="u-req">*</text>
+      <text wx:elif="{{!readonly}}" class="u-opt">选填</text>
+    </view>
+    <text wx:if="{{!single && !readonly}}" class="u-count">{{list.length}}/{{maxCount}}</text>
+  </view>
+
+  <!-- 单图大槽位模式 -->
+  <view wx:if="{{single}}" class="single-wrap">
+    <view wx:if="{{list.length > 0}}" class="single-box has-img">
+      <image class="single-img" src="{{list[0]}}" mode="aspectFill" data-index="0" bindtap="onPreview" />
+      <view wx:if="{{!readonly}}" class="del-btn" data-index="0" catchtap="onRemove">×</view>
+      <view wx:if="{{!readonly}}" class="replace-tag" catchtap="onChoose">重拍/更换</view>
+    </view>
+    <view wx:elif="{{!readonly}}" class="single-box empty-box" bindtap="onChoose">
+      <view class="plus-mark">+</view>
+      <text class="placeholder-text">{{placeholder}}</text>
+    </view>
+    <view wx:else class="single-box readonly-empty">
+      <text class="placeholder-text">未上传</text>
+    </view>
+  </view>
+
+  <!-- 多图网格模式 -->
+  <view wx:else class="grid-wrap">
+    <view wx:for="{{list}}" wx:key="*this" class="grid-item">
+      <image class="grid-img" src="{{item}}" mode="aspectFill" data-index="{{index}}" bindtap="onPreview" />
+      <view wx:if="{{!readonly}}" class="del-btn" data-index="{{index}}" catchtap="onRemove">×</view>
+    </view>
+    <view wx:if="{{!readonly && list.length < maxCount}}" class="grid-item add-item" bindtap="onChoose">
+      <view class="plus-mark">+</view>
+      <text class="add-label">{{placeholder}}</text>
+    </view>
+    <view wx:if="{{readonly && list.length === 0}}" class="readonly-text">暂无照片</view>
+  </view>
+
+  <text wx:if="{{hint}}" class="u-hint">{{hint}}</text>
+</view>
