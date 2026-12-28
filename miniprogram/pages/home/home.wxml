@@ -141,7 +141,7 @@
           <text class="dark-tile-num tabular">{{todayStats.rentingCars}}</text>
         </view>
 
-        <view class="dark-tile" bindtap="goToGarage">
+        <view class="dark-tile" data-status="0" bindtap="goToGarageByStatus">
           <view class="dark-tile-top">
             <view class="s-dot dot-green"></view>
             <text class="dark-tile-lbl">空闲在库</text>
@@ -157,7 +157,7 @@
           <text class="dark-tile-num tabular">{{todayStats.pendingSettle}}</text>
         </view>
 
-        <view class="dark-tile" bindtap="goToGarage">
+        <view class="dark-tile" data-status="4" bindtap="goToGarageByStatus">
           <view class="dark-tile-top">
             <view class="s-dot dot-gray"></view>
             <text class="dark-tile-lbl">已售出</text>

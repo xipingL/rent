@@ -85,6 +85,15 @@ async function isPlateDuplicate(plateNo, excludeCarId = '') {
   );
 }
 
+async function isFrameNoDuplicate(frameNo, excludeCarId = '') {
+  const normalized = String(frameNo || '').trim().toUpperCase();
+  if (!normalized) return false;
+  const cars = await listCars(false);
+  return cars.some(
+    (c) => c._id !== excludeCarId && String(c.frameNo || '').trim().toUpperCase() === normalized
+  );
+}
+
 async function addCar(form) {
   const { demoMode, openId, storeId } = getScope();
   const isAcq = form.sourceType === 'acquisition';
@@ -119,7 +128,7 @@ async function addCar(form) {
     sourceType: form.sourceType || 'acquisition',
     name: form.name.trim(),
     brand: (form.brand || '').trim(),
-    frameNo: (form.frameNo || '').trim(),
+    frameNo: (form.frameNo || '').trim().toUpperCase(),
     plateNo: form.plateNo.trim().toUpperCase(),
     color: (form.color || '').trim(),
     battery: (form.battery || '').trim(),
@@ -190,7 +199,7 @@ async function updateCar(carId, form) {
   const patch = {
     name: form.name.trim(),
     brand: (form.brand || '').trim(),
-    frameNo: (form.frameNo || '').trim(),
+    frameNo: (form.frameNo || '').trim().toUpperCase(),
     plateNo: form.plateNo.trim().toUpperCase(),
     color: (form.color || '').trim(),
     battery: (form.battery || '').trim(),
@@ -274,6 +283,7 @@ module.exports = {
   listCars,
   getCarById,
   isPlateDuplicate,
+  isFrameNoDuplicate,
   addCar,
   updateCar,
   setMaintenanceStatus,

@@ -70,7 +70,7 @@ Page({
     carStatusOptions: [
       { value: -1, label: '全部状态' },
       { value: CAR_STATUS.IDLE, label: '空闲' },
-      { value: CAR_STATUS.RENTING, label: '出租中' },
+      { value: CAR_STATUS.RENTING, label: '租赁中' },
       { value: CAR_STATUS.PENDING_SETTLE, label: '待结算' },
       { value: CAR_STATUS.MAINTENANCE, label: '维修中' },
       { value: CAR_STATUS.SOLD, label: '已售出' },
@@ -82,7 +82,7 @@ Page({
     ],
     rentalStatusOptions: [
       { value: -1, label: '全部状态' },
-      { value: RENTAL_STATUS.RENTING, label: '出租中' },
+      { value: RENTAL_STATUS.RENTING, label: '租赁中' },
       { value: RENTAL_STATUS.PENDING_SETTLE, label: '待结算' },
       { value: RENTAL_STATUS.SETTLED, label: '已结算' },
     ],
@@ -121,9 +121,7 @@ Page({
   async onShow() {
     const allowed = await app.ensureMerchantAccess();
     if (!allowed) return;
-    if (!this._loaded) {
-      await this.loadAllData(false);
-    }
+    await this.loadAllData(this._loaded);
   },
 
   async onPullDownRefresh() {

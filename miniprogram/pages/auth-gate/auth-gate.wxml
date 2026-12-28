@@ -159,7 +159,10 @@
           </view>
         </view>
 
-        <view class="group-label">法人信息</view>
+        <view class="group-label-row">
+          <text class="group-label-text">法人信息</text>
+          <text class="ap-link group-quick-link" bindtap="onCopyReporterToLegal">同填报人</text>
+        </view>
         <view class="inset-group">
           <view class="inset-row">
             <view class="inset-label">法人姓名<text class="form-req">*</text></view>

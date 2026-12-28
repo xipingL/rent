@@ -48,6 +48,11 @@ Page({
     await this.loadStats();
   },
 
+  async onPullDownRefresh() {
+    await this.loadStats();
+    wx.stopPullDownRefresh();
+  },
+
   async loadStats() {
     try {
       const { todayStats, weekStats, monthStats } = await statsService.getStatsBundle();

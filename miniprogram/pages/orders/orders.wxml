@@ -1,7 +1,15 @@
 <view class="page-wrap">
   <nav-header title="在租订单" subtitle="按到期时间排序 · 每分钟刷新" />
 
-  <scroll-view class="orders-scroll" scroll-y scroll-into-view="{{scrollIntoId}}" scroll-with-animation>
+  <scroll-view
+    class="orders-scroll"
+    scroll-y
+    scroll-into-view="{{scrollIntoId}}"
+    scroll-with-animation
+    refresher-enabled="{{true}}"
+    refresher-triggered="{{refreshing}}"
+    bindrefresherrefresh="onPullRefresh"
+  >
     <view class="page-body-tab">
       <view wx:if="{{loading}}" class="loading-card">
         <text>正在加载进行中的订单...</text>
@@ -71,7 +79,11 @@
 
             <view class="renter-row">
               <text class="renter-name">租客：{{item.renterName}}</text>
-              <text class="renter-phone tabular">{{item.renterPhone}}</text>
+              <text
+                class="renter-phone-link tabular"
+                data-phone="{{item.renterPhone}}"
+                bindtap="onCallRenter"
+              >拨打 {{item.renterPhone}}</text>
             </view>
             <view class="time-sub tabular">到期时间：{{item.expireTimeStr}}</view>
 
@@ -120,7 +132,11 @@
 
             <view class="renter-row">
               <text class="renter-name">租客：{{item.renterName}}</text>
-              <text class="renter-phone tabular">{{item.renterPhone}}</text>
+              <text
+                class="renter-phone-link tabular"
+                data-phone="{{item.renterPhone}}"
+                bindtap="onCallRenter"
+              >拨打 {{item.renterPhone}}</text>
             </view>
             <view class="time-sub tabular">到期时间：{{item.expireTimeStr}}</view>
 

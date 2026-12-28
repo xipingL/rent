@@ -28,6 +28,8 @@ Page({
     },
   },
 
+  _origFileMap: {},
+
   async onShow() {
     await app.waitForReady();
     if (app.globalData.role === 'admin') {
@@ -42,6 +44,7 @@ Page({
     }
 
     let form = { ...this.data.form };
+    const origFileMap = {};
     if (store) {
       const urls = await storage.resolveTempUrls([
         store.businessLicense,
@@ -49,19 +52,27 @@ Page({
         store.legalIdCardBack,
       ]);
       const tr = (v) => (v && urls[v] ? urls[v] : v || '');
+      const bindOrig = (field, raw) => {
+        const display = tr(raw);
+        if (raw && display) {
+          origFileMap[field] = { fileId: raw, url: display };
+        }
+        return display;
+      };
       form = {
         storeName: store.storeName || '',
         region: store.region || [],
         street: store.street || '',
         reporterName: store.reporterName || '',
         reporterPhone: store.reporterPhone || '',
-        businessLicense: tr(store.businessLicense),
+        businessLicense: bindOrig('businessLicense', store.businessLicense),
         legalPersonName: store.legalPersonName || '',
         legalPersonPhone: store.legalPersonPhone || '',
-        legalIdCardFront: tr(store.legalIdCardFront),
-        legalIdCardBack: tr(store.legalIdCardBack),
+        legalIdCardFront: bindOrig('legalIdCardFront', store.legalIdCardFront),
+        legalIdCardBack: bindOrig('legalIdCardBack', store.legalIdCardBack),
       };
     }
+    this._origFileMap = origFileMap;
 
     const resolvedStatus = store ? store.status : STORE_STATUS.UNSUBMITTED;
     this.setData({
@@ -94,6 +105,19 @@ Page({
 
   onRegionChange(e) {
     this.setData({ 'form.region': e.detail.value || [] });
+  },
+
+  onCopyReporterToLegal() {
+    const { reporterName, reporterPhone } = this.data.form;
+    if (!String(reporterName || '').trim() && !String(reporterPhone || '').trim()) {
+      toastError('请先填写填报人姓名和手机');
+      return;
+    }
+    this.setData({
+      'form.legalPersonName': reporterName || '',
+      'form.legalPersonPhone': reporterPhone || '',
+    });
+    wx.showToast({ title: '已同步填报人信息', icon: 'none' });
   },
 
   onPhotoChange(e) {
@@ -130,10 +154,25 @@ Page({
       }
     }
 
+    const resolvePhoto = (field) => {
+      const val = this.data.form[field] || '';
+      const orig = this._origFileMap && this._origFileMap[field];
+      if (orig && orig.url && val === orig.url) {
+        return orig.fileId;
+      }
+      return val;
+    };
+    const submitForm = {
+      ...this.data.form,
+      businessLicense: resolvePhoto('businessLicense'),
+      legalIdCardFront: resolvePhoto('legalIdCardFront'),
+      legalIdCardBack: resolvePhoto('legalIdCardBack'),
+    };
+
     this.setData({ submitting: true });
     wx.showLoading({ title: '提交审核中...' });
     try {
-      await authService.submitStoreAuth(this.data.form);
+      await authService.submitStoreAuth(submitForm);
       wx.hideLoading();
       wx.showToast({ title: '已提交，等待审核', icon: 'success' });
       this.setData({

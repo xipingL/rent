@@ -6,6 +6,7 @@ const { calcRemainingInfo } = require('../../utils/date');
 Page({
   data: {
     loading: true,
+    refreshing: false,
     pendingOrders: [],
     rentingOrders: [],
     highlightId: '',
@@ -79,20 +80,37 @@ Page({
     }, 3000);
   },
 
+  async onPullRefresh() {
+    if (this.data.refreshing) return;
+    this.setData({ refreshing: true });
+    await this.loadOrders();
+    this.setData({ refreshing: false });
+  },
+
   startTimer() {
     this.stopTimer();
     this._timer = setInterval(() => {
-      const refresh = (list) =>
-        list.map((o) => {
-          const info = calcRemainingInfo(o.expireTime);
-          if (info.text !== o.remainingText || info.expired !== o.expired) {
-            return { ...o, remainingText: info.text, expired: info.expired };
-          }
-          return o;
-        });
+      const refreshItem = (o) => {
+        const info = calcRemainingInfo(o.expireTime);
+        return {
+          ...o,
+          remainingText: info.text,
+          expired: info.expired,
+          isPending: o.isPending || info.expired,
+        };
+      };
 
-      const nextPending = refresh(this.data.pendingOrders);
-      const nextRenting = refresh(this.data.rentingOrders);
+      const nextPending = this.data.pendingOrders.map(refreshItem);
+      const nextRenting = [];
+      this.data.rentingOrders.forEach((o) => {
+        const updated = refreshItem(o);
+        if (updated.expired) {
+          nextPending.push(updated);
+        } else {
+          nextRenting.push(updated);
+        }
+      });
+
       this.setData({ pendingOrders: nextPending, rentingOrders: nextRenting });
     }, 60000);
   },
@@ -102,6 +120,12 @@ Page({
       clearInterval(this._timer);
       this._timer = null;
     }
+  },
+
+  onCallRenter(e) {
+    const phone = e.currentTarget.dataset.phone;
+    if (!phone || phone === '-') return;
+    wx.makePhoneCall({ phoneNumber: String(phone) });
   },
 
   goToRenew(e) {

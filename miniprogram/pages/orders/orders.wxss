@@ -200,6 +200,16 @@
   color: var(--ap-ink-80);
 }
 
+.renter-phone-link {
+  color: var(--ap-primary);
+  font-size: 25rpx;
+  font-weight: 500;
+  padding: 4rpx 0 4rpx 16rpx;
+}
+.renter-phone-link:active {
+  opacity: 0.55;
+}
+
 .time-sub {
   font-size: 23rpx;
   color: var(--ap-mute);

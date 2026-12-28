@@ -62,6 +62,21 @@ Page({
         bannerTitle: meta.bannerTitle,
         bannerDesc: meta.bannerDesc,
       });
+      return;
+    }
+
+    if (options && options.status !== undefined && options.status !== '') {
+      const statusNum = Number(options.status);
+      const validStatuses = [
+        CAR_STATUS.IDLE,
+        CAR_STATUS.RENTING,
+        CAR_STATUS.PENDING_SETTLE,
+        CAR_STATUS.MAINTENANCE,
+        CAR_STATUS.SOLD,
+      ];
+      if (validStatuses.includes(statusNum)) {
+        this.setData({ activeStatus: statusNum });
+      }
     }
   },
 
@@ -69,6 +84,11 @@ Page({
     const allowed = await app.ensureMerchantAccess();
     if (!allowed) return;
     await this.loadCars();
+  },
+
+  async onPullDownRefresh() {
+    await this.loadCars();
+    wx.stopPullDownRefresh();
   },
 
   async loadCars() {

@@ -129,7 +129,7 @@ Page({
     const field = e.currentTarget.dataset.field;
     if (!field) return;
     let value = e.detail.value;
-    if (field === 'plateNo') {
+    if (field === 'plateNo' || field === 'frameNo') {
       value = String(value || '').toUpperCase();
     }
     this.setData({ [`form.${field}`]: value });
@@ -189,11 +189,20 @@ Page({
     wx.showLoading({ title: '正在保存修改...', mask: true });
 
     try {
-      const duplicate = await carService.isPlateDuplicate(form.plateNo, carId);
-      if (duplicate) {
+      const [plateDup, frameDup] = await Promise.all([
+        carService.isPlateDuplicate(form.plateNo, carId),
+        carService.isFrameNoDuplicate(form.frameNo, carId),
+      ]);
+      if (plateDup) {
         wx.hideLoading();
         this.setData({ submitting: false });
         toastError('该牌照号已被其他车辆使用');
+        return;
+      }
+      if (frameDup) {
+        wx.hideLoading();
+        this.setData({ submitting: false });
+        toastError('该车架号已被其他车辆使用');
         return;
       }
 

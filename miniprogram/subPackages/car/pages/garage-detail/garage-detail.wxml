@@ -55,11 +55,29 @@
         </view>
         <view class="inset-row">
           <text class="inset-label">牌照号</text>
-          <text class="inset-val tabular">{{car.plateNo || '未填写'}}</text>
+          <view class="inset-val-copy">
+            <text class="inset-val tabular">{{car.plateNo || '未填写'}}</text>
+            <text
+              wx:if="{{car.plateNo}}"
+              class="copy-link"
+              data-value="{{car.plateNo}}"
+              data-label="牌照号"
+              bindtap="onCopyText"
+            >复制</text>
+          </view>
         </view>
         <view class="inset-row">
           <text class="inset-label">车架号</text>
-          <text class="inset-val tabular">{{car.frameNo || '未填写'}}</text>
+          <view class="inset-val-copy">
+            <text class="inset-val tabular">{{car.frameNo || '未填写'}}</text>
+            <text
+              wx:if="{{car.frameNo}}"
+              class="copy-link"
+              data-value="{{car.frameNo}}"
+              data-label="车架号"
+              bindtap="onCopyText"
+            >复制</text>
+          </view>
         </view>
         <view class="inset-row">
           <text class="inset-label">车身颜色</text>

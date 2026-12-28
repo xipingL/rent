@@ -45,7 +45,7 @@ Page({
     let value = e.detail.value;
     if (field === 'originOwnerPhone') {
       value = sanitizePhone(value);
-    } else if (field === 'plateNo') {
+    } else if (field === 'plateNo' || field === 'frameNo') {
       value = String(value || '').toUpperCase();
     }
     this.setData({ [`form.${field}`]: value });
@@ -112,11 +112,20 @@ Page({
     wx.showLoading({ title: '正在校验并提交...', mask: true });
 
     try {
-      const duplicate = await carService.isPlateDuplicate(this.data.form.plateNo);
-      if (duplicate) {
+      const [plateDup, frameDup] = await Promise.all([
+        carService.isPlateDuplicate(this.data.form.plateNo),
+        carService.isFrameNoDuplicate(this.data.form.frameNo),
+      ]);
+      if (plateDup) {
         wx.hideLoading();
         this.setData({ submitting: false });
         toastError('该牌照号已在车库中，请核对后重试');
+        return;
+      }
+      if (frameDup) {
+        wx.hideLoading();
+        this.setData({ submitting: false });
+        toastError('该车架号已在车库中，请核对后重试');
         return;
       }
 

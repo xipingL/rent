@@ -107,7 +107,7 @@ async function submitStoreAuth(form) {
     storeId = addRes._id;
   }
 
-  // 触发通知超管云函数（非阻断）
+  // 触发通知管理员云函数（非阻断）
   wx.cloud.callFunction({
     name: 'storeAuthNotify',
     data: { action: 'notifyAdmin', storeId, storeName: payload.storeName },

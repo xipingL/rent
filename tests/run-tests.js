@@ -83,7 +83,7 @@ async function test(name, fn) {
     assert.strictEqual(session.store.status, STORE_STATUS.APPROVED);
   });
 
-  await test('超管审批闭环：驳回待审门店并写入驳回原因 → 再审核通过 → 停用/恢复', async () => {
+  await test('管理员审核闭环：审核不通过写入原因 → 审核通过 → 停用/恢复', async () => {
     const stores = await authService.listAllStores();
     const pending = stores.find((s) => s.status === STORE_STATUS.PENDING);
     assert.ok(pending, '演示数据中应存在待审门店');
@@ -106,16 +106,17 @@ async function test(name, fn) {
   });
 
   let newCarId = '';
-  await test('二手车回收建档 + 车牌同店唯一性校验', async () => {
+  await test('二手车收车登记 + 车牌/车架号同店唯一性校验与自动大写', async () => {
     assert.strictEqual(await carService.isPlateDuplicate('粤B88201'), true);
     assert.strictEqual(await carService.isPlateDuplicate('粤B99999'), false);
+    assert.strictEqual(await carService.isFrameNoDuplicate(''), false);
 
     newCarId = await carService.addCar({
       sourceType: 'acquisition',
       name: '小刀长征版',
       brand: '小刀',
-      frameNo: 'XD202612280001',
-      plateNo: '粤B99999',
+      frameNo: 'xd202612280001',
+      plateNo: '粤b99999',
       color: '墨绿',
       battery: '60V20Ah',
       photoFront: 'data:front',
@@ -133,8 +134,11 @@ async function test(name, fn) {
     const car = await carService.getCarById(newCarId);
     assert.strictEqual(car.status, CAR_STATUS.IDLE);
     assert.strictEqual(car.plateNo, '粤B99999');
+    assert.strictEqual(car.frameNo, 'XD202612280001');
     assert.strictEqual(await carService.isPlateDuplicate('粤B99999'), true);
     assert.strictEqual(await carService.isPlateDuplicate('粤B99999', newCarId), false);
+    assert.strictEqual(await carService.isFrameNoDuplicate('xd202612280001'), true);
+    assert.strictEqual(await carService.isFrameNoDuplicate('XD202612280001', newCarId), false);
   });
 
   await test('租赁 → 续租（过期恢复状态）→ 无图还车结算（settlePhotos 为 []）全闭环', async () => {
@@ -226,7 +230,7 @@ async function test(name, fn) {
     assert.strictEqual(errCount, 3, '已售出车辆必须拦截删除/租赁/再次出售');
   });
 
-  await test('经营统计看板与操作审计日志汇总准确', async () => {
+  await test('经营统计看板与操作记录汇总准确', async () => {
     const { todayStats, weekStats, monthStats } = await statsService.getStatsBundle();
     assert.ok(todayStats.totalCars >= 6);
     assert.ok(todayStats.soldCars >= 2);
@@ -236,6 +240,12 @@ async function test(name, fn) {
     const logs = await logService.listLogs();
     const actions = new Set(logs.map((l) => l.action));
     assert.ok(actions.has('create') && actions.has('rent') && actions.has('renew') && actions.has('settle') && actions.has('sale'));
+  });
+
+  await test('冷启动门禁配置校验：auth-gate 必须是 app.json pages[0]', () => {
+    const appJson = require('../miniprogram/app.json');
+    assert.strictEqual(appJson.pages[0], 'pages/auth-gate/auth-gate');
+    assert.strictEqual(appJson.tabBar.custom, true);
   });
 
   console.log(`=== 测试完成：${passed} 项全部通过 ===`);

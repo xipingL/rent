@@ -81,7 +81,7 @@ App({
 
   /**
    * 门禁检查：所有门店业务页面 onShow 调用
-   * - 超管自动跳转超管工作台
+   * - 管理员自动跳转审核工作台
    * - 未通过认证的门店强制停留 auth-gate
    */
   async ensureMerchantAccess() {

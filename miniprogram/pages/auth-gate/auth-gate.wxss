@@ -248,6 +248,21 @@
 }
 
 /* Summary & Form Helpers */
+.group-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 8rpx 12rpx 8rpx;
+}
+.group-label-text {
+  font-size: 23rpx;
+  color: var(--ap-mute);
+  font-weight: 400;
+}
+.group-quick-link {
+  font-size: 24rpx;
+}
+
 .summary-val {
   flex: 1;
   text-align: right;

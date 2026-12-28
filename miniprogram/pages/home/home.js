@@ -67,8 +67,22 @@ Page({
     }
   },
 
+  async onPullDownRefresh() {
+    await this.loadSummary();
+    wx.stopPullDownRefresh();
+  },
+
   goToGarage() {
     wx.navigateTo({ url: '/subPackages/car/pages/garage/garage' });
+  },
+
+  goToGarageByStatus(e) {
+    const status = e.currentTarget.dataset.status;
+    if (status === undefined || status === '') {
+      this.goToGarage();
+      return;
+    }
+    wx.navigateTo({ url: `/subPackages/car/pages/garage/garage?status=${status}` });
   },
 
   goToCarAdd() {
