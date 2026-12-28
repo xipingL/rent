@@ -9,14 +9,14 @@ function makePlaceholder(bg, fg, label) {
 }
 
 const IMG = {
-  car1: makePlaceholder('#163300', '#9fe870', 'YADEA DT3'),
-  car2: makePlaceholder('#0e0f0c', '#9fe870', 'AIMA PRO'),
-  car3: makePlaceholder('#243b2c', '#e2f6d5', 'TAILG N9'),
-  car4: makePlaceholder('#334155', '#f8fafc', 'NIU GOVA'),
-  car5: makePlaceholder('#1e293b', '#fde68a', 'NINEBOT F90'),
-  doc: makePlaceholder('#e8ebe6', '#163300', 'DOC / PHOTO'),
-  idCard: makePlaceholder('#e2f6d5', '#054d28', 'ID CARD'),
-  license: makePlaceholder('#f4f6f3', '#0e0f0c', 'LICENSE'),
+  car1: makePlaceholder('#f5f5f7', '#1d1d1f', 'YADEA DT3'),
+  car2: makePlaceholder('#272729', '#ffffff', 'AIMA PRO'),
+  car3: makePlaceholder('#eef2f6', '#1d1d1f', 'TAILG N9'),
+  car4: makePlaceholder('#e5e5ea', '#333333', 'NIU GOVA'),
+  car5: makePlaceholder('#1d1d1f', '#2997ff', 'NINEBOT F90'),
+  doc: makePlaceholder('#f5f5f7', '#0066cc', 'DOC / PHOTO'),
+  idCard: makePlaceholder('#eef6ff', '#0066cc', 'ID CARD'),
+  license: makePlaceholder('#f5f5f7', '#1d1d1f', 'LICENSE'),
 };
 
 const state = {
@@ -368,7 +368,7 @@ const state = {
       collection: 'car',
       record_id: 'car_001',
       car_id: 'car_001',
-      remark: '回收建档 雅迪冠能 DT3[粤B88201]，原车主 王建国',
+      remark: '收车登记 雅迪冠能 DT3[粤B88201]，原车主 王建国',
       createTime: new Date(now - 25 * DAY),
     },
   ],

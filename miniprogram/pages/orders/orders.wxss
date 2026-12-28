@@ -1,65 +1,94 @@
+/* Apple Clean Order Monitor */
 .orders-scroll {
   flex: 1;
   height: 100vh;
 }
 
-.summary-strip {
-  background-color: #0e0f0c;
-  border-radius: 36rpx;
-  padding: 26rpx 30rpx;
-  margin-bottom: 28rpx;
+.summary-card {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  padding: 28rpx 32rpx;
+  margin-bottom: 28rpx;
 }
 
-.strip-item {
+.summary-col {
   display: flex;
   flex-direction: column;
+  gap: 8rpx;
 }
 
-.strip-num {
-  font-size: 40rpx;
-  font-weight: 800;
-  color: #9fe870;
-  line-height: 1.1;
-}
-.strip-num.warn {
-  color: #ffd11a;
+.summary-label-row {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
 }
 
-.strip-lbl {
-  font-size: 21rpx;
-  color: #a3a8a0;
-  margin-top: 6rpx;
+.s-dot {
+  width: 12rpx;
+  height: 12rpx;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.dot-red { background-color: var(--ap-red); }
+.dot-blue { background-color: var(--ap-primary); }
+
+.summary-lbl {
+  font-size: 24rpx;
+  color: var(--ap-mute);
+  font-weight: 400;
 }
 
-.strip-divider {
-  width: 2rpx;
-  height: 52rpx;
-  background-color: rgba(255, 255, 255, 0.16);
+.summary-num {
+  font-size: 46rpx;
+  font-weight: 700;
+  color: var(--ap-ink);
+  line-height: 1.05;
 }
 
-.strip-link {
-  padding: 12rpx 24rpx;
-  border-radius: 9999rpx;
-  background-color: rgba(255, 255, 255, 0.12);
-  color: #ffffff;
-  font-size: 23rpx;
+.summary-divider {
+  width: 1rpx;
+  height: 64rpx;
+  background-color: var(--ap-hairline);
+}
+
+.summary-action {
+  padding: 12rpx 8rpx;
+}
+
+/* Group Header */
+.group-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 8rpx 4rpx 18rpx 4rpx;
+}
+
+.group-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+}
+
+.group-title {
+  font-size: 32rpx;
   font-weight: 600;
+  color: var(--ap-ink);
+  letter-spacing: -0.4rpx;
 }
 
+.group-count {
+  font-size: 24rpx;
+  color: var(--ap-mute);
+}
+
+/* Hairline White Order Card */
 .order-card {
-  position: relative;
-  overflow: hidden;
-  border-left: 10rpx solid #0284c7;
   padding: 28rpx;
 }
-.order-card.is-pending {
-  border-left-color: #d03238;
-}
+
 .order-card.is-highlight {
-  box-shadow: 0 0 0 6rpx #9fe870;
+  border: 2rpx solid var(--ap-primary-focus);
 }
 
 .order-top {
@@ -75,30 +104,39 @@
   align-items: center;
   gap: 20rpx;
   min-width: 0;
+  flex: 1;
 }
 
 .car-thumb {
   width: 104rpx;
   height: 104rpx;
-  border-radius: 22rpx;
-  background-color: #f4f6f3;
+  border-radius: 20rpx;
+  background-color: var(--ap-parchment);
   flex-shrink: 0;
 }
 .car-thumb.placeholder {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 32rpx;
-  font-weight: 800;
-  color: #163300;
-  background-color: #e2f6d5;
+  font-size: 30rpx;
+  font-weight: 600;
+  color: var(--ap-mute);
+  background-color: var(--ap-parchment);
+}
+
+.car-text {
+  min-width: 0;
+  flex: 1;
 }
 
 .car-name {
   font-size: 30rpx;
-  font-weight: 800;
-  color: #0e0f0c;
+  font-weight: 600;
+  color: var(--ap-ink);
   margin-bottom: 8rpx;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .car-row {
@@ -109,43 +147,44 @@
 }
 
 .renew-chip {
-  font-size: 20rpx;
-  font-weight: 700;
+  font-size: 21rpx;
+  font-weight: 600;
   padding: 4rpx 14rpx;
-  border-radius: 9999rpx;
-  background-color: #e2f6d5;
-  color: #054d28;
+  border-radius: var(--r-pill);
+  background-color: var(--ap-blue-bg);
+  color: var(--ap-primary);
 }
 
-.countdown-bar {
+/* Crisp Countdown Strip */
+.countdown-strip {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  background-color: #f4f6f3;
-  border-radius: 22rpx;
+  background-color: var(--ap-parchment);
+  border-radius: 20rpx;
   padding: 18rpx 24rpx;
   margin-bottom: 18rpx;
 }
-.countdown-bar.urgent {
-  background-color: #fdecec;
+.countdown-strip.urgent {
+  background-color: var(--ap-red-bg);
 }
 
 .cd-label {
   font-size: 24rpx;
   font-weight: 600;
-  color: #454745;
+  color: var(--ap-mute);
 }
-.countdown-bar.urgent .cd-label {
-  color: #a72027;
+.countdown-strip.urgent .cd-label {
+  color: var(--ap-red-deep);
 }
 
 .cd-value {
-  font-size: 30rpx;
-  font-weight: 800;
-  color: #0e0f0c;
+  font-size: 28rpx;
+  font-weight: 700;
+  color: var(--ap-ink);
 }
-.countdown-bar.urgent .cd-value {
-  color: #d03238;
+.countdown-strip.urgent .cd-value {
+  color: var(--ap-red-deep);
 }
 
 .renter-row {
@@ -153,18 +192,17 @@
   align-items: center;
   justify-content: space-between;
   font-size: 26rpx;
-  color: #0e0f0c;
-  font-weight: 600;
+  color: var(--ap-ink);
+  font-weight: 400;
 }
 
 .renter-phone {
-  color: #454745;
-  font-weight: 500;
+  color: var(--ap-ink-80);
 }
 
 .time-sub {
-  font-size: 22rpx;
-  color: #868685;
+  font-size: 23rpx;
+  color: var(--ap-mute);
   margin-top: 6rpx;
   margin-bottom: 22rpx;
 }

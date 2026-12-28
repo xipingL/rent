@@ -6,8 +6,9 @@ Component({
     title: { type: String, value: '' },
     subtitle: { type: String, value: '' },
     showBack: { type: Boolean, value: false },
-    bg: { type: String, value: '#e8ebe6' },
+    bg: { type: String, value: 'rgba(245, 245, 247, 0.88)' },
     dark: { type: Boolean, value: false },
+    border: { type: Boolean, value: true },
   },
   data: {
     statusBarHeight: 20,

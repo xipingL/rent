@@ -82,7 +82,7 @@ Page({
     wx.showModal({
       title: '修改昵称',
       editable: true,
-      placeholderText: '请输入商家显示名称',
+      placeholderText: '请输入显示名称',
       content: this.data.userInfo.name || '',
       success: async (res) => {
         if (res.confirm && res.content && res.content.trim()) {
@@ -128,7 +128,7 @@ Page({
     const f = this.data.editForm;
     if (!f.storeName.trim()) return toastError('请输入门店名称');
     if (!f.region || f.region.length < 2) return toastError('请选择门店区域');
-    if (!f.street.trim()) return toastError('请输入街道/乡镇');
+    if (!f.street.trim()) return toastError('请输入街道地址');
     if (!f.reporterName.trim()) return toastError('请输入填报人姓名');
     if (!isValidPhone(f.reporterPhone)) return toastError('请输入正确的手机号');
 
@@ -147,13 +147,13 @@ Page({
 
   onSubscribeExpire() {
     if (app.globalData.demoMode || !wx.requestSubscribeMessage) {
-      wx.showToast({ title: '演示模式已模拟开启到期提醒', icon: 'none' });
+      wx.showToast({ title: '演示模式已开启到期提醒', icon: 'none' });
       return;
     }
     wx.requestSubscribeMessage({
       tmplIds: [SUBSCRIBE_TEMPLATES.RENTAL_EXPIRE],
-      success: () => wx.showToast({ title: '已订阅到期提醒', icon: 'success' }),
-      fail: () => wx.showToast({ title: '请先配置订阅消息模板', icon: 'none' }),
+      success: () => wx.showToast({ title: '已开启到期提醒', icon: 'success' }),
+      fail: () => wx.showToast({ title: '请先配置微信提醒模板', icon: 'none' }),
     });
   },
 
@@ -165,7 +165,7 @@ Page({
     wx.navigateTo({ url: '/subPackages/business/pages/operation-log/operation-log' });
   },
 
-  // 演示模式下切换体验不同角色与门禁窗口
+  // 演示模式下快捷切换未认证页面与管理员审核
   onDemoSwitchAdmin() {
     authService.switchDemoRole('admin');
     wx.reLaunch({ url: '/subPackages/admin/pages/admin-home/admin-home' });

@@ -18,10 +18,10 @@ const TAB_PLACEHOLDERS = {
 
 const TAB_DATE_LABELS = {
   car: '入库日期',
-  origin: '回收日期',
-  buyer: '交易日期',
+  origin: '收车日期',
+  buyer: '售出日期',
   rental: '起租日期',
-  sale: '销售日期',
+  sale: '售出日期',
 };
 
 function parseDateBound(dateStr, isEnd) {
@@ -61,28 +61,28 @@ Page({
     refreshing: false,
     activeTab: 'car',
     tabs: [
-      { key: 'car', label: '车辆信息', count: 0 },
-      { key: 'origin', label: '原车主', count: 0 },
-      { key: 'buyer', label: '新车主', count: 0 },
-      { key: 'rental', label: '出租信息', count: 0 },
-      { key: 'sale', label: '出售信息', count: 0 },
+      { key: 'car', label: '查车辆', count: 0 },
+      { key: 'origin', label: '查原车主', count: 0 },
+      { key: 'buyer', label: '查新车主', count: 0 },
+      { key: 'rental', label: '查出租', count: 0 },
+      { key: 'sale', label: '查出售', count: 0 },
     ],
     carStatusOptions: [
       { value: -1, label: '全部状态' },
       { value: CAR_STATUS.IDLE, label: '空闲' },
-      { value: CAR_STATUS.RENTING, label: '租赁中' },
+      { value: CAR_STATUS.RENTING, label: '出租中' },
       { value: CAR_STATUS.PENDING_SETTLE, label: '待结算' },
       { value: CAR_STATUS.MAINTENANCE, label: '维修中' },
       { value: CAR_STATUS.SOLD, label: '已售出' },
     ],
     carSourceOptions: [
       { value: 'all', label: '全部来源' },
-      { value: 'acquisition', label: '回收车' },
+      { value: 'acquisition', label: '二手收车' },
       { value: 'self_owned', label: '自有车' },
     ],
     rentalStatusOptions: [
       { value: -1, label: '全部状态' },
-      { value: RENTAL_STATUS.RENTING, label: '租赁中' },
+      { value: RENTAL_STATUS.RENTING, label: '出租中' },
       { value: RENTAL_STATUS.PENDING_SETTLE, label: '待结算' },
       { value: RENTAL_STATUS.SETTLED, label: '已结算' },
     ],
@@ -163,7 +163,7 @@ Page({
 
         const item = {
           ...c,
-          sourceLabel: isAcq ? '回收车' : '自有车',
+          sourceLabel: isAcq ? '二手收车' : '自有车',
           createTimeStr: formatDateTime(c.createTime),
           acquisitionTimeStr: formatDateTime(acqTime),
           acquisitionDateVal: acqTime,
@@ -276,11 +276,11 @@ Page({
         loading: false,
         refreshing: false,
         tabs: [
-          { key: 'car', label: '车辆信息', count: cars.length },
-          { key: 'origin', label: '原车主', count: originCars.length },
-          { key: 'buyer', label: '新车主', count: sales.length },
-          { key: 'rental', label: '出租信息', count: rentals.length },
-          { key: 'sale', label: '出售信息', count: sales.length },
+          { key: 'car', label: '查车辆', count: cars.length },
+          { key: 'origin', label: '查原车主', count: originCars.length },
+          { key: 'buyer', label: '查新车主', count: sales.length },
+          { key: 'rental', label: '查出租', count: rentals.length },
+          { key: 'sale', label: '查出售', count: sales.length },
         ],
       });
 

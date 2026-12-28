@@ -68,7 +68,7 @@ Page({
     try {
       const car = await carService.getCarById(carId);
       if (!car) {
-        toastError('未找到该车辆档案');
+        toastError('未找到这辆车的记录');
         this.goBackDelayed();
         return;
       }
@@ -160,10 +160,10 @@ Page({
     if (this.data.submitting || !this.data.car || !this.validate()) return;
 
     wx.showModal({
-      title: '确认办理二手车售出',
-      content: '确认售出后该车辆将永久锁定为「已售出」，不可再租赁、出售或删除',
+      title: '确认办理二手车销售',
+      content: '确认售出后该车将标记为「已售出」，不可再出租、出售或删除',
       confirmText: '确认售出',
-      confirmColor: '#0e0f0c',
+      confirmColor: '#0066cc',
       success: (res) => {
         if (res.confirm) {
           this.doCreateSale();

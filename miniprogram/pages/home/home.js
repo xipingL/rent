@@ -1,5 +1,7 @@
 const app = getApp();
 const statsService = require('../../services/stats');
+const carService = require('../../services/car');
+const rentalService = require('../../services/rental');
 
 Page({
   data: {
@@ -15,6 +17,8 @@ Page({
       soldCars: 0,
       todayOrders: 0,
     },
+    featuredCars: [],
+    urgentOrder: null,
   },
 
   async onShow() {
@@ -33,10 +37,32 @@ Page({
 
   async loadSummary() {
     try {
-      const { todayStats } = await statsService.getStatsBundle();
-      this.setData({ loading: false, todayStats });
+      const [{ todayStats }, cars] = await Promise.all([
+        statsService.getStatsBundle(),
+        carService.listCars(false),
+      ]);
+
+      const carsMap = {};
+      cars.forEach((c) => {
+        carsMap[c._id] = c;
+      });
+
+      let urgentOrder = null;
+      try {
+        const activeOrders = await rentalService.listActiveOrdersByCar(carsMap);
+        urgentOrder = activeOrders.find((o) => o.isPending) || null;
+      } catch (e) {
+        urgentOrder = null;
+      }
+
+      this.setData({
+        loading: false,
+        todayStats,
+        featuredCars: cars.slice(0, 6),
+        urgentOrder,
+      });
     } catch (err) {
-      console.error('加载首页统计失败:', err);
+      console.error('加载首页数据失败:', err);
       this.setData({ loading: false });
     }
   },
@@ -63,6 +89,36 @@ Page({
 
   goToSale() {
     wx.navigateTo({ url: '/subPackages/car/pages/garage/garage?selectMode=sale' });
+  },
+
+  goToCarDetail(e) {
+    const id = e.currentTarget.dataset.id;
+    if (!id) return;
+    wx.navigateTo({ url: `/subPackages/car/pages/garage-detail/garage-detail?id=${id}` });
+  },
+
+  goToCarRental(e) {
+    const id = e.currentTarget.dataset.id;
+    if (!id) return;
+    wx.navigateTo({ url: `/subPackages/business/pages/rental/rental?id=${id}` });
+  },
+
+  goToCarSale(e) {
+    const id = e.currentTarget.dataset.id;
+    if (!id) return;
+    wx.navigateTo({ url: `/subPackages/business/pages/sale/sale?id=${id}` });
+  },
+
+  goToCarRenew(e) {
+    const id = e.currentTarget.dataset.id;
+    if (!id) return;
+    wx.navigateTo({ url: `/subPackages/business/pages/renew/renew?id=${id}` });
+  },
+
+  goToCarSettle(e) {
+    const id = e.currentTarget.dataset.id;
+    if (!id) return;
+    wx.navigateTo({ url: `/subPackages/business/pages/settle/settle?id=${id}` });
   },
 
   goToQueryCenter() {

@@ -5,14 +5,14 @@
 .dp-label {
   font-size: 26rpx;
   font-weight: 600;
-  color: #0e0f0c;
+  color: #1d1d1f;
   margin-bottom: 14rpx;
 }
 
 .dp-req {
-  color: #d03238;
+  color: #ff3b30;
   margin-left: 6rpx;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .preset-grid {
@@ -25,15 +25,15 @@
 .preset-btn {
   width: calc((100% - 28rpx) / 3);
   height: 76rpx;
-  border-radius: 24rpx;
-  background-color: #f4f6f3;
-  color: #454745;
+  border-radius: 9999rpx;
+  background-color: #ffffff;
+  color: #1d1d1f;
   font-size: 26rpx;
-  font-weight: 600;
+  font-weight: 400;
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 2rpx solid transparent;
+  border: 2rpx solid #e0e0e0;
 }
 
 .preset-picker {
@@ -43,29 +43,31 @@
   width: 100%;
 }
 
+/* Apple Configurator Selected Chip: 2px solid Focus Blue */
 .preset-btn.active {
-  background-color: #0e0f0c;
-  color: #9fe870;
-  border-color: #0e0f0c;
+  background-color: #ffffff;
+  color: #0066cc;
+  border: 4rpx solid #0071e3;
+  font-weight: 600;
 }
 
 .expire-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  background-color: #e2f6d5;
-  border-radius: 24rpx;
+  background-color: #f5f5f7;
+  border-radius: 22rpx;
   padding: 20rpx 26rpx;
 }
 
 .expire-label {
   font-size: 24rpx;
-  color: #163300;
-  font-weight: 600;
+  color: #7a7a7a;
+  font-weight: 400;
 }
 
 .expire-value {
   font-size: 28rpx;
-  color: #0e0f0c;
-  font-weight: 800;
+  color: #1d1d1f;
+  font-weight: 600;
 }

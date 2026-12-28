@@ -1,65 +1,44 @@
-/* YeaRent Design System — Wise Inspired (DESIGN.md) */
+/* Apple Design System — 电动车门店管理小程序 (DESIGN.md) */
 page {
-  /* Brand & Primary CTA */
-  --color-primary: #9fe870;
-  --color-on-primary: #0e0f0c;
-  --color-primary-active: #cdffad;
-  --color-primary-neutral: #c5edab;
-  --color-primary-pale: #e2f6d5;
+  /* Apple Core Tokens */
+  --ap-primary: #0066cc;
+  --ap-primary-focus: #0071e3;
+  --ap-primary-dark: #2997ff;
+  --ap-ink: #1d1d1f;
+  --ap-ink-80: #333333;
+  --ap-mute: #7a7a7a;
+  --ap-canvas: #ffffff;
+  --ap-parchment: #f5f5f7;
+  --ap-pearl: #fafafc;
+  --ap-tile-dark: #1d1d1f;
+  --ap-tile-dark-2: #272729;
+  --ap-hairline: #e0e0e0;
+  --ap-divider: #f0f0f0;
+  --ap-chip-gray: #d2d2d7;
 
-  /* Surfaces */
-  --color-canvas: #ffffff;
-  --color-canvas-soft: #e8ebe6;
-  --color-canvas-subtle: #f4f6f3;
-  --color-surface-dark: #0e0f0c;
-  --color-surface-forest: #163300;
+  /* Quiet Semantic Dots */
+  --ap-green: #30d158;
+  --ap-green-deep: #1d7a36;
+  --ap-green-bg: #eefaf1;
+  --ap-orange: #ff9f0a;
+  --ap-orange-deep: #b25e00;
+  --ap-orange-bg: #fff6e5;
+  --ap-red: #ff3b30;
+  --ap-red-deep: #c71f16;
+  --ap-red-bg: #fff0ef;
+  --ap-blue-bg: #eef6ff;
 
-  /* Ink Hierarchy */
-  --color-ink: #0e0f0c;
-  --color-ink-deep: #163300;
-  --color-body: #454745;
-  --color-mute: #868685;
+  /* Radius Grammar (Apple strict scale) */
+  --r-sm: 16rpx;
+  --r-md: 22rpx;
+  --r-lg: 36rpx;
+  --r-pill: 9999rpx;
 
-  /* Borders */
-  --color-border-strong: #0e0f0c;
-  --color-border: #d5dad2;
-  --color-divider: #eef0ec;
-
-  /* Semantic Status Colors */
-  --color-positive: #2ead4b;
-  --color-positive-deep: #054d28;
-  --color-positive-bg: #e2f6d5;
-
-  --color-info: #0284c7;
-  --color-info-deep: #075985;
-  --color-info-bg: #e0f2fe;
-
-  --color-warning: #ffd11a;
-  --color-warning-deep: #8a4b00;
-  --color-warning-bg: #fff4cc;
-
-  --color-negative: #d03238;
-  --color-negative-deep: #a72027;
-  --color-negative-bg: #fdecec;
-
-  /* Spacing & Shape */
-  --space-xs: 8rpx;
-  --space-sm: 16rpx;
-  --space-md: 24rpx;
-  --space-lg: 32rpx;
-  --space-xl: 48rpx;
-
-  --radius-sm: 16rpx;
-  --radius-md: 24rpx;
-  --radius-lg: 32rpx;
-  --radius-xl: 44rpx;
-  --radius-pill: 9999rpx;
-
-  background-color: var(--color-canvas-soft);
-  color: var(--color-ink);
-  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif;
-  font-size: 28rpx;
-  line-height: 1.5;
+  background-color: var(--ap-parchment);
+  color: var(--ap-ink);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  font-size: 30rpx;
+  line-height: 1.47;
   box-sizing: border-box;
 }
 
@@ -85,7 +64,7 @@ button::after {
 /* Page Containers */
 .page-wrap {
   min-height: 100vh;
-  background-color: var(--color-canvas-soft);
+  background-color: var(--ap-parchment);
   display: flex;
   flex-direction: column;
 }
@@ -96,66 +75,140 @@ button::after {
 }
 
 .page-body-tab {
-  padding: 20rpx 32rpx calc(180rpx + env(safe-area-inset-bottom)) 32rpx;
+  padding: 16rpx 32rpx calc(176rpx + env(safe-area-inset-bottom)) 32rpx;
   flex: 1;
 }
 
 .page-body-footer {
-  padding: 20rpx 32rpx calc(180rpx + env(safe-area-inset-bottom)) 32rpx;
+  padding: 20rpx 32rpx calc(184rpx + env(safe-area-inset-bottom)) 32rpx;
   flex: 1;
 }
 
-/* Cards */
+/* Apple Utility Cards (36rpx radius, 1px hairline, ZERO decorative shadows) */
 .card {
-  background-color: var(--color-canvas);
-  border-radius: var(--radius-xl);
+  background-color: var(--ap-canvas);
+  border: 1rpx solid rgba(0, 0, 0, 0.07);
+  border-radius: var(--r-lg);
   padding: 32rpx;
   margin-bottom: 24rpx;
 }
 
+/* Full-Bleed Dark Band (Apple edge-to-edge alternating tile) */
+.dark-band {
+  background-color: var(--ap-tile-dark);
+  color: #ffffff;
+  padding: 44rpx 32rpx;
+  margin: 24rpx -32rpx;
+}
+
 .card-dark {
-  background-color: var(--color-surface-dark);
-  color: var(--color-canvas);
-  border-radius: var(--radius-xl);
+  background-color: var(--ap-tile-dark);
+  color: #ffffff;
+  border-radius: var(--r-lg);
   padding: 36rpx 32rpx;
   margin-bottom: 24rpx;
 }
 
-.card-green {
-  background-color: var(--color-primary-pale);
-  color: var(--color-ink-deep);
-  border-radius: var(--radius-xl);
+.card-tint {
+  background-color: var(--ap-blue-bg);
+  color: var(--ap-ink);
+  border-radius: var(--r-lg);
   padding: 28rpx 32rpx;
   margin-bottom: 24rpx;
 }
 
-.card-subtle {
-  background-color: var(--color-canvas-subtle);
-  border-radius: var(--radius-lg);
-  padding: 24rpx;
+/* Apple Typography */
+.ap-eyebrow {
+  font-size: 24rpx;
+  font-weight: 600;
+  color: var(--ap-mute);
+  margin-bottom: 4rpx;
 }
 
-/* Section Titles */
+.ap-h1 {
+  font-size: 56rpx;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -1rpx;
+  color: var(--ap-ink);
+}
+
 .section-head {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   justify-content: space-between;
-  margin: 8rpx 0 20rpx 0;
+  margin: 12rpx 0 20rpx 0;
 }
 
 .section-title {
-  font-size: 32rpx;
-  font-weight: 800;
-  color: var(--color-ink);
-  letter-spacing: -0.5rpx;
+  font-size: 36rpx;
+  font-weight: 600;
+  color: var(--ap-ink);
+  letter-spacing: -0.6rpx;
 }
 
 .section-sub {
   font-size: 24rpx;
-  color: var(--color-mute);
+  color: var(--ap-mute);
 }
 
-/* Form Elements */
+.ap-link {
+  font-size: 26rpx;
+  color: var(--ap-primary);
+  font-weight: 400;
+}
+
+.ap-link-dark {
+  font-size: 26rpx;
+  color: var(--ap-primary-dark);
+  font-weight: 400;
+}
+
+/* iOS Grouped Inset Form List */
+.group-label {
+  font-size: 24rpx;
+  font-weight: 600;
+  color: var(--ap-mute);
+  padding: 0 12rpx 12rpx 12rpx;
+}
+
+.inset-group {
+  background-color: var(--ap-canvas);
+  border: 1rpx solid rgba(0, 0, 0, 0.07);
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  margin-bottom: 24rpx;
+}
+
+.inset-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20rpx;
+  min-height: 96rpx;
+  padding: 18rpx 30rpx;
+  border-bottom: 1rpx solid var(--ap-hairline);
+}
+.inset-row:last-child {
+  border-bottom: none;
+}
+
+.inset-label {
+  font-size: 28rpx;
+  color: var(--ap-ink);
+  font-weight: 400;
+  flex-shrink: 0;
+}
+
+.inset-input {
+  flex: 1;
+  text-align: right;
+  font-size: 28rpx;
+  color: var(--ap-ink);
+  min-height: 44rpx;
+}
+
+/* Standard Form Elements (compatible with existing pages) */
 .form-group {
   margin-bottom: 24rpx;
 }
@@ -168,18 +221,18 @@ button::after {
   align-items: center;
   font-size: 26rpx;
   font-weight: 600;
-  color: var(--color-ink);
+  color: var(--ap-ink);
   margin-bottom: 12rpx;
 }
 
 .form-req {
-  color: var(--color-negative);
+  color: var(--ap-red);
   margin-left: 6rpx;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .form-opt {
-  color: var(--color-mute);
+  color: var(--ap-mute);
   font-weight: 400;
   font-size: 22rpx;
   margin-left: 8rpx;
@@ -188,45 +241,45 @@ button::after {
 .form-input {
   width: 100%;
   height: 88rpx;
-  background-color: var(--color-canvas-subtle);
-  border: 2rpx solid var(--color-border);
-  border-radius: var(--radius-md);
-  padding: 0 28rpx;
+  background-color: var(--ap-parchment);
+  border: 1rpx solid rgba(0, 0, 0, 0.08);
+  border-radius: var(--r-md);
+  padding: 0 26rpx;
   font-size: 28rpx;
-  color: var(--color-ink);
+  color: var(--ap-ink);
 }
 
 .form-input-placeholder {
-  color: var(--color-mute);
+  color: var(--ap-mute);
 }
 
 .form-textarea {
   width: 100%;
   min-height: 160rpx;
-  background-color: var(--color-canvas-subtle);
-  border: 2rpx solid var(--color-border);
-  border-radius: var(--radius-md);
-  padding: 22rpx 28rpx;
+  background-color: var(--ap-parchment);
+  border: 1rpx solid rgba(0, 0, 0, 0.08);
+  border-radius: var(--r-md);
+  padding: 22rpx 26rpx;
   font-size: 28rpx;
-  color: var(--color-ink);
+  color: var(--ap-ink);
 }
 
 .form-picker {
   width: 100%;
   min-height: 88rpx;
-  background-color: var(--color-canvas-subtle);
-  border: 2rpx solid var(--color-border);
-  border-radius: var(--radius-md);
-  padding: 20rpx 28rpx;
+  background-color: var(--ap-parchment);
+  border: 1rpx solid rgba(0, 0, 0, 0.08);
+  border-radius: var(--r-md);
+  padding: 20rpx 26rpx;
   font-size: 28rpx;
-  color: var(--color-ink);
+  color: var(--ap-ink);
   display: flex;
   align-items: center;
   justify-content: space-between;
 }
 
 .form-picker-placeholder {
-  color: var(--color-mute);
+  color: var(--ap-mute);
 }
 
 .form-grid-2 {
@@ -237,66 +290,75 @@ button::after {
   flex: 1;
 }
 
-/* Buttons (Wise Pill Geometry) */
+/* Apple Buttons (Single Action Blue #0066cc, scale 0.95 active) */
 .btn-primary {
   width: 100%;
-  height: 96rpx;
-  border-radius: var(--radius-pill);
-  background-color: var(--color-primary);
-  color: var(--color-on-primary);
+  height: 92rpx;
+  border-radius: var(--r-pill);
+  background-color: var(--ap-primary);
+  color: #ffffff;
   font-size: 30rpx;
-  font-weight: 700;
+  font-weight: 400;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: transform 0.12s ease, background-color 0.12s ease;
+  transition: transform 0.12s ease;
 }
 .btn-primary:active {
-  background-color: var(--color-primary-active);
-  transform: scale(0.985);
+  transform: scale(0.95);
 }
 
 .btn-secondary {
   width: 100%;
   height: 88rpx;
-  border-radius: var(--radius-pill);
-  background-color: var(--color-canvas-soft);
-  color: var(--color-ink);
+  border-radius: var(--r-pill);
+  background-color: var(--ap-pearl);
+  color: var(--ap-ink-80);
+  border: 1rpx solid var(--ap-hairline);
   font-size: 28rpx;
-  font-weight: 600;
+  font-weight: 400;
   display: flex;
   align-items: center;
   justify-content: center;
+  transition: transform 0.12s ease;
 }
 .btn-secondary:active {
-  opacity: 0.8;
+  transform: scale(0.95);
 }
 
 .btn-outline {
   width: 100%;
   height: 88rpx;
-  border-radius: var(--radius-pill);
-  background-color: var(--color-canvas);
-  color: var(--color-ink);
-  border: 2rpx solid var(--color-ink);
+  border-radius: var(--r-pill);
+  background-color: transparent;
+  color: var(--ap-primary);
+  border: 2rpx solid var(--ap-primary);
   font-size: 28rpx;
-  font-weight: 600;
+  font-weight: 400;
   display: flex;
   align-items: center;
   justify-content: center;
+  transition: transform 0.12s ease;
+}
+.btn-outline:active {
+  transform: scale(0.95);
 }
 
 .btn-danger {
   width: 100%;
   height: 88rpx;
-  border-radius: var(--radius-pill);
-  background-color: var(--color-negative-bg);
-  color: var(--color-negative-deep);
+  border-radius: var(--r-pill);
+  background-color: var(--ap-red-bg);
+  color: var(--ap-red-deep);
   font-size: 28rpx;
   font-weight: 600;
   display: flex;
   align-items: center;
   justify-content: center;
+  transition: transform 0.12s ease;
+}
+.btn-danger:active {
+  transform: scale(0.95);
 }
 
 .btn-sm {
@@ -310,23 +372,23 @@ button::after {
 .plate-badge {
   display: inline-flex;
   align-items: center;
-  background-color: var(--color-canvas-subtle);
-  border: 2rpx solid var(--color-border);
-  border-radius: var(--radius-sm);
+  background-color: var(--ap-parchment);
+  border: 1rpx solid var(--ap-hairline);
+  border-radius: var(--r-sm);
   padding: 4rpx 14rpx;
   font-size: 24rpx;
-  font-weight: 700;
-  color: var(--color-ink);
+  font-weight: 600;
+  color: var(--ap-ink);
   font-variant-numeric: tabular-nums;
 }
 
-/* Segmented Pill Tabs */
+/* Apple Configurator Pill Tabs (2px Focus Blue border when active) */
 .pill-tabs {
   display: flex;
   align-items: center;
   gap: 12rpx;
   overflow-x: auto;
-  padding: 4rpx 0 16rpx 0;
+  padding: 4rpx 0 18rpx 0;
   white-space: nowrap;
 }
 
@@ -334,74 +396,98 @@ button::after {
   display: inline-flex;
   align-items: center;
   gap: 8rpx;
-  padding: 14rpx 26rpx;
-  border-radius: var(--radius-pill);
-  background-color: var(--color-canvas);
-  color: var(--color-body);
-  font-size: 26rpx;
-  font-weight: 600;
+  padding: 12rpx 24rpx;
+  border-radius: var(--r-pill);
+  background-color: var(--ap-canvas);
+  border: 2rpx solid var(--ap-hairline);
+  color: var(--ap-ink);
+  font-size: 25rpx;
+  font-weight: 400;
   flex-shrink: 0;
 }
 
 .pill-tab.active {
-  background-color: var(--color-surface-dark);
-  color: var(--color-primary);
+  border-color: var(--ap-primary-focus);
+  color: var(--ap-primary);
+  font-weight: 600;
 }
 
 .pill-count {
   font-size: 22rpx;
-  padding: 2rpx 12rpx;
-  border-radius: var(--radius-pill);
-  background-color: var(--color-canvas-soft);
-  color: var(--color-ink);
+  color: var(--ap-mute);
   font-variant-numeric: tabular-nums;
 }
 
 .pill-tab.active .pill-count {
-  background-color: rgba(159, 232, 112, 0.2);
-  color: var(--color-primary);
+  color: var(--ap-primary);
 }
 
-/* Sticky Bottom Action Bar */
+/* Apple Segmented Control */
+.ap-seg {
+  display: flex;
+  background-color: rgba(118, 118, 128, 0.12);
+  border-radius: 20rpx;
+  padding: 6rpx;
+  margin-bottom: 24rpx;
+}
+
+.ap-seg-item {
+  flex: 1;
+  height: 64rpx;
+  border-radius: 16rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 26rpx;
+  font-weight: 600;
+  color: var(--ap-ink-80);
+}
+
+.ap-seg-item.active {
+  background-color: var(--ap-canvas);
+  color: var(--ap-ink);
+}
+
+/* Apple Floating Frosted Bottom Bar */
 .sticky-footer {
   position: fixed;
   left: 0;
   right: 0;
   bottom: 0;
-  background-color: var(--color-canvas);
-  border-top: 2rpx solid var(--color-divider);
+  background-color: rgba(245, 245, 247, 0.88);
+  backdrop-filter: saturate(180%) blur(20px);
+  border-top: 1rpx solid rgba(0, 0, 0, 0.1);
   padding: 20rpx 32rpx calc(20rpx + env(safe-area-inset-bottom)) 32rpx;
   z-index: 90;
-  box-shadow: 0 -8rpx 24rpx rgba(14, 15, 12, 0.05);
 }
 
-/* Search Bar */
+/* Apple Pill Search Bar */
 .search-box {
   display: flex;
   align-items: center;
   gap: 14rpx;
-  background-color: var(--color-canvas);
-  border: 2rpx solid var(--color-border);
-  border-radius: var(--radius-pill);
-  padding: 10rpx 14rpx 10rpx 28rpx;
+  background-color: var(--ap-canvas);
+  border: 1rpx solid rgba(0, 0, 0, 0.08);
+  border-radius: var(--r-pill);
+  padding: 8rpx 12rpx 8rpx 28rpx;
   margin-bottom: 20rpx;
 }
 
 .search-input {
   flex: 1;
-  height: 64rpx;
+  height: 66rpx;
   font-size: 27rpx;
-  color: var(--color-ink);
+  color: var(--ap-ink);
 }
 
 .search-btn {
   height: 64rpx;
   padding: 0 28rpx;
-  border-radius: var(--radius-pill);
-  background-color: var(--color-surface-dark);
-  color: var(--color-primary);
+  border-radius: var(--r-pill);
+  background-color: var(--ap-primary);
+  color: #ffffff;
   font-size: 25rpx;
-  font-weight: 600;
+  font-weight: 400;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -414,6 +500,6 @@ button::after {
   align-items: center;
   justify-content: center;
   padding: 120rpx 32rpx;
-  color: var(--color-mute);
+  color: var(--ap-mute);
   font-size: 26rpx;
 }

@@ -10,6 +10,7 @@ Page({
     loading: true,
     demoMode: false,
     status: STORE_STATUS.UNSUBMITTED,
+    showForm: false,
     rejectReason: '',
     submitTimeStr: '',
     submitting: false,
@@ -62,14 +63,24 @@ Page({
       };
     }
 
+    const resolvedStatus = store ? store.status : STORE_STATUS.UNSUBMITTED;
     this.setData({
       loading: false,
       demoMode: app.globalData.demoMode,
-      status: store ? store.status : STORE_STATUS.UNSUBMITTED,
+      status: resolvedStatus,
+      showForm: resolvedStatus === STORE_STATUS.REJECTED ? true : this.data.showForm,
       rejectReason: (store && store.rejectReason) || '',
       submitTimeStr: store && store.submitTime ? formatDateTime(store.submitTime) : formatDateTime(Date.now()),
       form,
     });
+  },
+
+  onStartAuthForm() {
+    this.setData({ showForm: true });
+  },
+
+  onBackToWelcome() {
+    this.setData({ showForm: false });
   },
 
   onInput(e) {
@@ -94,7 +105,7 @@ Page({
     const f = this.data.form;
     if (!f.storeName.trim()) return toastError('请输入门店名称');
     if (!f.region || f.region.length < 2) return toastError('请选择门店区域');
-    if (!f.street.trim()) return toastError('请输入街道/乡镇详细地址');
+    if (!f.street.trim()) return toastError('请输入街道或详细地址');
     if (!f.reporterName.trim()) return toastError('请输入填报人姓名');
     if (!isValidPhone(f.reporterPhone)) return toastError('请输入正确的填报人手机号');
     if (!f.businessLicense) return toastError('请上传营业执照照片');
@@ -141,7 +152,23 @@ Page({
     this.onShow();
   },
 
-  // 演示模式下便捷体验不同角色与状态
+  // 演示模式下切换未授权欢迎页、填表、审核中、未通过、已停用与角色
+  onDemoPreviewStatus(e) {
+    const targetStatus = e.currentTarget.dataset.status;
+    const openForm = e.currentTarget.dataset.form === '1';
+    if (!targetStatus) return;
+    authService.switchDemoRole('merchant', targetStatus);
+    const nextData = {
+      status: targetStatus,
+      showForm: targetStatus === STORE_STATUS.REJECTED ? true : openForm,
+      submitTimeStr: this.data.submitTimeStr || formatDateTime(Date.now()),
+    };
+    if (targetStatus === STORE_STATUS.REJECTED && !this.data.rejectReason) {
+      nextData.rejectReason = '营业执照边角有反光，请重新拍摄清晰照片';
+    }
+    this.setData(nextData);
+  },
+
   onDemoEnterMerchant() {
     authService.switchDemoRole('merchant', STORE_STATUS.APPROVED);
     wx.switchTab({ url: '/pages/home/home' });

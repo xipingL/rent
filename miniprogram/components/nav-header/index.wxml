@@ -1,8 +1,9 @@
-<view class="nav-wrap {{dark ? 'is-dark' : ''}}" style="background-color: {{bg}}; padding-top: {{statusBarHeight}}px;">
+<view class="nav-wrap {{dark ? 'is-dark' : ''}} {{border ? 'has-border' : ''}}" style="background-color: {{bg}}; padding-top: {{statusBarHeight}}px;">
   <view class="nav-bar" style="height: {{navContentHeight}}px;">
     <view class="nav-left">
       <view wx:if="{{showBack}}" class="back-btn" bindtap="onBack">
         <view class="back-arrow"></view>
+        <text class="back-text">返回</text>
       </view>
       <view class="title-box">
         <text class="nav-title">{{title}}</text>

@@ -6,25 +6,25 @@ const SELECT_MODE_META = {
   rental: {
     title: '选择租赁车辆',
     subtitle: '仅显示空闲在库车辆',
-    bannerTitle: '请选择一辆空闲在库车辆办理租赁',
-    bannerDesc: '点击车辆卡片即可进入租赁登记表',
+    bannerTitle: '请选择一辆空闲车辆办理租赁',
+    bannerDesc: '点击车辆卡片即可填写租赁信息',
   },
   sale: {
-    title: '选择销售车辆',
+    title: '选择出售车辆',
     subtitle: '仅显示空闲在库车辆',
-    bannerTitle: '请选择一辆空闲在库车辆办理二手车销售',
-    bannerDesc: '售出后车辆将归档锁定，保留完整溯源记录',
+    bannerTitle: '请选择一辆空闲车辆办理出售',
+    bannerDesc: '售出后车辆不可修改，完整保留车辆流转记录',
   },
   renew: {
     title: '选择续租车辆',
     subtitle: '显示租赁中与待结算车辆',
-    bannerTitle: '请选择正在租赁中或待结算车辆办理续租',
+    bannerTitle: '请选择租赁中或待结算车辆办理续租',
     bannerDesc: '点击车辆卡片即可延长租期',
   },
   settle: {
     title: '选择结算车辆',
-    subtitle: '待结算车辆优先置顶',
-    bannerTitle: '已优先展示待结算车辆，点击办理还车结算',
+    subtitle: '待结算车辆优先靠前',
+    bannerTitle: '已将待结算车辆排在前面，点击办理还车结算',
     bannerDesc: '结算后车辆将自动恢复为空闲在库状态',
   },
 };
@@ -34,7 +34,7 @@ Page({
     loading: true,
     selectMode: '',
     navTitle: '我的车库',
-    navSubtitle: '全生命周期车辆档案管理',
+    navSubtitle: '车辆管理',
     bannerTitle: '',
     bannerDesc: '',
     activeStatus: 'all', // 'all' | 0 | 1 | 2 | 3 | 4
@@ -216,14 +216,14 @@ Page({
 
     const title = toMaintenance ? '标记为维修中' : '恢复空闲在库';
     const content = toMaintenance
-      ? `确定将 ${car.name}（${car.plateNo}）标记为维修中？维修期间不可办理租赁与销售。`
+      ? `确定将 ${car.name}（${car.plateNo}）标记为维修中？维修期间不可办理租赁与出售。`
       : `确认 ${car.name}（${car.plateNo}）已完成维修并恢复为空闲可租状态？`;
 
     wx.showModal({
       title,
       content,
       confirmText: toMaintenance ? '确认维修' : '恢复空闲',
-      confirmColor: '#0e0f0c',
+      confirmColor: '#0066cc',
       success: async (res) => {
         if (!res.confirm) return;
         wx.showLoading({ title: '更新状态...' });
@@ -258,7 +258,7 @@ Page({
       title: '确认删除车辆',
       content: `确定要删除 ${car.name}（${car.plateNo}）吗？删除后将从车库列表中移除。`,
       confirmText: '确认删除',
-      confirmColor: '#d03238',
+      confirmColor: '#ff3b30',
       success: async (res) => {
         if (!res.confirm) return;
         wx.showLoading({ title: '正在删除...' });

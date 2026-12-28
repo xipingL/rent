@@ -169,7 +169,7 @@ async function addCar(form) {
     record_id: newId,
     car_id: newId,
     remark: isAcq
-      ? `回收建档 ${data.name}[${data.plateNo}]，原车主 ${data.originOwnerName}`
+      ? `收车登记 ${data.name}[${data.plateNo}]，原车主 ${data.originOwnerName}`
       : `自有入库 ${data.name}[${data.plateNo}]`,
   });
 

@@ -1,40 +1,43 @@
 <view class="page-wrap">
-  <nav-header title="续租车辆" subtitle="顺延当前租期并同步续租台账" showBack="{{true}}" />
+  <nav-header title="续租车辆" subtitle="延长当前租期并记录" showBack="{{true}}" />
 
   <view wx:if="{{loading}}" class="loading-card">
-    <text>正在加载租赁周期...</text>
+    <text>正在加载租赁信息...</text>
   </view>
 
   <view wx:elif="{{car}}" class="page-body-footer">
-    <!-- 倒计时 / 超时高亮横幅 -->
-    <view class="countdown-banner {{isExpired ? 'banner-expired' : 'banner-active'}}">
-      <view class="banner-top">
-        <text class="banner-tag {{isExpired ? 'tag-expired' : 'tag-active'}}">
-          {{isExpired ? '已超时待处理' : '租期进行中'}}
-        </text>
-        <text class="banner-expire-label tabular">当前到期：{{latestRental.expireTimeStr}}</text>
+    <!-- Apple 剩余 / 超时提示卡 -->
+    <view class="notice-card {{isExpired ? 'is-overdue' : 'is-remaining'}}">
+      <view class="notice-top">
+        <view class="notice-pill">
+          <view class="notice-dot"></view>
+          <text>{{isExpired ? '已超时待处理' : '租期进行中'}}</text>
+        </view>
+        <text class="notice-expire tabular">当前到期：{{latestRental.expireTimeStr}}</text>
       </view>
-      <view class="banner-main">
-        <text class="banner-prefix">{{isExpired ? '已超时' : '剩余租期'}}</text>
-        <text class="banner-value tabular">{{remainingText}}</text>
+
+      <view class="notice-main">
+        <text class="notice-prefix">{{isExpired ? '已超时' : '剩余租期'}}</text>
+        <text class="notice-value tabular">{{remainingText}}</text>
       </view>
-      <view wx:if="{{isExpired}}" class="banner-restore-note">
-        已超时车辆确认续租后，车辆状态将自动恢复为「租赁中」，新租期从原到期时间顺延。
-      </view>
-      <view wx:else class="banner-normal-note">
-        续租租期将从当前到期时间无缝顺延，原租赁周期记录保持完整留档。
+
+      <view class="notice-desc">
+        {{isExpired ? '确认续租后，车辆将自动恢复为「租赁中」，新租期从原到期时间顺延。' : '续租将从当前到期时间顺延，原租赁记录保持不变。'}}
       </view>
     </view>
 
     <!-- 车辆与租车人摘要卡 -->
     <view class="card">
       <view class="car-summary-row">
-        <image
-          wx:if="{{car.coverUrl}}"
-          class="car-cover"
-          src="{{car.coverUrl}}"
-          mode="aspectFill"
-        />
+        <view class="car-cover-stage">
+          <image
+            wx:if="{{car.coverUrl}}"
+            class="car-cover"
+            src="{{car.coverUrl}}"
+            mode="aspectFill"
+          />
+          <view wx:else class="car-cover placeholder">暂无照片</view>
+        </view>
         <view class="car-summary-info">
           <view class="car-summary-top">
             <text class="car-summary-name">{{car.name}}</text>
@@ -53,7 +56,7 @@
           <text class="renter-strip-label">当前租车人</text>
           <text class="renter-strip-name">{{firstRental.renterName || '-'}}</text>
         </view>
-        <view class="renter-phone-btn tabular" bindtap="onCallRenter">
+        <view class="renter-phone-link tabular" bindtap="onCallRenter">
           {{firstRental.renterPhone || '-'}}
         </view>
       </view>
@@ -62,8 +65,8 @@
     <!-- 续租时长设置卡 -->
     <view class="card">
       <view class="section-head">
-        <text class="section-title">续租周期设置</text>
-        <text class="section-sub">纯台账记录，不涉资金</text>
+        <text class="section-title">续租时长设置</text>
+        <text class="section-sub">仅做记录，不涉收款</text>
       </view>
 
       <view class="base-time-box">
@@ -94,41 +97,39 @@
       </view>
     </view>
 
-    <!-- 当前周期与历史续租链 -->
-    <view class="card">
-      <view class="section-head">
-        <text class="section-title">当前租赁周期明细</text>
-        <text class="section-sub">共 {{displayRecords.length}} 条记录</text>
-      </view>
+    <!-- 当前租赁明细列表 -->
+    <view class="group-head">
+      <text class="group-label">当前租赁明细</text>
+      <text class="group-sub tabular">共 {{displayRecords.length}} 条记录</text>
+    </view>
 
-      <view class="record-list">
-        <view wx:for="{{displayRecords}}" wx:key="_id" class="record-item">
-          <view class="record-head">
-            <view class="record-head-left">
-              <status-pill domain="custom" text="{{item.typeLabel}}" tone="{{item.typeTone}}" />
-              <text class="record-days tabular">{{item.durationDays || '-'}} 天</text>
-            </view>
-            <text class="record-renter tabular">{{item.renterName}} · {{item.renterPhone}}</text>
+    <view class="inset-group record-group">
+      <view wx:for="{{displayRecords}}" wx:key="_id" class="record-item">
+        <view class="record-head">
+          <view class="record-head-left">
+            <status-pill domain="custom" text="{{item.typeLabel}}" tone="{{item.typeTone}}" />
+            <text class="record-days tabular">{{item.durationDays || '-'}} 天</text>
           </view>
-          <view class="record-dates tabular">
-            <text>{{item.startTimeStr}}</text>
-            <text class="date-sep">至</text>
-            <text>{{item.expireTimeStr}}</text>
-          </view>
-          <view wx:if="{{item.remark}}" class="record-remark">备注：{{item.remark}}</view>
+          <text class="record-renter tabular">{{item.renterName}} · {{item.renterPhone}}</text>
         </view>
+        <view class="record-dates tabular">
+          <text>{{item.startTimeStr}}</text>
+          <text class="date-sep">至</text>
+          <text>{{item.expireTimeStr}}</text>
+        </view>
+        <view wx:if="{{item.remark}}" class="record-remark">备注：{{item.remark}}</view>
       </view>
     </view>
   </view>
 
-  <!-- 底部吸底操作栏 -->
+  <!-- 磨砂吸底操作栏 -->
   <view wx:if="{{car}}" class="sticky-footer">
     <view class="footer-summary">
-      <text class="footer-summary-label">续租后新到期时间（+{{durationDays}}天）</text>
+      <text class="footer-summary-label">续租后到期时间（+{{durationDays}}天）</text>
       <text class="footer-summary-val tabular">{{expireTimeStr || '-'}}</text>
     </view>
     <button class="btn-primary" loading="{{submitting}}" disabled="{{submitting}}" bindtap="onSubmit">
-      确认办理续租
+      确认续租
     </button>
   </view>
 </view>

@@ -1,16 +1,18 @@
+/* Apple Settings-style Profile */
 .profile-hero {
   display: flex;
   align-items: center;
-  gap: 26rpx;
+  gap: 24rpx;
+  padding: 30rpx;
 }
 
 .avatar-box {
   position: relative;
-  width: 128rpx;
-  height: 128rpx;
+  width: 120rpx;
+  height: 120rpx;
   border-radius: 50%;
   overflow: hidden;
-  background-color: #0e0f0c;
+  background-color: var(--ap-tile-dark);
   flex-shrink: 0;
 }
 
@@ -25,9 +27,9 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 46rpx;
-  font-weight: 800;
-  color: #9fe870;
+  font-size: 44rpx;
+  font-weight: 600;
+  color: #ffffff;
 }
 
 .avatar-tag {
@@ -35,7 +37,7 @@
   left: 0;
   right: 0;
   bottom: 0;
-  background-color: rgba(14, 15, 12, 0.7);
+  background-color: rgba(29, 29, 31, 0.72);
   color: #ffffff;
   font-size: 18rpx;
   text-align: center;
@@ -50,23 +52,19 @@
 .name-row {
   display: flex;
   align-items: center;
-  gap: 12rpx;
-  margin-bottom: 12rpx;
+  gap: 14rpx;
+  margin-bottom: 10rpx;
 }
 
 .user-name {
   font-size: 36rpx;
-  font-weight: 800;
-  color: #0e0f0c;
+  font-weight: 600;
+  color: var(--ap-ink);
+  letter-spacing: -0.4rpx;
 }
 
-.edit-pill {
-  padding: 4rpx 14rpx;
-  border-radius: 9999rpx;
-  background-color: #e8ebe6;
-  color: #454745;
-  font-size: 20rpx;
-  font-weight: 600;
+.edit-name-link {
+  font-size: 25rpx;
 }
 
 .status-row {
@@ -77,92 +75,80 @@
 }
 
 .store-sub {
-  font-size: 23rpx;
-  color: #868685;
-}
-
-.edit-link {
   font-size: 24rpx;
-  font-weight: 700;
-  color: #163300;
+  color: var(--ap-mute);
 }
 
-.info-row {
-  display: flex;
-  justify-content: space-between;
-  gap: 20rpx;
-  padding: 14rpx 0;
-  border-bottom: 2rpx solid #eef0ec;
-  font-size: 26rpx;
-}
-.info-row:last-child {
-  border-bottom: none;
-}
-
-.ik {
-  color: #868685;
-  flex-shrink: 0;
-}
-
-.iv {
-  color: #0e0f0c;
-  font-weight: 600;
-  text-align: right;
-}
-
-.menu-card {
-  padding: 8rpx 32rpx;
-}
-
-.menu-row {
+/* Inset Group Header */
+.group-header-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 24rpx 0;
-  border-bottom: 2rpx solid #eef0ec;
+  padding: 4rpx 12rpx 12rpx 12rpx;
 }
-.menu-row:last-child {
-  border-bottom: none;
+
+.group-label-inline {
+  font-size: 24rpx;
+  font-weight: 600;
+  color: var(--ap-mute);
+}
+
+.inset-val {
+  flex: 1;
+  text-align: right;
+  font-size: 27rpx;
+  color: var(--ap-ink);
+  font-weight: 400;
+}
+
+.menu-row {
+  padding: 24rpx 30rpx;
+}
+
+.menu-main {
+  flex: 1;
+  min-width: 0;
 }
 
 .m-title {
   font-size: 28rpx;
-  font-weight: 700;
-  color: #0e0f0c;
+  font-weight: 600;
+  color: var(--ap-ink);
 }
 
 .m-sub {
-  font-size: 22rpx;
-  color: #868685;
+  font-size: 23rpx;
+  color: var(--ap-mute);
   margin-top: 4rpx;
 }
 
 .m-arrow {
   font-size: 36rpx;
-  color: #868685;
+  color: var(--ap-mute);
+  flex-shrink: 0;
 }
 
-.demo-btn-row {
-  display: flex;
-  gap: 16rpx;
-}
-
-.flex-1 {
+.picker-right {
   flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8rpx;
+  min-width: 0;
 }
 
 .version-foot {
   text-align: center;
   font-size: 22rpx;
-  color: #868685;
+  color: var(--ap-mute);
   padding: 20rpx 0 8rpx 0;
 }
 
-/* Modal Sheet */
+/* Apple iOS Bottom Sheet */
 .modal-mask {
   position: fixed;
   inset: 0;
-  background-color: rgba(14, 15, 12, 0.55);
+  background-color: rgba(29, 29, 31, 0.48);
   z-index: 1000;
   display: flex;
   align-items: flex-end;
@@ -170,9 +156,9 @@
 
 .modal-sheet {
   width: 100%;
-  background-color: #ffffff;
-  border-radius: 44rpx 44rpx 0 0;
-  padding: 36rpx 32rpx calc(36rpx + env(safe-area-inset-bottom)) 32rpx;
+  background-color: var(--ap-parchment);
+  border-radius: 36rpx 36rpx 0 0;
+  padding: 32rpx 32rpx calc(36rpx + env(safe-area-inset-bottom)) 32rpx;
   max-height: 85vh;
   overflow-y: auto;
 }
@@ -186,16 +172,17 @@
 
 .modal-title {
   font-size: 34rpx;
-  font-weight: 800;
-  color: #0e0f0c;
+  font-weight: 600;
+  color: var(--ap-ink);
 }
 
 .modal-close {
   font-size: 44rpx;
-  color: #868685;
+  color: var(--ap-mute);
   padding: 0 12rpx;
+  line-height: 1;
 }
 
 .modal-foot {
-  margin-top: 28rpx;
+  margin-top: 24rpx;
 }

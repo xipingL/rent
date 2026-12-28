@@ -1,128 +1,193 @@
 <view class="page-wrap">
-  <nav-header title="YeaRent" subtitle="{{storeName}}" />
+  <nav-header title="" bg="rgba(245, 245, 247, 0.88)" border="{{false}}" />
 
   <view class="page-body-tab">
-    <!-- Wise Signature Dark KPI Card -->
-    <view class="card-dark kpi-hero">
-      <view class="kpi-top">
+    <!-- Large Apple Today Header -->
+    <view class="today-header">
+      <view class="today-title-group">
+        <view class="store-meta-row">
+          <view class="cert-dot"></view>
+          <text class="store-name-text">{{storeName}}</text>
+        </view>
+        <view class="ap-h1">今日门店</view>
+      </view>
+      <button class="btn-primary add-pill-btn" bindtap="goToCarAdd">+ 入库</button>
+    </view>
+
+    <!-- Full-Width Apple Pill Search Bar -->
+    <view class="pill-search-bar" bindtap="goToQueryCenter">
+      <view class="search-icon">
+        <view class="search-lens"></view>
+        <view class="search-handle"></view>
+      </view>
+      <text class="pill-search-placeholder">搜索车牌、车架号、原车主或租客</text>
+    </view>
+
+    <!-- Urgent Overdue Notice Bar -->
+    <view wx:if="{{todayStats.pendingSettle > 0 || urgentOrder}}" class="urgent-notice" bindtap="goToOrders">
+      <view class="urgent-left">
+        <view class="urgent-dot"></view>
+        <view class="urgent-text-box">
+          <view class="urgent-title">
+            有 <text class="tabular">{{todayStats.pendingSettle || 1}}</text> 笔订单已到期，请尽快结算
+          </view>
+          <view wx:if="{{urgentOrder}}" class="urgent-sub">
+            {{urgentOrder.carName}} · {{urgentOrder.renterName}}（{{urgentOrder.remainingText}}）
+          </view>
+        </view>
+      </view>
+      <text class="ap-link urgent-link">去处理 ›</text>
+    </view>
+
+    <!-- Horizontal Pearl Action Pills -->
+    <scroll-view class="action-pills-scroll" scroll-x enable-flex show-scrollbar="{{false}}">
+      <view class="action-pills-row">
+        <view class="pearl-pill" bindtap="goToCarAdd">收车登记</view>
+        <view class="pearl-pill" bindtap="goToRental">办理租赁</view>
+        <view class="pearl-pill" bindtap="goToRenew">续租</view>
+        <view class="pearl-pill" bindtap="goToSettle">还车结算</view>
+        <view class="pearl-pill" bindtap="goToSale">二手车销售</view>
+      </view>
+    </scroll-view>
+
+    <!-- Horizontal Featured Vehicles Gallery -->
+    <view class="section-head gallery-head">
+      <text class="section-title">门店车辆</text>
+      <text class="ap-link" bindtap="goToGarage">全部车库 ›</text>
+    </view>
+
+    <scroll-view
+      wx:if="{{featuredCars.length > 0}}"
+      class="gallery-scroll"
+      scroll-x
+      enable-flex
+      show-scrollbar="{{false}}"
+    >
+      <view class="gallery-track">
+        <view
+          wx:for="{{featuredCars}}"
+          wx:key="_id"
+          class="store-utility-card"
+          data-id="{{item._id}}"
+          bindtap="goToCarDetail"
+        >
+          <view class="studio-stage">
+            <view class="stage-status">
+              <status-pill domain="car" status="{{item.status}}" />
+            </view>
+            <image
+              wx:if="{{item.coverUrl}}"
+              class="studio-image"
+              src="{{item.coverUrl}}"
+              mode="aspectFill"
+            />
+            <view wx:else class="studio-fallback">
+              <text class="studio-fallback-text">{{item.brand || '电动车'}}</text>
+            </view>
+          </view>
+
+          <view class="card-info">
+            <view class="car-model">{{item.name}}</view>
+            <view class="car-plate-row">
+              <text class="plate-badge">{{item.plateNo || '无牌照'}}</text>
+              <text wx:if="{{item.color}}" class="car-attr">{{item.color}}</text>
+            </view>
+
+            <view class="card-links">
+              <block wx:if="{{item.status === 0}}">
+                <text class="ap-link card-action-link" data-id="{{item._id}}" catchtap="goToCarRental">租赁 ›</text>
+                <text class="ap-link card-action-link" data-id="{{item._id}}" catchtap="goToCarSale">出售 ›</text>
+                <text class="ap-link card-action-link" data-id="{{item._id}}" catchtap="goToCarDetail">详情 ›</text>
+              </block>
+              <block wx:elif="{{item.status === 1 || item.status === 2}}">
+                <text class="ap-link card-action-link" data-id="{{item._id}}" catchtap="goToCarRenew">续租 ›</text>
+                <text class="ap-link card-action-link" data-id="{{item._id}}" catchtap="goToCarSettle">结算 ›</text>
+                <text class="ap-link card-action-link" data-id="{{item._id}}" catchtap="goToCarDetail">详情 ›</text>
+              </block>
+              <block wx:else>
+                <text class="ap-link card-action-link" data-id="{{item._id}}" catchtap="goToCarDetail">查看详情 ›</text>
+              </block>
+            </view>
+          </view>
+        </view>
+      </view>
+    </scroll-view>
+
+    <view wx:elif="{{!loading}}" class="card empty-gallery-card" bindtap="goToCarAdd">
+      <view class="empty-gallery-title">还没有录入车辆</view>
+      <view class="empty-gallery-desc">完成收车登记或添加门店自有车，即可开始出租与销售</view>
+      <text class="ap-link">去收车登记 ›</text>
+    </view>
+
+    <!-- Full-Bleed Apple Dark Band -->
+    <view class="dark-band overview-band">
+      <view class="dark-band-head">
         <view>
-          <view class="kpi-store">{{storeName}}</view>
-          <view class="kpi-sub">二手电动车回收 · 租赁 · 销售台账</view>
-        </view>
-        <status-pill domain="store" status="approved" />
-      </view>
-
-      <view class="kpi-grid">
-        <view class="kpi-cell" bindtap="goToOrders">
-          <text class="kpi-num lime tabular">{{todayStats.rentingCars}}</text>
-          <text class="kpi-lbl">租赁中</text>
-        </view>
-        <view class="kpi-cell" bindtap="goToGarage">
-          <text class="kpi-num tabular">{{todayStats.idleCars}}</text>
-          <text class="kpi-lbl">空闲在库</text>
-        </view>
-        <view class="kpi-cell" bindtap="goToOrders">
-          <text class="kpi-num warn tabular">{{todayStats.pendingSettle}}</text>
-          <text class="kpi-lbl">待结算</text>
-        </view>
-        <view class="kpi-cell" bindtap="goToStats">
-          <text class="kpi-num tabular">{{todayStats.todayOrders}}</text>
-          <text class="kpi-lbl">今日租单</text>
-        </view>
-      </view>
-
-      <view class="kpi-foot tabular">
-        <text>在库总数 {{todayStats.totalCars}} 辆</text>
-        <text class="kpi-sep">·</text>
-        <text>维修 {{todayStats.maintenanceCars}}</text>
-        <text class="kpi-sep">·</text>
-        <text>已售出 {{todayStats.soldCars}}</text>
-      </view>
-    </view>
-
-    <!-- 核心资产入口 -->
-    <view class="section-head">
-      <text class="section-title">车辆与入库</text>
-      <text class="section-sub">回收建档 / 车库总览</text>
-    </view>
-    <view class="duo-grid">
-      <view class="duo-card primary-tint" bindtap="goToCarAdd">
-        <view class="duo-tag">主流程</view>
-        <view class="duo-title">回收 / 入库</view>
-        <view class="duo-desc">二手车回收建档与自有车录入</view>
-      </view>
-      <view class="duo-card" bindtap="goToGarage">
-        <view class="duo-tag dark-tag tabular">{{todayStats.totalCars}} 辆</view>
-        <view class="duo-title">我的车库</view>
-        <view class="duo-desc">5 态筛选、详情与编辑管理</view>
-      </view>
-    </view>
-
-    <!-- 四大业务流转入口 -->
-    <view class="section-head">
-      <text class="section-title">核心业务办理</text>
-      <text class="section-sub">选车自动带出车辆档案</text>
-    </view>
-    <view class="biz-grid">
-      <view class="biz-card" bindtap="goToRental">
-        <view class="biz-icon ico-rent">租</view>
-        <view class="biz-title">办理租赁</view>
-        <view class="biz-desc">选空闲车 · 人车合影</view>
-      </view>
-      <view class="biz-card" bindtap="goToRenew">
-        <view class="biz-icon ico-renew">续</view>
-        <view class="biz-title">办理续租</view>
-        <view class="biz-desc">按月/按天顺延租期</view>
-      </view>
-      <view class="biz-card" bindtap="goToSettle">
-        <view class="biz-icon ico-settle">结</view>
-        <view class="biz-title">还车结算</view>
-        <view class="biz-desc">验车对照 · 释放车辆</view>
-      </view>
-      <view class="biz-card sale-card" bindtap="goToSale">
-        <view class="biz-icon ico-sale">售</view>
-        <view class="biz-title">二手车销售</view>
-        <view class="biz-desc">新车主与转让协议</view>
-      </view>
-    </view>
-
-    <!-- 五维综合查询突出入口 -->
-    <view class="card query-banner" bindtap="goToQueryCenter">
-      <view class="query-left">
-        <view class="query-eyebrow">全链路数据打通</view>
-        <view class="query-title">五维综合查询中心</view>
-        <view class="query-tags">
-          <text class="q-chip">车辆</text>
-          <text class="q-chip">原车主</text>
-          <text class="q-chip">新车主</text>
-          <text class="q-chip">出租</text>
-          <text class="q-chip">出售</text>
-        </view>
-      </view>
-      <view class="query-arrow">→</view>
-    </view>
-
-    <!-- 快捷辅助列表 -->
-    <view class="card quick-list">
-      <view class="quick-row" bindtap="goToStats">
-        <view class="quick-left">
-          <view class="quick-dot dot-lime"></view>
-          <view>
-            <view class="quick-title">经营数据统计</view>
-            <view class="quick-desc">今日 / 本周 / 本月回收、出租、售出趋势</view>
+          <view class="dark-band-eyebrow">门店车辆概况</view>
+          <view class="dark-hero-row">
+            <text class="dark-hero-num tabular">{{todayStats.totalCars}}</text>
+            <text class="dark-hero-unit">辆总车辆</text>
           </view>
         </view>
-        <text class="quick-chevron">›</text>
+        <view class="dark-today-pill tabular">今日租单 {{todayStats.todayOrders}}</view>
       </view>
-      <view class="quick-row" bindtap="goToOperationLog">
-        <view class="quick-left">
-          <view class="quick-dot dot-dark"></view>
-          <view>
-            <view class="quick-title">全流程操作日志</view>
-            <view class="quick-desc">入库、租赁、续租、结算、销售全程留痕</view>
+
+      <view class="dark-metrics-grid">
+        <view class="dark-tile" bindtap="goToOrders">
+          <view class="dark-tile-top">
+            <view class="s-dot dot-blue"></view>
+            <text class="dark-tile-lbl">租赁中</text>
           </view>
+          <text class="dark-tile-num tabular">{{todayStats.rentingCars}}</text>
         </view>
-        <text class="quick-chevron">›</text>
+
+        <view class="dark-tile" bindtap="goToGarage">
+          <view class="dark-tile-top">
+            <view class="s-dot dot-green"></view>
+            <text class="dark-tile-lbl">空闲在库</text>
+          </view>
+          <text class="dark-tile-num tabular">{{todayStats.idleCars}}</text>
+        </view>
+
+        <view class="dark-tile" bindtap="goToOrders">
+          <view class="dark-tile-top">
+            <view class="s-dot dot-red"></view>
+            <text class="dark-tile-lbl">待结算</text>
+          </view>
+          <text class="dark-tile-num tabular">{{todayStats.pendingSettle}}</text>
+        </view>
+
+        <view class="dark-tile" bindtap="goToGarage">
+          <view class="dark-tile-top">
+            <view class="s-dot dot-gray"></view>
+            <text class="dark-tile-lbl">已售出</text>
+          </view>
+          <text class="dark-tile-num tabular">{{todayStats.soldCars}}</text>
+        </view>
+      </view>
+
+      <view class="dark-band-foot">
+        <text class="ap-link-dark" bindtap="goToQueryCenter">查询记录 ›</text>
+        <text class="ap-link-dark" bindtap="goToStats">查看统计 ›</text>
+      </view>
+    </view>
+
+    <!-- Clean iOS Inset List Card -->
+    <view class="group-label">常用查询</view>
+    <view class="inset-group">
+      <view class="inset-row nav-list-row" bindtap="goToQueryCenter">
+        <view class="nav-list-main">
+          <view class="nav-list-title">查询记录</view>
+          <view class="nav-list-desc">按车辆、原车主、新车主、出租、出售查找</view>
+        </view>
+        <text class="row-chevron">›</text>
+      </view>
+      <view class="inset-row nav-list-row" bindtap="goToOperationLog">
+        <view class="nav-list-main">
+          <view class="nav-list-title">操作记录</view>
+          <view class="nav-list-desc">查看收车登记、出租、续租、结算与售出明细</view>
+        </view>
+        <text class="row-chevron">›</text>
       </view>
     </view>
   </view>

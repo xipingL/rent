@@ -64,7 +64,7 @@ Page({
         if (url) vehicleGallery.push({ label: `补充照 ${idx + 1}`, url });
       });
 
-      // 构建回收来源凭证
+      // 构建原车主与协议照片
       const originIdCards = [];
       if (car.originOwnerIdFrontUrl) originIdCards.push({ label: '身份证正面', url: car.originOwnerIdFrontUrl });
       if (car.originOwnerIdBackUrl) originIdCards.push({ label: '身份证反面', url: car.originOwnerIdBackUrl });
@@ -75,7 +75,7 @@ Page({
         commitments: (car.legalCommitmentUrls || []).filter(Boolean),
       };
 
-      // 为每条租赁记录汇总可点击照片列表
+      // 为每条出租记录汇总可点击照片列表
       const rentals = (rawRentals || []).map((r) => {
         const photos = [];
         if (r.personCarPhotoUrl) photos.push({ label: '人车合影', url: r.personCarPhotoUrl });
@@ -94,7 +94,7 @@ Page({
         };
       });
 
-      // 售出归档身份证照
+      // 售出记录身份证照
       const saleIdCards = [];
       if (sale) {
         if (sale.buyerIdCardFrontUrl) saleIdCards.push({ label: '新车主身份证正面', url: sale.buyerIdCardFrontUrl });
@@ -194,7 +194,7 @@ Page({
       title,
       content,
       confirmText: toMaintenance ? '确认维修' : '恢复空闲',
-      confirmColor: '#0e0f0c',
+      confirmColor: '#0066cc',
       success: async (res) => {
         if (!res.confirm) return;
         wx.showLoading({ title: '更新状态...' });
@@ -226,7 +226,7 @@ Page({
       title: '确认删除车辆',
       content: `确定删除 ${car.name}（${car.plateNo}）吗？删除后将无法在车库列表中查看。`,
       confirmText: '确认删除',
-      confirmColor: '#d03238',
+      confirmColor: '#ff3b30',
       success: async (res) => {
         if (!res.confirm) return;
         wx.showLoading({ title: '正在删除...' });

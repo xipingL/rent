@@ -126,20 +126,20 @@ Page({
     if (this.data.submitting) return;
     const reason = String(this.data.rejectReasonInput || '').trim();
     if (!reason) {
-      wx.showToast({ title: '请填写明确的驳回原因', icon: 'none' });
+      wx.showToast({ title: '请填写不通过原因', icon: 'none' });
       return;
     }
-    await this.executeReview(STORE_STATUS.REJECTED, reason, '已驳回申请');
+    await this.executeReview(STORE_STATUS.REJECTED, reason, '已标记审核不通过');
     this.setData({ showRejectModal: false, rejectReasonInput: '' });
   },
 
   onApprove() {
     if (this.data.submitting || !this.data.store) return;
-    const isFromRejected = this.data.store.status === STORE_STATUS.REJECTED;
     wx.showModal({
-      title: isFromRejected ? '确认直接审核通过' : '确认审核通过',
-      content: `核验无误后将放行「${this.data.store.storeName}」进入门店工作台，是否继续？`,
-      confirmText: '确认通过',
+      title: '确认审核通过',
+      content: `核对资料无误后，将允许「${this.data.store.storeName}」正常使用门店功能，是否确认？`,
+      confirmText: '审核通过',
+      confirmColor: '#0066cc',
       success: (res) => {
         if (res.confirm) {
           this.executeReview(STORE_STATUS.APPROVED, '', '已审核通过');
@@ -152,12 +152,12 @@ Page({
     if (this.data.submitting || !this.data.store) return;
     wx.showModal({
       title: '确认停用门店',
-      content: `停用后「${this.data.store.storeName}」将暂停使用业务功能，历史档案仍完整保留。是否继续？`,
-      confirmText: '确认停用',
-      confirmColor: '#d03238',
+      content: `停用后「${this.data.store.storeName}」将暂时无法使用门店功能，已有车辆和客户记录会保留。是否确认？`,
+      confirmText: '停用门店',
+      confirmColor: '#ff3b30',
       success: (res) => {
         if (res.confirm) {
-          this.executeReview(STORE_STATUS.DISABLED, '', '已停用该门店');
+          this.executeReview(STORE_STATUS.DISABLED, '', '已停用门店');
         }
       },
     });
@@ -166,12 +166,13 @@ Page({
   onEnableStore() {
     if (this.data.submitting || !this.data.store) return;
     wx.showModal({
-      title: '确认重新启用',
-      content: `重新启用后「${this.data.store.storeName}」将恢复正常营业操作权限，是否继续？`,
-      confirmText: '确认启用',
+      title: '确认恢复启用',
+      content: `恢复启用后「${this.data.store.storeName}」可正常使用全部门店功能，是否确认？`,
+      confirmText: '恢复启用',
+      confirmColor: '#0066cc',
       success: (res) => {
         if (res.confirm) {
-          this.executeReview(STORE_STATUS.APPROVED, '', '已重新启用门店');
+          this.executeReview(STORE_STATUS.APPROVED, '', '已恢复启用门店');
         }
       },
     });

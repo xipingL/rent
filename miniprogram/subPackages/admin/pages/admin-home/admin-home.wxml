@@ -1,15 +1,15 @@
 <view class="page-wrap">
-  <nav-header title="平台资质审核台" subtitle="超级管理员工作台 · 门店入驻与启停治理" showBack="{{false}}" />
+  <nav-header title="门店审核" subtitle="管理员 · 仅管理门店认证与启停" showBack="{{false}}" />
 
   <view class="page-body">
-    <!-- 深色反色统计主卡 -->
+    <!-- 深色统计卡片 -->
     <view class="card-dark admin-hero">
       <view class="hero-top">
         <view>
-          <text class="hero-kicker">PLATFORM GOVERNANCE</text>
-          <view class="hero-title">门店资质总览</view>
+          <text class="hero-kicker">管理员工作台</text>
+          <view class="hero-title">门店认证概况</view>
         </view>
-        <view class="subscribe-pill" bindtap="onSubscribeReview">订阅待审核提醒</view>
+        <view class="subscribe-pill" bindtap="onSubscribeReview">待审核提醒</view>
       </view>
 
       <view class="kpi-grid">
@@ -18,11 +18,11 @@
           <text class="kpi-label">待审核</text>
         </view>
         <view class="kpi-cell" data-status="approved" bindtap="onSwitchStatus">
-          <text class="kpi-num lime tabular">{{counts.approved}}</text>
+          <text class="kpi-num ok tabular">{{counts.approved}}</text>
           <text class="kpi-label">已通过</text>
         </view>
         <view class="kpi-cell" data-status="rejected" bindtap="onSwitchStatus">
-          <text class="kpi-num tabular">{{counts.rejected}}</text>
+          <text class="kpi-num danger tabular">{{counts.rejected}}</text>
           <text class="kpi-label">已驳回</text>
         </view>
         <view class="kpi-cell" data-status="disabled" bindtap="onSwitchStatus">
@@ -32,8 +32,8 @@
       </view>
 
       <view class="privacy-notice">
-        <text class="notice-tag">数据隔离边界</text>
-        <text class="notice-text">超管仅负责门店资质核验与启停管理，不展示各门店业务明细</text>
+        <text class="notice-tag">权限说明</text>
+        <text class="notice-text">管理员仅审核门店营业执照与启停状态，不查看各门店车辆与客户记录</text>
       </view>
     </view>
 
@@ -53,12 +53,12 @@
       </view>
     </scroll-view>
 
-    <!-- 检索栏 -->
+    <!-- 搜索栏 -->
     <view class="search-box">
       <input
         class="search-input"
         value="{{keyword}}"
-        placeholder="搜索门店名称 / 法人姓名 / 所在区域"
+        placeholder="搜索门店名称 / 法人姓名 / 所在地区"
         placeholder-class="form-input-placeholder"
         confirm-type="search"
         bindinput="onKeywordInput"
@@ -68,14 +68,14 @@
 
     <!-- 加载态 -->
     <view wx:if="{{loading}}" class="loading-card">
-      <text>正在加载门店审核队列...</text>
+      <text>正在加载门店列表...</text>
     </view>
 
     <!-- 空状态 -->
     <empty-state
       wx:elif="{{displayStores.length === 0}}"
-      title="当前状态暂无门店记录"
-      desc="{{keyword ? '请尝试修改搜索关键词' : '该审核状态下暂无需要处理的门店'}}"
+      title="当前状态暂无门店"
+      desc="{{keyword ? '试试修改搜索关键词' : '该状态下暂时没有需要处理的门店'}}"
       actionText="{{keyword ? '清空搜索' : ''}}"
       bind:action="onClearKeyword"
     />
@@ -98,7 +98,7 @@
 
         <view class="store-meta-box">
           <view class="meta-row">
-            <text class="meta-key">法定代表人</text>
+            <text class="meta-key">门店法人</text>
             <text class="meta-val">{{item.legalPersonName || '-'}} · <text class="tabular">{{item.legalPersonPhone || '-'}}</text></text>
           </view>
           <view class="meta-row">
@@ -108,13 +108,13 @@
         </view>
 
         <view wx:if="{{item.status === 'rejected' && item.rejectReason}}" class="reject-hint">
-          <text class="reject-hint-label">驳回原因：</text>
+          <text class="reject-hint-label">不通过原因：</text>
           <text class="reject-hint-text">{{item.rejectReason}}</text>
         </view>
 
         <view class="store-foot">
-          <text class="foot-tip">核验营业执照与法人身份证件</text>
-          <text class="foot-cta">进入审核详情 ›</text>
+          <text class="foot-tip">核对营业执照与法人身份证</text>
+          <text class="foot-cta">审核门店资料 ›</text>
         </view>
       </view>
     </block>

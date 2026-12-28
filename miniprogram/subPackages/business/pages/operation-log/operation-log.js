@@ -9,8 +9,8 @@ const ACTION_OPTIONS = [
   { key: 'create', label: '车辆入库' },
   { key: 'update', label: '编辑车辆' },
   { key: 'delete', label: '删除车辆' },
-  { key: 'maintenance', label: '维修变更' },
-  { key: 'rent', label: '办理租赁' },
+  { key: 'maintenance', label: '维修登记' },
+  { key: 'rent', label: '办理出租' },
   { key: 'renew', label: '办理续租' },
   { key: 'settle', label: '还车结算' },
   { key: 'sale', label: '二手车销售' },
@@ -28,9 +28,9 @@ const ACTION_TONE = {
 };
 
 const COLLECTION_LABEL = {
-  car: '车辆档案',
-  rental: '租赁业务',
-  sale: '销售业务',
+  car: '车辆',
+  rental: '出租',
+  sale: '出售',
 };
 
 function parseDateBound(dateStr, isEnd) {
@@ -96,9 +96,9 @@ Page({
       this.setData({ loading: false });
       this.applyFilters(true);
     } catch (err) {
-      console.error('加载操作日志失败:', err);
+      console.error('加载操作记录失败:', err);
       this.setData({ loading: false });
-      wx.showToast({ title: '加载日志失败', icon: 'none' });
+      wx.showToast({ title: '加载操作记录失败', icon: 'none' });
     }
   },
 

@@ -65,13 +65,13 @@ Page({
       return toastError('请输入车款名称');
     }
     if (isAcq && !String(f.brand || '').trim()) {
-      return toastError('回收建档必须填写车辆品牌');
+      return toastError('收车登记必须填写车辆品牌');
     }
     if (!String(f.plateNo || '').trim()) {
       return toastError('请输入牌照号');
     }
     if (isAcq && !String(f.frameNo || '').trim()) {
-      return toastError('回收建档必须填写车架号');
+      return toastError('收车登记必须填写车架号');
     }
 
     if (isAcq) {
@@ -97,7 +97,7 @@ Page({
         return toastError('请上传二手车转让协议照片');
       }
       if (!Array.isArray(f.legalCommitmentPhotos) || f.legalCommitmentPhotos.length === 0) {
-        return toastError('请上传车辆合法来源承诺书照片');
+        return toastError('请上传车辆来源承诺书照片');
       }
     }
 
@@ -123,7 +123,7 @@ Page({
       await carService.addCar(this.data.form);
       wx.hideLoading();
       wx.showToast({
-        title: this.data.form.sourceType === 'acquisition' ? '回收建档成功' : '自有车入库成功',
+        title: this.data.form.sourceType === 'acquisition' ? '收车登记成功' : '自有车入库成功',
         icon: 'success',
         duration: 1500,
       });

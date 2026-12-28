@@ -1,12 +1,12 @@
 <view class="page-wrap">
-  <nav-header title="二手车销售" subtitle="新车主登记与转让过户合规留档" showBack="{{true}}" />
+  <nav-header title="二手车销售" subtitle="登记新车主信息与转让协议" showBack="{{true}}" />
 
   <view wx:if="{{loading}}" class="loading-card">
-    <text>正在加载车辆档案...</text>
+    <text>正在加载车辆信息...</text>
   </view>
 
   <view wx:elif="{{car}}" class="page-body-footer">
-    <!-- 自动调取只读车辆档案卡 -->
+    <!-- 自动带出的车辆信息卡 -->
     <view class="card">
       <view class="car-card-head">
         <view class="car-title-wrap">
@@ -14,7 +14,7 @@
             <text class="car-name">{{car.name}}</text>
             <status-pill domain="car" status="{{car.status}}" />
           </view>
-          <text class="car-readonly-tag">自动调取车辆档案 · 只读</text>
+          <text class="car-readonly-tag">车辆信息自动带出 · 不可修改</text>
         </view>
         <text class="plate-badge">{{car.plateNo || '未上牌'}}</text>
       </view>
@@ -32,7 +32,7 @@
 
       <view wx:if="{{archivePhotos.length > 0}}" class="archive-photos-block">
         <view class="archive-photos-head">
-          <text class="archive-photos-title">车辆原始档案照</text>
+          <text class="archive-photos-title">入库车辆照片</text>
           <text class="archive-photos-tip">点击查看大图</text>
         </view>
         <scroll-view scroll-x="{{true}}" class="archive-scroll" enable-flex="{{true}}">
@@ -52,21 +52,17 @@
       </view>
     </view>
 
-    <!-- 新车主基本信息 -->
-    <view class="card">
-      <view class="section-head">
-        <text class="section-title">新车主信息</text>
-        <text class="section-sub">纯过户留档，不涉资金</text>
-      </view>
-
-      <view class="form-group">
-        <view class="form-label">
-          <text>新车主姓名</text>
-          <text class="form-req">*</text>
-        </view>
+    <!-- 新车主信息（iOS 分组表单） -->
+    <view class="group-head-row">
+      <text class="group-label">新车主信息</text>
+      <text class="group-sub">仅登记过户信息，不涉及收款</text>
+    </view>
+    <view class="inset-group">
+      <view class="inset-row">
+        <view class="inset-label">新车主姓名<text class="form-req">*</text></view>
         <input
-          class="form-input"
-          placeholder="请输入新车主真实姓名"
+          class="inset-input"
+          placeholder="请输入真实姓名"
           placeholder-class="form-input-placeholder"
           value="{{form.buyerName}}"
           maxlength="30"
@@ -75,15 +71,12 @@
         />
       </view>
 
-      <view class="form-group">
-        <view class="form-label">
-          <text>新车主电话</text>
-          <text class="form-req">*</text>
-        </view>
+      <view class="inset-row">
+        <view class="inset-label">新车主电话<text class="form-req">*</text></view>
         <input
-          class="form-input tabular"
+          class="inset-input tabular"
           type="number"
-          placeholder="请输入11位手机号码"
+          placeholder="请输入11位手机号"
           placeholder-class="form-input-placeholder"
           value="{{form.buyerPhone}}"
           maxlength="11"
@@ -92,15 +85,12 @@
         />
       </view>
 
-      <view class="form-group">
-        <view class="form-label">
-          <text>新车主身份证号</text>
-          <text class="form-opt">选填</text>
-        </view>
+      <view class="inset-row">
+        <view class="inset-label">身份证号<text class="form-opt">选填</text></view>
         <input
-          class="form-input tabular"
+          class="inset-input tabular"
           type="idcard"
-          placeholder="选填：15位或18位身份证号码"
+          placeholder="15位或18位身份证号"
           placeholder-class="form-input-placeholder"
           value="{{form.buyerIdCardNo}}"
           maxlength="18"
@@ -109,29 +99,23 @@
         />
       </view>
 
-      <view class="form-group">
-        <view class="form-label">
-          <text>所在地区（省/市/区）</text>
-          <text class="form-req">*</text>
-        </view>
-        <picker mode="region" value="{{form.buyerRegion}}" bindchange="onRegionChange">
-          <view class="form-picker">
-            <text class="{{form.buyerRegion.length ? '' : 'form-picker-placeholder'}}">
+      <picker mode="region" value="{{form.buyerRegion}}" bindchange="onRegionChange">
+        <view class="inset-row">
+          <view class="inset-label">所在地区<text class="form-req">*</text></view>
+          <view class="inset-picker-val">
+            <text class="{{form.buyerRegion.length ? 'val-text' : 'form-picker-placeholder'}}">
               {{form.buyerRegion.length ? form.buyerRegion[0] + ' ' + form.buyerRegion[1] + ' ' + form.buyerRegion[2] : '请选择省 / 市 / 区'}}
             </text>
-            <text class="picker-arrow">选择</text>
+            <text class="picker-chevron">›</text>
           </view>
-        </picker>
-      </view>
-
-      <view class="form-group">
-        <view class="form-label">
-          <text>住址 / 使用区域详细地址</text>
-          <text class="form-req">*</text>
         </view>
+      </picker>
+
+      <view class="inset-row">
+        <view class="inset-label">详细住址<text class="form-req">*</text></view>
         <input
-          class="form-input"
-          placeholder="请输入街道、小区门牌号或常用区域"
+          class="inset-input"
+          placeholder="街道、小区门牌号或常用区域"
           placeholder-class="form-input-placeholder"
           value="{{form.buyerAddress}}"
           maxlength="120"
@@ -145,7 +129,7 @@
     <view class="card">
       <view class="section-head">
         <text class="section-title">证件与转让协议</text>
-        <text class="section-sub">合规过户必备</text>
+        <text class="section-sub">请上传清晰照片</text>
       </view>
 
       <view class="id-stack">
@@ -173,7 +157,7 @@
       <view class="agreement-box">
         <view class="agreement-head">
           <text class="agreement-badge">必传协议</text>
-          <text class="agreement-note">须含双方签字/盖章</text>
+          <text class="agreement-note">须含双方签字或盖章</text>
         </view>
         <photo-uploader
           label="转让协议 · 门店与新车主"
@@ -189,43 +173,34 @@
       </view>
     </view>
 
-    <!-- 售出时间与随车配件备注 -->
-    <view class="card">
-      <view class="section-head">
-        <text class="section-title">售出时间与备注</text>
-      </view>
-
-      <view class="form-grid-2">
-        <view class="form-group">
-          <view class="form-label">
-            <text>售出日期</text>
-            <text class="form-req">*</text>
+    <!-- 售出时间与备注（iOS 分组表单） -->
+    <view class="group-head-row">
+      <text class="group-label">售出时间与备注</text>
+    </view>
+    <view class="inset-group">
+      <picker mode="date" value="{{saleDate}}" bindchange="onSaleDateChange">
+        <view class="inset-row">
+          <view class="inset-label">售出日期<text class="form-req">*</text></view>
+          <view class="inset-picker-val">
+            <text class="val-text tabular">{{saleDate || '选择日期'}}</text>
+            <text class="picker-chevron">›</text>
           </view>
-          <picker mode="date" value="{{saleDate}}" bindchange="onSaleDateChange">
-            <view class="form-picker">
-              <text class="tabular">{{saleDate || '选择日期'}}</text>
-              <text class="picker-arrow">更改</text>
-            </view>
-          </picker>
         </view>
+      </picker>
 
-        <view class="form-group">
-          <view class="form-label">
-            <text>售出时间</text>
-            <text class="form-req">*</text>
+      <picker mode="time" value="{{saleTimeOnly}}" bindchange="onSaleTimeChange">
+        <view class="inset-row">
+          <view class="inset-label">售出时间<text class="form-req">*</text></view>
+          <view class="inset-picker-val">
+            <text class="val-text tabular">{{saleTimeOnly || '选择时间'}}</text>
+            <text class="picker-chevron">›</text>
           </view>
-          <picker mode="time" value="{{saleTimeOnly}}" bindchange="onSaleTimeChange">
-            <view class="form-picker">
-              <text class="tabular">{{saleTimeOnly || '选择时间'}}</text>
-              <text class="picker-arrow">更改</text>
-            </view>
-          </picker>
         </view>
-      </view>
+      </picker>
 
-      <view class="form-group">
-        <view class="form-label">
-          <text>随车配件备注</text>
+      <view class="inset-textarea-row">
+        <view class="inset-textarea-head">
+          <text class="inset-label">随车配件备注</text>
           <text class="form-opt">选填</text>
         </view>
         <textarea
@@ -240,14 +215,17 @@
       </view>
     </view>
 
-    <!-- 永久锁定提示卡片 -->
+    <!-- 售出提示卡片 -->
     <view class="lock-notice">
-      <text class="lock-notice-title">售出不可逆提示</text>
-      <text class="lock-notice-desc">提交后该车辆将永久锁定为「已售出」归档状态，不可再办理租赁、再次出售或删除，但支持在车库详情及查询中心随时追溯核查。</text>
+      <view class="lock-notice-head">
+        <view class="notice-dot"></view>
+        <text class="lock-notice-title">售出确认提示</text>
+      </view>
+      <text class="lock-notice-desc">确认售出后该车将标记为「已售出」，不可再出租、出售或删除；后续仍可在车辆记录和查询记录中随时查看。</text>
     </view>
   </view>
 
-  <!-- 底部吸底操作栏 -->
+  <!-- 底部磨砂操作栏 -->
   <view wx:if="{{car}}" class="sticky-footer">
     <button class="btn-primary" loading="{{submitting}}" disabled="{{submitting}}" bindtap="onSubmit">
       确认登记售出

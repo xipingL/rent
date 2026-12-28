@@ -1,8 +1,8 @@
 <view class="page-wrap">
-  <nav-header title="还车结算" subtitle="核验归还车况并释放车辆空闲" showBack="{{true}}" />
+  <nav-header title="还车结算" subtitle="核对车况照片并归还车辆" showBack="{{true}}" />
 
   <view wx:if="{{loading}}" class="loading-card">
-    <text>正在加载租赁档案...</text>
+    <text>正在加载出租记录...</text>
   </view>
 
   <view wx:elif="{{car}}" class="page-body-footer">
@@ -39,15 +39,18 @@
       </view>
 
       <view class="period-status-bar {{isExpired ? 'status-expired' : 'status-normal'}}">
-        <text class="period-status-label">{{isExpired ? '已超时' : '剩余租期'}}</text>
+        <view class="period-status-left">
+          <view class="status-dot {{isExpired ? 'dot-red' : 'dot-blue'}}"></view>
+          <text class="period-status-label">{{isExpired ? '已超时' : '剩余租期'}}</text>
+        </view>
         <text class="period-status-val tabular">{{remainingText}}</text>
       </view>
     </view>
 
-    <!-- 本次租赁与续租明细 -->
+    <!-- 本次租车与续租明细 -->
     <view class="card">
       <view class="section-head">
-        <text class="section-title">本次租赁明细</text>
+        <text class="section-title">本次出租明细</text>
         <text class="section-sub tabular">累计 {{totalDurationDays}} 天 · {{displayRecords.length}} 条</text>
       </view>
 
@@ -67,15 +70,15 @@
       </view>
     </view>
 
-    <!-- 租出留档对照卡（人车合影 + 车况原照） -->
+    <!-- 出租时留存照片（人车合影 + 车况照片） -->
     <view class="card">
       <view class="section-head">
-        <text class="section-title">租出留档对照</text>
+        <text class="section-title">出租时留存照片</text>
         <text class="section-sub">点击放大核对车况</text>
       </view>
 
       <view wx:if="{{personCarPhotoUrl}}" class="compare-block">
-        <text class="compare-label">租出人车合影</text>
+        <text class="compare-label">出租时人车合影</text>
         <image
           class="compare-hero"
           src="{{personCarPhotoUrl}}"
@@ -86,7 +89,7 @@
       </view>
 
       <view wx:if="{{vehiclePhotoUrls.length > 0}}" class="compare-block">
-        <text class="compare-label">租出车况留档照片（{{vehiclePhotoUrls.length}}张）</text>
+        <text class="compare-label">出租时车况照片（{{vehiclePhotoUrls.length}}张）</text>
         <view class="compare-grid">
           <image
             wx:for="{{vehiclePhotoUrls}}"
@@ -101,15 +104,15 @@
       </view>
 
       <view wx:if="{{!personCarPhotoUrl && vehiclePhotoUrls.length === 0}}" class="compare-empty">
-        该订单暂无租出留档照片
+        该订单暂无出租时照片
       </view>
     </view>
 
-    <!-- 还车验车登记卡（无资金字段） -->
+    <!-- 还车验车登记 -->
     <view class="card">
       <view class="section-head">
         <text class="section-title">还车验车登记</text>
-        <text class="section-sub">纯车况核验，不涉资金</text>
+        <text class="section-sub">仅核对车况，不涉及收款</text>
       </view>
 
       <photo-uploader
@@ -119,18 +122,18 @@
         maxCount="{{6}}"
         value="{{settlePhotos}}"
         placeholder="上传验车照"
-        hint="可拍摄归还后的车身、仪表盘及随车配件状态，支持删改"
+        hint="可拍摄归还后的车身、仪表盘及随车配件，支持删除重拍"
         bind:change="onPhotosChange"
       />
 
       <view class="form-group remark-group">
         <view class="form-label">
-          <text>还车验车备注</text>
+          <text>还车备注</text>
           <text class="form-opt">选填</text>
         </view>
         <textarea
           class="form-textarea"
-          placeholder="选填：如车身完好、充电器及头盔已清点归还、划痕说明等"
+          placeholder="选填：如车身完好、充电器及头盔已归还、划痕说明等"
           placeholder-class="form-input-placeholder"
           value="{{settleRemark}}"
           maxlength="300"
@@ -140,11 +143,11 @@
     </view>
   </view>
 
-  <!-- 底部吸底确认栏 -->
+  <!-- 底部磨砂操作栏 -->
   <view wx:if="{{car}}" class="sticky-footer">
-    <view class="footer-tip">确认结算后，该车辆将立即释放为「空闲在库」状态</view>
+    <view class="footer-tip">确认结算后，该车将立即恢复为空闲状态</view>
     <button class="btn-primary" loading="{{submitting}}" disabled="{{submitting}}" bindtap="onSubmit">
-      确认还车并结算
+      确认还车结算
     </button>
   </view>
 </view>

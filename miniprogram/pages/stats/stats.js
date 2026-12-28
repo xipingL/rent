@@ -123,8 +123,8 @@ Page({
     this._chartPoints = pts;
     this._canvasRect = { left, top, width };
 
-    // 水平网格线
-    ctx.strokeStyle = '#eef0ec';
+    // Apple 极细水平网格线
+    ctx.strokeStyle = '#f0f0f0';
     ctx.lineWidth = 1;
     for (let i = 0; i <= 4; i++) {
       const y = pad.top + (ch / 4) * i;
@@ -133,15 +133,15 @@ Page({
       ctx.lineTo(width - pad.right, y);
       ctx.stroke();
 
-      ctx.fillStyle = '#868685';
-      ctx.font = '10px sans-serif';
+      ctx.fillStyle = '#7a7a7a';
+      ctx.font = '10px -apple-system, sans-serif';
       ctx.textAlign = 'right';
       ctx.fillText(String(Math.round(maxVal - (maxVal / 4) * i)), pad.left - 6, y + 3);
     }
 
     // X 轴标签
-    ctx.fillStyle = '#454745';
-    ctx.font = '10px sans-serif';
+    ctx.fillStyle = '#7a7a7a';
+    ctx.font = '10px -apple-system, sans-serif';
     ctx.textAlign = 'center';
     const step = mode === 'week' ? 1 : 5;
     pts.forEach((p, idx) => {
@@ -150,10 +150,10 @@ Page({
       }
     });
 
-    // Wise 森林绿渐变面积
+    // Apple Action Blue 柔和面积渐变
     const grad = ctx.createLinearGradient(0, pad.top, 0, pad.top + ch);
-    grad.addColorStop(0, 'rgba(159, 232, 112, 0.55)');
-    grad.addColorStop(1, 'rgba(159, 232, 112, 0.04)');
+    grad.addColorStop(0, 'rgba(0, 102, 204, 0.22)');
+    grad.addColorStop(1, 'rgba(0, 102, 204, 0.02)');
 
     ctx.beginPath();
     ctx.moveTo(pts[0].x, pad.top + ch);
@@ -170,7 +170,7 @@ Page({
     ctx.fillStyle = grad;
     ctx.fill();
 
-    // 深森林绿主折线
+    // Apple Action Blue 主折线
     ctx.beginPath();
     pts.forEach((p, i) => {
       if (i === 0) ctx.moveTo(p.x, p.y);
@@ -180,19 +180,19 @@ Page({
         ctx.bezierCurveTo(cpx, prev.y, cpx, p.y, p.x, p.y);
       }
     });
-    ctx.strokeStyle = '#163300';
+    ctx.strokeStyle = '#0066cc';
     ctx.lineWidth = 2.5;
     ctx.stroke();
 
-    // 数据圆点
+    // 简洁白心蓝边数据点
     pts.forEach((p, idx) => {
       if (mode === 'week' || idx % 5 === 0 || p.value > 0) {
         ctx.beginPath();
         ctx.arc(p.x, p.y, 4, 0, Math.PI * 2);
-        ctx.fillStyle = '#9fe870';
+        ctx.fillStyle = '#ffffff';
         ctx.fill();
-        ctx.strokeStyle = '#0e0f0c';
-        ctx.lineWidth = 1.8;
+        ctx.strokeStyle = '#0066cc';
+        ctx.lineWidth = 2;
         ctx.stroke();
       }
     });

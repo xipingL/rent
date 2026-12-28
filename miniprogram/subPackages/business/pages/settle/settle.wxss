@@ -1,3 +1,4 @@
+/* 还车结算 — Apple Design System */
 .car-summary-row {
   display: flex;
   gap: 24rpx;
@@ -8,8 +9,9 @@
 .car-cover {
   width: 148rpx;
   height: 148rpx;
-  border-radius: var(--radius-md);
-  background-color: var(--color-canvas-subtle);
+  border-radius: var(--r-md);
+  background-color: var(--ap-parchment);
+  border: 1rpx solid rgba(0, 0, 0, 0.06);
   flex-shrink: 0;
 }
 
@@ -28,8 +30,8 @@
 
 .car-summary-name {
   font-size: 32rpx;
-  font-weight: 800;
-  color: var(--color-ink);
+  font-weight: 600;
+  color: var(--ap-ink);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -44,21 +46,21 @@
 
 .car-brand {
   font-size: 24rpx;
-  color: var(--color-body);
+  color: var(--ap-mute);
 }
 
 .car-frame {
   display: block;
   font-size: 22rpx;
-  color: var(--color-mute);
+  color: var(--ap-mute);
 }
 
 .renter-strip {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  background-color: var(--color-canvas-subtle);
-  border-radius: var(--radius-md);
+  background-color: var(--ap-parchment);
+  border-radius: var(--r-md);
   padding: 20rpx 24rpx;
   margin-bottom: 16rpx;
 }
@@ -71,40 +73,60 @@
 
 .renter-strip-label {
   font-size: 24rpx;
-  color: var(--color-mute);
+  color: var(--ap-mute);
 }
 
 .renter-strip-name {
   font-size: 28rpx;
-  font-weight: 700;
-  color: var(--color-ink);
+  font-weight: 600;
+  color: var(--ap-ink);
 }
 
 .renter-phone-btn {
   font-size: 26rpx;
-  font-weight: 700;
-  color: var(--color-ink-deep);
-  background-color: var(--color-primary-pale);
+  font-weight: 600;
+  color: var(--ap-primary);
+  background-color: var(--ap-blue-bg);
   padding: 8rpx 20rpx;
-  border-radius: var(--radius-pill);
+  border-radius: var(--r-pill);
 }
 
 .period-status-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  border-radius: var(--radius-md);
+  border-radius: var(--r-md);
   padding: 18rpx 24rpx;
 }
 
+.period-status-left {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+}
+
+.status-dot {
+  width: 12rpx;
+  height: 12rpx;
+  border-radius: 50%;
+}
+
+.dot-blue {
+  background-color: var(--ap-primary);
+}
+
+.dot-red {
+  background-color: var(--ap-red);
+}
+
 .status-normal {
-  background-color: var(--color-info-bg);
-  color: var(--color-info-deep);
+  background-color: var(--ap-blue-bg);
+  color: var(--ap-primary);
 }
 
 .status-expired {
-  background-color: var(--color-negative-bg);
-  color: var(--color-negative-deep);
+  background-color: var(--ap-red-bg);
+  color: var(--ap-red-deep);
 }
 
 .period-status-label {
@@ -114,7 +136,7 @@
 
 .period-status-val {
   font-size: 28rpx;
-  font-weight: 800;
+  font-weight: 600;
 }
 
 .record-list {
@@ -124,8 +146,8 @@
 }
 
 .record-item {
-  background-color: var(--color-canvas-subtle);
-  border-radius: var(--radius-lg);
+  background-color: var(--ap-parchment);
+  border-radius: var(--r-md);
   padding: 22rpx 24rpx;
 }
 
@@ -138,14 +160,14 @@
 
 .record-days {
   font-size: 24rpx;
-  font-weight: 700;
-  color: var(--color-ink);
+  font-weight: 600;
+  color: var(--ap-ink);
 }
 
 .record-dates {
   font-size: 26rpx;
-  font-weight: 600;
-  color: var(--color-ink);
+  font-weight: 400;
+  color: var(--ap-ink);
   display: flex;
   align-items: center;
   flex-wrap: wrap;
@@ -154,14 +176,13 @@
 
 .date-sep {
   font-size: 22rpx;
-  color: var(--color-mute);
-  font-weight: 400;
+  color: var(--ap-mute);
 }
 
 .record-remark {
   margin-top: 10rpx;
   font-size: 23rpx;
-  color: var(--color-body);
+  color: var(--ap-mute);
 }
 
 .compare-block {
@@ -176,15 +197,16 @@
   display: block;
   font-size: 25rpx;
   font-weight: 600;
-  color: var(--color-body);
+  color: var(--ap-ink-80);
   margin-bottom: 14rpx;
 }
 
 .compare-hero {
   width: 100%;
   height: 360rpx;
-  border-radius: var(--radius-md);
-  background-color: var(--color-canvas-subtle);
+  border-radius: var(--r-md);
+  background-color: var(--ap-parchment);
+  border: 1rpx solid var(--ap-hairline);
 }
 
 .compare-grid {
@@ -196,15 +218,16 @@
 .compare-thumb {
   width: 100%;
   height: 190rpx;
-  border-radius: var(--radius-md);
-  background-color: var(--color-canvas-subtle);
+  border-radius: var(--r-sm);
+  background-color: var(--ap-parchment);
+  border: 1rpx solid var(--ap-hairline);
 }
 
 .compare-empty {
   padding: 28rpx 0;
   text-align: center;
   font-size: 25rpx;
-  color: var(--color-mute);
+  color: var(--ap-mute);
 }
 
 .remark-group {
@@ -214,6 +237,6 @@
 .footer-tip {
   text-align: center;
   font-size: 23rpx;
-  color: var(--color-mute);
+  color: var(--ap-mute);
   margin-bottom: 14rpx;
 }

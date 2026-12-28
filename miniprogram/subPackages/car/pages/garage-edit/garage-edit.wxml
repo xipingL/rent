@@ -1,39 +1,39 @@
 <view class="page-wrap">
-  <nav-header title="编辑车辆档案" subtitle="修改车辆参数与实拍照片" showBack="{{true}}" />
+  <nav-header title="编辑车辆" subtitle="修改车辆信息与实拍照片" showBack="{{true}}" />
 
   <view wx:if="{{loading}}" class="page-body">
     <view class="loading-card">
-      <text>正在加载车辆档案...</text>
+      <text>正在加载车辆信息...</text>
     </view>
   </view>
 
   <block wx:else>
     <view class="page-body-footer">
       <!-- 来源提示条 -->
-      <view class="card-green meta-strip">
+      <view class="card-tint meta-strip">
         <view class="meta-strip-top">
-          <text class="meta-strip-tag">{{sourceType === 'acquisition' ? '二手回收车' : '门店自有车'}}</text>
+          <text class="meta-strip-tag">{{sourceType === 'acquisition' ? '二手收车' : '门店自有车'}}</text>
           <status-pill domain="car" status="{{carStatus}}" />
         </view>
         <text class="meta-strip-desc">
-          {{sourceType === 'acquisition' ? '原车主与合规回收凭证为永久溯源档案，此处仅允许更新车辆参数与实拍照片。' : '可自由更新车款信息、牌照号、电池配置与车辆实拍照片。'}}
+          {{sourceType === 'acquisition' ? '原车主信息与收车协议不可修改，此处可更新车辆参数与实拍照片。' : '可随时更新车款信息、牌照号、电池规格与车辆实拍照片。'}}
         </text>
       </view>
 
-      <!-- 车辆基本信息 -->
-      <view class="card">
-        <view class="section-head">
-          <text class="section-title">车辆基本信息</text>
-          <text class="section-sub">带 * 为必填</text>
-        </view>
+      <!-- 车辆基本信息（iOS Grouped Inset Form） -->
+      <view class="group-head">
+        <text class="group-label">车辆基本信息</text>
+        <text class="group-sub">带 * 为必填</text>
+      </view>
 
-        <view class="form-group">
-          <view class="form-label">
+      <view class="inset-group">
+        <view class="inset-row">
+          <view class="inset-label">
             <text>车款名称</text>
             <text class="form-req">*</text>
           </view>
           <input
-            class="form-input"
+            class="inset-input"
             placeholder="请输入车款名称"
             placeholder-class="form-input-placeholder"
             value="{{form.name}}"
@@ -42,45 +42,43 @@
           />
         </view>
 
-        <view class="form-grid-2">
-          <view class="form-group">
-            <view class="form-label">
-              <text>品牌</text>
-              <text class="form-opt">选填</text>
-            </view>
-            <input
-              class="form-input"
-              placeholder="例如：雅迪 / 爱玛"
-              placeholder-class="form-input-placeholder"
-              value="{{form.brand}}"
-              data-field="brand"
-              bindinput="onFieldInput"
-            />
+        <view class="inset-row">
+          <view class="inset-label">
+            <text>品牌</text>
+            <text class="form-opt">选填</text>
           </view>
-
-          <view class="form-group">
-            <view class="form-label">
-              <text>牌照号</text>
-              <text class="form-req">*</text>
-            </view>
-            <input
-              class="form-input tabular"
-              placeholder="例如：粤B88201"
-              placeholder-class="form-input-placeholder"
-              value="{{form.plateNo}}"
-              data-field="plateNo"
-              bindinput="onFieldInput"
-            />
-          </view>
+          <input
+            class="inset-input"
+            placeholder="如 雅迪 / 爱玛"
+            placeholder-class="form-input-placeholder"
+            value="{{form.brand}}"
+            data-field="brand"
+            bindinput="onFieldInput"
+          />
         </view>
 
-        <view class="form-group">
-          <view class="form-label">
+        <view class="inset-row">
+          <view class="inset-label">
+            <text>牌照号</text>
+            <text class="form-req">*</text>
+          </view>
+          <input
+            class="inset-input tabular"
+            placeholder="如 粤B88201"
+            placeholder-class="form-input-placeholder"
+            value="{{form.plateNo}}"
+            data-field="plateNo"
+            bindinput="onFieldInput"
+          />
+        </view>
+
+        <view class="inset-row">
+          <view class="inset-label">
             <text>车架号</text>
             <text class="form-opt">选填</text>
           </view>
           <input
-            class="form-input tabular"
+            class="inset-input tabular"
             placeholder="请输入车架钢印号"
             placeholder-class="form-input-placeholder"
             value="{{form.frameNo}}"
@@ -89,45 +87,43 @@
           />
         </view>
 
-        <view class="form-grid-2">
-          <view class="form-group">
-            <view class="form-label">
-              <text>车身颜色</text>
-              <text class="form-opt">选填</text>
-            </view>
-            <input
-              class="form-input"
-              placeholder="例如：松石绿"
-              placeholder-class="form-input-placeholder"
-              value="{{form.color}}"
-              data-field="color"
-              bindinput="onFieldInput"
-            />
+        <view class="inset-row">
+          <view class="inset-label">
+            <text>车身颜色</text>
+            <text class="form-opt">选填</text>
           </view>
-
-          <view class="form-group">
-            <view class="form-label">
-              <text>电池规格</text>
-              <text class="form-opt">选填</text>
-            </view>
-            <input
-              class="form-input tabular"
-              placeholder="例如：60V 20Ah"
-              placeholder-class="form-input-placeholder"
-              value="{{form.battery}}"
-              data-field="battery"
-              bindinput="onFieldInput"
-            />
-          </view>
+          <input
+            class="inset-input"
+            placeholder="如 珍珠白 / 墨绿"
+            placeholder-class="form-input-placeholder"
+            value="{{form.color}}"
+            data-field="color"
+            bindinput="onFieldInput"
+          />
         </view>
 
-        <view class="form-group">
-          <view class="form-label">
+        <view class="inset-row">
+          <view class="inset-label">
+            <text>电池规格</text>
+            <text class="form-opt">选填</text>
+          </view>
+          <input
+            class="inset-input tabular"
+            placeholder="如 60V 20Ah"
+            placeholder-class="form-input-placeholder"
+            value="{{form.battery}}"
+            data-field="battery"
+            bindinput="onFieldInput"
+          />
+        </view>
+
+        <view class="inset-textarea-row">
+          <view class="inset-label">
             <text>随车配件与备注</text>
             <text class="form-opt">选填</text>
           </view>
           <textarea
-            class="form-textarea"
+            class="inset-textarea"
             placeholder="可记录钥匙数量、充电器、头盔或车况说明"
             placeholder-class="form-input-placeholder"
             value="{{form.note}}"
@@ -142,7 +138,7 @@
       <view class="card">
         <view class="section-head">
           <text class="section-title">车辆实拍照片</text>
-          <text class="section-sub">未更换照片将保留原档</text>
+          <text class="section-sub">未更换的照片保留原图</text>
         </view>
 
         <view class="photo-grid-2">
@@ -220,7 +216,7 @@
       </view>
     </view>
 
-    <!-- 吸底操作栏 -->
+    <!-- 磨砂吸底操作栏 -->
     <view class="sticky-footer footer-row">
       <button class="btn-secondary footer-cancel" bindtap="goBack">取消</button>
       <button
@@ -228,7 +224,7 @@
         disabled="{{submitting}}"
         bindtap="onSubmit"
       >
-        {{submitting ? '保存中...' : '保存车辆修改'}}
+        {{submitting ? '保存中...' : '保存修改'}}
       </button>
     </view>
   </block>

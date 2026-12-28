@@ -1,8 +1,8 @@
 <view class="page-wrap">
-  <nav-header title="综合查询中心" subtitle="车辆 · 原车主 · 新车主 · 出租 · 出售五维溯源" showBack="{{true}}" />
+  <nav-header title="查询记录" subtitle="按车辆、原车主、新车主、出租、出售查找" showBack="{{true}}" />
 
   <view class="page-body">
-    <!-- 五维切换胶囊 -->
+    <!-- 分类切换胶囊 -->
     <scroll-view class="tabs-scroll" scroll-x enable-flex>
       <view class="pill-tabs">
         <view
@@ -18,7 +18,7 @@
       </view>
     </scroll-view>
 
-    <!-- 共享检索与日期筛选面板 -->
+    <!-- 搜索与筛选卡片 -->
     <view class="card filter-card">
       <view class="search-box query-search">
         <input
@@ -74,7 +74,7 @@
         </view>
       </block>
 
-      <!-- Tab 4: 租赁状态筛选 -->
+      <!-- Tab 4: 出租状态筛选 -->
       <block wx:if="{{activeTab === 'rental'}}">
         <scroll-view class="sub-filter-scroll" scroll-x enable-flex>
           <view class="sub-pills">
@@ -91,31 +91,31 @@
 
       <!-- 结果统计与操作行 -->
       <view class="filter-foot">
-        <text class="result-count">命中 <text class="count-strong tabular">{{totalCount}}</text> 条记录</text>
+        <text class="result-count">共找到 <text class="count-strong tabular">{{totalCount}}</text> 条记录</text>
         <view class="filter-actions">
-          <view wx:if="{{hasActiveFilters}}" class="text-action" bindtap="onResetFilters">清空筛选</view>
-          <view class="text-action refresh-action" bindtap="onRefresh">{{refreshing ? '刷新中...' : '刷新数据'}}</view>
+          <view wx:if="{{hasActiveFilters}}" class="text-action danger-action" bindtap="onResetFilters">清空筛选</view>
+          <view class="text-action refresh-action" bindtap="onRefresh">{{refreshing ? '刷新中...' : '刷新'}}</view>
         </view>
       </view>
     </view>
 
     <!-- 加载中 -->
     <view wx:if="{{loading}}" class="loading-card">
-      <text>正在加载多维档案数据...</text>
+      <text>正在加载记录...</text>
     </view>
 
     <!-- 空状态 -->
     <empty-state
       wx:elif="{{displayList.length === 0}}"
-      title="未检索到匹配记录"
-      desc="{{hasActiveFilters ? '可尝试放宽关键词、日期范围或状态筛选条件' : '当前维度暂无归档记录'}}"
+      title="没有找到匹配的记录"
+      desc="{{hasActiveFilters ? '可以试试修改关键词、日期范围或筛选条件' : '当前分类暂时还没有记录'}}"
       actionText="{{hasActiveFilters ? '清空全部筛选' : ''}}"
       bind:action="onResetFilters"
     />
 
     <!-- 结果列表 -->
     <block wx:else>
-      <!-- Tab 1: 车辆信息 -->
+      <!-- Tab 1: 查车辆 -->
       <block wx:if="{{activeTab === 'car'}}">
         <view
           wx:for="{{displayList}}"
@@ -153,12 +153,12 @@
 
           <view class="card-foot">
             <text class="foot-time tabular">入库时间：{{item.createTimeStr}}</text>
-            <text class="foot-link">查看车辆详情 ›</text>
+            <text class="foot-link">查看车辆记录 ›</text>
           </view>
         </view>
       </block>
 
-      <!-- Tab 2: 原车主 -->
+      <!-- Tab 2: 查原车主 -->
       <block wx:if="{{activeTab === 'origin'}}">
         <view wx:for="{{displayList}}" wx:key="_id" class="card record-card">
           <view class="record-top">
@@ -179,11 +179,11 @@
               <text class="plate-badge">{{item.plateNo || '-'}}</text>
             </view>
             <view class="sub-box-meta tabular">车架号：{{item.frameNo || '-'}}</view>
-            <view class="sub-box-meta tabular">回收建档时间：{{item.acquisitionTimeStr}}</view>
+            <view class="sub-box-meta tabular">收车时间：{{item.acquisitionTimeStr}}</view>
           </view>
 
           <view wx:if="{{item.originDocs.length > 0}}" class="doc-section">
-            <text class="doc-heading">回收合规凭证（点击预览）</text>
+            <text class="doc-heading">收车证件与协议（点击查看大图）</text>
             <scroll-view class="doc-scroll" scroll-x enable-flex>
               <view class="doc-strip">
                 <view
@@ -202,17 +202,14 @@
             </scroll-view>
           </view>
 
-          <view class="card-action-bar">
-            <button
-              class="btn-outline btn-sm"
-              data-car-id="{{item._id}}"
-              bindtap="goToCarDetail"
-            >查看车辆溯源</button>
+          <view class="card-foot">
+            <text class="foot-time">原车主收车登记</text>
+            <text class="foot-link" data-car-id="{{item._id}}" bindtap="goToCarDetail">查看车辆记录 ›</text>
           </view>
         </view>
       </block>
 
-      <!-- Tab 3: 新车主 -->
+      <!-- Tab 3: 查新车主 -->
       <block wx:if="{{activeTab === 'buyer'}}">
         <view wx:for="{{displayList}}" wx:key="_id" class="card record-card">
           <view class="record-top">
@@ -224,11 +221,11 @@
                 catchtap="onCallPhone"
               >{{item.buyerPhone || '-'}}</text>
             </view>
-            <status-pill domain="custom" text="已过户售出" tone="dark" />
+            <status-pill domain="custom" text="已售出" tone="dark" />
           </view>
 
           <view class="info-line">
-            <text class="info-key">使用区域与住址</text>
+            <text class="info-key">所在地区与住址</text>
             <text class="info-val">{{item.fullAddress}}</text>
           </view>
 
@@ -242,7 +239,7 @@
           </view>
 
           <view wx:if="{{item.buyerDocs.length > 0}}" class="doc-section">
-            <text class="doc-heading">新车主证件与转让协议（点击预览）</text>
+            <text class="doc-heading">新车主证件与转让协议（点击查看大图）</text>
             <scroll-view class="doc-scroll" scroll-x enable-flex>
               <view class="doc-strip">
                 <view
@@ -261,17 +258,14 @@
             </scroll-view>
           </view>
 
-          <view class="card-action-bar">
-            <button
-              class="btn-outline btn-sm"
-              data-car-id="{{item.carId}}"
-              bindtap="goToCarDetail"
-            >查看车辆溯源</button>
+          <view class="card-foot">
+            <text class="foot-time">新车主过户记录</text>
+            <text class="foot-link" data-car-id="{{item.carId}}" bindtap="goToCarDetail">查看车辆记录 ›</text>
           </view>
         </view>
       </block>
 
-      <!-- Tab 4: 出租信息 -->
+      <!-- Tab 4: 查出租 -->
       <block wx:if="{{activeTab === 'rental'}}">
         <view wx:for="{{displayList}}" wx:key="_id" class="card record-card">
           <view class="record-top">
@@ -290,7 +284,7 @@
 
           <view class="sub-box">
             <view class="kv-row">
-              <text class="kv-label">承租人</text>
+              <text class="kv-label">租车人</text>
               <view class="kv-value-row">
                 <text class="kv-strong">{{item.renterName || '-'}}</text>
                 <text
@@ -301,8 +295,8 @@
               </view>
             </view>
             <view class="kv-row">
-              <text class="kv-label">租期区间</text>
-              <text class="kv-val tabular">{{item.startDateStr}} → {{item.periodEndStr}}</text>
+              <text class="kv-label">租期</text>
+              <text class="kv-val tabular">{{item.startDateStr}} 至 {{item.periodEndStr}}</text>
             </view>
             <view class="kv-row">
               <text class="kv-label">{{item.periodEndLabel}} / 时长</text>
@@ -315,7 +309,7 @@
           </view>
 
           <view wx:if="{{item.rentalDocs.length > 0}}" class="doc-section">
-            <text class="doc-heading">租车影像档案（点击预览）</text>
+            <text class="doc-heading">出租留存照片（点击查看大图）</text>
             <scroll-view class="doc-scroll" scroll-x enable-flex>
               <view class="doc-strip">
                 <view
@@ -336,12 +330,12 @@
 
           <view class="card-foot">
             <text class="foot-time tabular">起租：{{item.startTimeStr}}</text>
-            <text class="foot-link" data-car-id="{{item.carId}}" bindtap="goToCarDetail">车辆档案 ›</text>
+            <text class="foot-link" data-car-id="{{item.carId}}" bindtap="goToCarDetail">查看车辆记录 ›</text>
           </view>
         </view>
       </block>
 
-      <!-- Tab 5: 出售信息 -->
+      <!-- Tab 5: 查出售 -->
       <block wx:if="{{activeTab === 'sale'}}">
         <view wx:for="{{displayList}}" wx:key="_id" class="card record-card">
           <view class="record-top">
@@ -376,7 +370,7 @@
               </view>
             </view>
             <view class="kv-row">
-              <text class="kv-label">销售时间</text>
+              <text class="kv-label">售出时间</text>
               <text class="kv-val tabular">{{item.saleTimeStr}}</text>
             </view>
             <view wx:if="{{item.remark}}" class="kv-row">
@@ -386,7 +380,7 @@
           </view>
 
           <view wx:if="{{item.agreementDocs.length > 0}}" class="doc-section">
-            <text class="doc-heading">门店转让协议（点击预览）</text>
+            <text class="doc-heading">门店转让协议（点击查看大图）</text>
             <scroll-view class="doc-scroll" scroll-x enable-flex>
               <view class="doc-strip">
                 <view
@@ -405,12 +399,9 @@
             </scroll-view>
           </view>
 
-          <view class="card-action-bar">
-            <button
-              class="btn-outline btn-sm"
-              data-car-id="{{item.carId}}"
-              bindtap="goToCarDetail"
-            >查看车辆溯源</button>
+          <view class="card-foot">
+            <text class="foot-time">二手车售出记录</text>
+            <text class="foot-link" data-car-id="{{item.carId}}" bindtap="goToCarDetail">查看车辆记录 ›</text>
           </view>
         </view>
       </block>

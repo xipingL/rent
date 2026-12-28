@@ -44,13 +44,13 @@ Page({
       ]);
 
       if (!car) {
-        toastError('未找到该车辆档案');
+        toastError('未找到这辆车的记录');
         this.goBackDelayed();
         return;
       }
 
       if (!activeChain || activeChain.length === 0) {
-        toastError('该车辆暂无待结算租赁记录');
+        toastError('这辆车暂无待结算的出租记录');
         this.goBackDelayed();
         return;
       }
@@ -67,7 +67,7 @@ Page({
         totalDurationDays += Number(item.durationDays) || 0;
         return {
           ...item,
-          typeLabel: isRenew ? `第${renewIdx}次续租` : '首次租赁',
+          typeLabel: isRenew ? `第${renewIdx}次续租` : '首次出租',
           typeTone: isRenew ? 'dark' : 'info',
         };
       });
@@ -142,9 +142,9 @@ Page({
 
     wx.showModal({
       title: '确认还车结算',
-      content: '确认已完成车辆归还与车况核验？结算后本周期租赁单将归档，车辆立即释放为空闲状态。',
+      content: '确认车辆已归还且车况核对无误？结算后该车将恢复为空闲状态。',
       confirmText: '确认结算',
-      confirmColor: '#0e0f0c',
+      confirmColor: '#0066cc',
       success: (res) => {
         if (res.confirm) {
           this.doSettle();
@@ -155,7 +155,7 @@ Page({
 
   async doSettle() {
     this.setData({ submitting: true });
-    wx.showLoading({ title: '办理结算中...' });
+    wx.showLoading({ title: '正在办理结算...' });
     try {
       await rentalService.settleCarRentals(this.data.car, this.data.activeChain, {
         settlePhotos: this.data.settlePhotos,
@@ -163,7 +163,7 @@ Page({
       });
       wx.hideLoading();
       wx.showToast({
-        title: '结算成功，车辆已释放为空闲',
+        title: '结算成功，车辆已恢复空闲',
         icon: 'none',
         duration: 1800,
       });

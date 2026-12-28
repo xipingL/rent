@@ -4,8 +4,8 @@
   </nav-header>
 
   <view class="page-body">
-    <!-- 选择模式绿色引导横幅 -->
-    <view wx:if="{{selectMode}}" class="card-green guide-banner">
+    <!-- 选择模式浅蓝引导横幅 -->
+    <view wx:if="{{selectMode}}" class="card-tint guide-banner">
       <view class="guide-title">{{bannerTitle}}</view>
       <view class="guide-desc">{{bannerDesc}}</view>
     </view>
@@ -42,7 +42,7 @@
 
     <!-- 加载态 -->
     <view wx:if="{{loading}}" class="loading-card">
-      <text>正在加载车库档案...</text>
+      <text>正在加载车辆列表...</text>
     </view>
 
     <!-- 车辆列表 -->
@@ -50,27 +50,31 @@
       <view
         wx:for="{{filteredCars}}"
         wx:key="_id"
-        class="card car-card {{selectMode ? 'is-selectable' : ''}}"
+        class="{{!selectMode && item.status === 4 ? 'card-dark car-card car-card-sold' : 'card car-card'}} {{selectMode ? 'is-selectable' : ''}}"
       >
         <!-- 卡片主体（点击进详情或直接选中） -->
         <view class="car-main" data-id="{{item._id}}" bindtap="onCardTap">
           <view class="car-top">
-            <view class="thumb-wrap">
+            <view class="thumb-wrap {{!selectMode && item.status === 4 ? 'is-dark-stage' : ''}}">
               <image wx:if="{{item.coverUrl}}" class="car-cover" src="{{item.coverUrl}}" mode="aspectFill" />
               <view wx:else class="car-cover placeholder">暂无照片</view>
               <view class="source-tag {{item.sourceType === 'acquisition' ? 'is-acq' : 'is-self'}}">
-                {{item.sourceType === 'acquisition' ? '回收车' : '自有车'}}
+                {{item.sourceType === 'acquisition' ? '二手车' : '自有车'}}
               </view>
             </view>
 
             <view class="car-info">
               <view class="info-head">
                 <text class="car-name">{{item.name}}</text>
-                <status-pill domain="car" status="{{item.status}}" />
+                <view wx:if="{{!selectMode && item.status === 4}}" class="sold-pill">
+                  <view class="sold-pill-dot"></view>
+                  <text>已售出</text>
+                </view>
+                <status-pill wx:else domain="car" status="{{item.status}}" />
               </view>
 
               <view class="info-sub">
-                <text class="plate-badge">{{item.plateNo || '未填牌照'}}</text>
+                <text class="{{!selectMode && item.status === 4 ? 'plate-badge-dark' : 'plate-badge'}}">{{item.plateNo || '未填牌照'}}</text>
                 <text wx:if="{{item.brand}}" class="brand-tag">{{item.brand}}</text>
               </view>
 
@@ -81,7 +85,7 @@
             </view>
           </view>
 
-          <!-- 参数浅灰条 -->
+          <!-- 参数条 -->
           <view class="spec-strip">
             <view class="spec-item">
               <text class="spec-k">车身颜色</text>
@@ -96,7 +100,7 @@
 
           <!-- 选择模式底部提示条 -->
           <view wx:if="{{selectMode}}" class="select-cue">
-            <text class="select-cue-text">点击选择此车辆</text>
+            <text class="select-cue-text">选择此车辆</text>
             <text class="select-cue-arrow">›</text>
           </view>
         </view>
@@ -105,38 +109,44 @@
         <view wx:if="{{!selectMode}}" class="card-actions">
           <!-- 状态 0：空闲 -> 租赁、出售、维修、编辑、删除 -->
           <block wx:if="{{item.status === 0}}">
-            <view class="act-row">
-              <button class="act-btn act-primary" data-id="{{item._id}}" data-type="rental" bindtap="goToBusiness">租赁</button>
-              <button class="act-btn act-dark" data-id="{{item._id}}" data-type="sale" bindtap="goToBusiness">出售</button>
-              <button class="act-btn act-secondary" data-id="{{item._id}}" data-to="1" bindtap="onToggleMaintenance">维修</button>
-              <button class="act-btn act-secondary" data-id="{{item._id}}" bindtap="goToEdit">编辑</button>
-              <button class="act-btn act-danger" data-id="{{item._id}}" bindtap="onDeleteCar">删除</button>
+            <view class="link-row">
+              <view class="link-group">
+                <view class="act-link is-strong" data-id="{{item._id}}" data-type="rental" bindtap="goToBusiness">租赁</view>
+                <view class="act-link" data-id="{{item._id}}" data-type="sale" bindtap="goToBusiness">出售</view>
+                <view class="act-link" data-id="{{item._id}}" data-to="1" bindtap="onToggleMaintenance">维修</view>
+                <view class="act-link" data-id="{{item._id}}" bindtap="goToEdit">编辑</view>
+              </view>
+              <view class="act-link is-danger" data-id="{{item._id}}" bindtap="onDeleteCar">删除</view>
             </view>
           </block>
 
           <!-- 状态 1（租赁中）或 2（待结算）-> 续租、结算、编辑 -->
           <block wx:elif="{{item.status === 1 || item.status === 2}}">
-            <view class="act-row">
-              <button class="act-btn act-secondary flex-1" data-id="{{item._id}}" data-type="renew" bindtap="goToBusiness">续租</button>
-              <button class="act-btn act-primary flex-1" data-id="{{item._id}}" data-type="settle" bindtap="goToBusiness">结算</button>
-              <button class="act-btn act-outline" data-id="{{item._id}}" bindtap="goToEdit">编辑</button>
+            <view class="link-row">
+              <view class="link-group">
+                <view class="act-link" data-id="{{item._id}}" data-type="renew" bindtap="goToBusiness">续租</view>
+                <view class="act-link is-strong" data-id="{{item._id}}" data-type="settle" bindtap="goToBusiness">结算</view>
+              </view>
+              <view class="act-link" data-id="{{item._id}}" bindtap="goToEdit">编辑</view>
             </view>
           </block>
 
           <!-- 状态 3（维修中）-> 恢复空闲、编辑、删除 -->
           <block wx:elif="{{item.status === 3}}">
-            <view class="act-row">
-              <button class="act-btn act-primary flex-1" data-id="{{item._id}}" data-to="0" bindtap="onToggleMaintenance">恢复空闲</button>
-              <button class="act-btn act-secondary" data-id="{{item._id}}" bindtap="goToEdit">编辑</button>
-              <button class="act-btn act-danger" data-id="{{item._id}}" bindtap="onDeleteCar">删除</button>
+            <view class="link-row">
+              <view class="link-group">
+                <view class="act-link is-strong" data-id="{{item._id}}" data-to="0" bindtap="onToggleMaintenance">恢复空闲</view>
+                <view class="act-link" data-id="{{item._id}}" bindtap="goToEdit">编辑</view>
+              </view>
+              <view class="act-link is-danger" data-id="{{item._id}}" bindtap="onDeleteCar">删除</view>
             </view>
           </block>
 
-          <!-- 状态 4（已售出）-> 查看溯源详情（编辑/删除/租售全锁定） -->
+          <!-- 状态 4（已售出）-> 深色卡 + 亮蓝查看记录 -->
           <block wx:elif="{{item.status === 4}}">
             <view class="sold-bar">
-              <text class="sold-lock-note">已售出归档 · 档案已锁定</text>
-              <button class="act-btn act-dark" data-id="{{item._id}}" bindtap="goToDetail">查看溯源详情</button>
+              <text class="sold-lock-note">已售出 · 不可修改</text>
+              <view class="sold-link" data-id="{{item._id}}" bindtap="goToDetail">查看记录 ›</view>
             </view>
           </block>
         </view>
@@ -146,9 +156,9 @@
     <!-- 空态 -->
     <empty-state
       wx:else
-      title="{{selectMode ? '暂无符合条件的可选车辆' : '暂无符合条件的车辆'}}"
-      desc="{{keyword ? '请尝试更换牌照号、车架号或车款关键词' : (selectMode ? '当前没有处于对应状态的车辆，请先回首页或车库检查状态' : '点击下方按钮新增回收建档或门店自有车入库')}}"
-      actionText="{{!selectMode && !keyword ? '立即车辆入库' : ''}}"
+      title="{{selectMode ? '暂无可选车辆' : '暂无符合条件的车辆'}}"
+      desc="{{keyword ? '请尝试更换牌照号、车架号或车款关键词' : (selectMode ? '当前没有处于对应状态的车辆，请先回首页或车库检查' : '点击下方按钮进行收车登记或新增门店自有车')}}"
+      actionText="{{!selectMode && !keyword ? '新增车辆入库' : ''}}"
       bind:action="goToAddCar"
     />
   </view>

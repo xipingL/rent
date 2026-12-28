@@ -1,15 +1,15 @@
 <view class="page-wrap">
-  <nav-header title="门店资质审核" subtitle="核对营业执照与法定代表人信息" showBack="{{true}}" />
+  <nav-header title="审核门店资料" subtitle="核对营业执照与法人身份证" showBack="{{true}}" />
 
   <view class="page-body-footer">
     <view wx:if="{{loading}}" class="loading-card">
-      <text>正在加载门店资质档案...</text>
+      <text>正在加载门店资料...</text>
     </view>
 
     <empty-state
       wx:elif="{{!store}}"
       title="未找到该门店记录"
-      desc="该门店档案可能不存在或已被移除"
+      desc="该门店资料可能不存在或已被移除"
     />
 
     <block wx:else>
@@ -23,76 +23,69 @@
         <view wx:if="{{reviewTimeStr}}" class="status-meta tabular">最近审核：{{reviewTimeStr}}</view>
       </view>
 
-      <!-- 驳回原因横幅 -->
+      <!-- 不通过原因横幅 -->
       <view wx:if="{{store.status === 'rejected' && store.rejectReason}}" class="reject-banner">
-        <text class="reject-banner-title">上次驳回原因</text>
+        <view class="reject-banner-head">
+          <view class="reject-dot"></view>
+          <text class="reject-banner-title">上次审核不通过原因</text>
+        </view>
         <text class="reject-banner-body">{{store.rejectReason}}</text>
       </view>
 
-      <!-- 门店基础信息 -->
-      <view class="card">
-        <view class="section-head">
-          <text class="section-title">门店基础信息</text>
+      <!-- 门店基本信息（iOS 分组列表） -->
+      <view class="group-label">门店基本信息</view>
+      <view class="inset-group">
+        <view class="inset-row">
+          <text class="inset-key">门店名称</text>
+          <text class="inset-val">{{store.storeName || '-'}}</text>
         </view>
-
-        <view class="info-list">
-          <view class="info-row">
-            <text class="info-label">门店名称</text>
-            <text class="info-value">{{store.storeName || '-'}}</text>
-          </view>
-          <view class="info-row">
-            <text class="info-label">所在区域</text>
-            <text class="info-value">{{regionText}}</text>
-          </view>
-          <view class="info-row">
-            <text class="info-label">详细街道</text>
-            <text class="info-value">{{store.street || '-'}}</text>
-          </view>
-          <view class="info-row">
-            <text class="info-label">填报人姓名</text>
-            <text class="info-value">{{store.reporterName || '-'}}</text>
-          </view>
-          <view class="info-row">
-            <text class="info-label">填报人电话</text>
-            <text
-              class="info-value phone-link tabular"
-              data-phone="{{store.reporterPhone}}"
-              bindtap="onCallPhone"
-            >{{store.reporterPhone || '-'}}</text>
-          </view>
-          <view class="info-row">
-            <text class="info-label">提交时间</text>
-            <text class="info-value tabular">{{submitTimeStr}}</text>
-          </view>
+        <view class="inset-row">
+          <text class="inset-key">所在地区</text>
+          <text class="inset-val">{{regionText}}</text>
+        </view>
+        <view class="inset-row">
+          <text class="inset-key">详细地址</text>
+          <text class="inset-val">{{store.street || '-'}}</text>
+        </view>
+        <view class="inset-row">
+          <text class="inset-key">联系人</text>
+          <text class="inset-val">{{store.reporterName || '-'}}</text>
+        </view>
+        <view class="inset-row">
+          <text class="inset-key">联系电话</text>
+          <text
+            class="inset-val phone-link tabular"
+            data-phone="{{store.reporterPhone}}"
+            bindtap="onCallPhone"
+          >{{store.reporterPhone || '-'}}</text>
+        </view>
+        <view class="inset-row">
+          <text class="inset-key">提交时间</text>
+          <text class="inset-val tabular">{{submitTimeStr}}</text>
         </view>
       </view>
 
-      <!-- 法人信息 -->
-      <view class="card">
-        <view class="section-head">
-          <text class="section-title">法定代表人信息</text>
+      <!-- 法人信息（iOS 分组列表） -->
+      <view class="group-label">法人信息</view>
+      <view class="inset-group">
+        <view class="inset-row">
+          <text class="inset-key">法人姓名</text>
+          <text class="inset-val">{{store.legalPersonName || '-'}}</text>
         </view>
-
-        <view class="info-list">
-          <view class="info-row">
-            <text class="info-label">法人姓名</text>
-            <text class="info-value">{{store.legalPersonName || '-'}}</text>
-          </view>
-          <view class="info-row">
-            <text class="info-label">法人联系电话</text>
-            <text
-              class="info-value phone-link tabular"
-              data-phone="{{store.legalPersonPhone}}"
-              bindtap="onCallPhone"
-            >{{store.legalPersonPhone || '-'}}</text>
-          </view>
+        <view class="inset-row">
+          <text class="inset-key">法人电话</text>
+          <text
+            class="inset-val phone-link tabular"
+            data-phone="{{store.legalPersonPhone}}"
+            bindtap="onCallPhone"
+          >{{store.legalPersonPhone || '-'}}</text>
         </view>
       </view>
 
-      <!-- 证照大图核验 -->
+      <!-- 证照大图核对 -->
       <view class="card">
         <view class="section-head">
-          <text class="section-title">资质证照原件</text>
+          <text class="section-title">营业执照与身份证照片</text>
           <text class="section-sub">点击图片可放大查看</text>
         </view>
 
@@ -105,7 +98,7 @@
             bindtap="onPreviewImage"
           >
             <image class="doc-img" src="{{businessLicenseUrl}}" mode="aspectFit" />
-            <view class="zoom-badge">点击放大查验</view>
+            <view class="zoom-badge">点击放大查看</view>
           </view>
           <view wx:else class="doc-missing">未上传营业执照照片</view>
         </view>
@@ -119,7 +112,7 @@
             bindtap="onPreviewImage"
           >
             <image class="doc-img" src="{{legalIdCardFrontUrl}}" mode="aspectFit" />
-            <view class="zoom-badge">点击放大查验</view>
+            <view class="zoom-badge">点击放大查看</view>
           </view>
           <view wx:else class="doc-missing">未上传身份证正面照片</view>
         </view>
@@ -133,7 +126,7 @@
             bindtap="onPreviewImage"
           >
             <image class="doc-img" src="{{legalIdCardBackUrl}}" mode="aspectFit" />
-            <view class="zoom-badge">点击放大查验</view>
+            <view class="zoom-badge">点击放大查看</view>
           </view>
           <view wx:else class="doc-missing">未上传身份证反面照片</view>
         </view>
@@ -141,41 +134,41 @@
     </block>
   </view>
 
-  <!-- 底部吸底审核操作栏 -->
+  <!-- 底部磨砂审核操作栏 -->
   <view wx:if="{{!loading && store}}" class="sticky-footer">
-    <!-- 待审核：驳回 + 通过 -->
+    <!-- 待审核：审核不通过 + 审核通过 -->
     <view wx:if="{{store.status === 'pending'}}" class="footer-row">
-      <button class="btn-danger flex-1" disabled="{{submitting}}" bindtap="onOpenRejectModal">驳回申请</button>
+      <button class="btn-danger flex-1" disabled="{{submitting}}" bindtap="onOpenRejectModal">审核不通过</button>
       <button class="btn-primary flex-1" disabled="{{submitting}}" bindtap="onApprove">审核通过</button>
     </view>
 
-    <!-- 已通过：停用 -->
+    <!-- 已通过：停用门店 -->
     <view wx:elif="{{store.status === 'approved'}}" class="footer-row">
-      <button class="btn-danger" disabled="{{submitting}}" bindtap="onDisableStore">停用该门店</button>
+      <button class="btn-danger" disabled="{{submitting}}" bindtap="onDisableStore">停用门店</button>
     </view>
 
-    <!-- 已停用：重新启用 -->
+    <!-- 已停用：恢复启用 -->
     <view wx:elif="{{store.status === 'disabled'}}" class="footer-row">
-      <button class="btn-primary" disabled="{{submitting}}" bindtap="onEnableStore">重新启用门店</button>
+      <button class="btn-primary" disabled="{{submitting}}" bindtap="onEnableStore">恢复启用</button>
     </view>
 
-    <!-- 已驳回：支持直接审核通过 -->
+    <!-- 已驳回：审核通过 -->
     <view wx:elif="{{store.status === 'rejected'}}" class="footer-row">
-      <button class="btn-primary" disabled="{{submitting}}" bindtap="onApprove">直接审核通过</button>
+      <button class="btn-primary" disabled="{{submitting}}" bindtap="onApprove">审核通过</button>
     </view>
   </view>
 
-  <!-- 驳回原因填写弹窗 -->
+  <!-- 审核不通过原因弹窗 -->
   <view wx:if="{{showRejectModal}}" class="modal-mask" bindtap="onCloseRejectModal">
     <view class="modal-panel" catchtap="noop">
-      <view class="modal-title">填写驳回原因</view>
-      <view class="modal-desc">请说明需补充或重拍的具体材料，门店端将直接收到该提示</view>
+      <view class="modal-title">填写不通过原因</view>
+      <view class="modal-desc">请说明需要补充或重拍的资料，门店端将直接看到此说明</view>
 
       <view class="preset-list">
         <view
           wx:for="{{rejectPresets}}"
           wx:key="*this"
-          class="preset-chip"
+          class="preset-chip {{rejectReasonInput === item ? 'active' : ''}}"
           data-text="{{item}}"
           bindtap="onPickRejectPreset"
         >{{item}}</view>
@@ -184,7 +177,7 @@
       <textarea
         class="form-textarea reject-textarea"
         value="{{rejectReasonInput}}"
-        placeholder="请输入具体驳回原因（必填）"
+        placeholder="请输入具体不通过原因（必填）"
         placeholder-class="form-input-placeholder"
         maxlength="200"
         bindinput="onRejectInput"
@@ -192,7 +185,7 @@
 
       <view class="modal-actions">
         <button class="btn-secondary flex-1" disabled="{{submitting}}" bindtap="onCloseRejectModal">取消</button>
-        <button class="btn-danger flex-1" disabled="{{submitting}}" bindtap="onConfirmReject">确认驳回</button>
+        <button class="btn-danger flex-1" disabled="{{submitting}}" bindtap="onConfirmReject">确认不通过</button>
       </view>
     </view>
   </view>

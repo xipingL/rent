@@ -1,5 +1,5 @@
 <view class="page-wrap">
-  <nav-header title="操作审计日志" subtitle="全链路留痕 · 按操作时间倒序归档" showBack="{{true}}" />
+  <nav-header title="操作记录" subtitle="查看入库、出租、续租、结算、售出记录" showBack="{{true}}" />
 
   <view class="page-body">
     <!-- 筛选面板 -->
@@ -8,7 +8,7 @@
         <input
           class="search-input"
           value="{{keyword}}"
-          placeholder="搜索操作摘要（车名 / 车牌 / 客户姓名）"
+          placeholder="搜索操作内容（车名 / 牌照号 / 客户姓名）"
           placeholder-class="form-input-placeholder"
           confirm-type="search"
           bindinput="onKeywordInput"
@@ -26,7 +26,7 @@
           value="{{actionIndex}}"
           bindchange="onActionChange"
         >
-          <view class="picker-pill">
+          <view class="picker-pill {{actionIndex > 0 ? 'filled' : ''}}">
             <text>{{actionOptions[actionIndex].label}}</text>
             <text class="picker-arrow">▾</text>
           </view>
@@ -34,7 +34,7 @@
       </view>
 
       <view class="date-row">
-        <text class="row-label">时间区间</text>
+        <text class="row-label">日期范围</text>
         <picker class="date-picker" mode="date" value="{{startDate}}" bindchange="onStartDateChange">
           <view class="date-chip {{startDate ? 'filled' : ''}}">
             <text class="tabular">{{startDate || '开始日期'}}</text>
@@ -55,13 +55,13 @@
     </view>
 
     <view wx:if="{{loading}}" class="loading-card">
-      <text>正在加载审计日志...</text>
+      <text>正在加载操作记录...</text>
     </view>
 
     <empty-state
       wx:elif="{{displayLogs.length === 0}}"
       title="暂无匹配的操作记录"
-      desc="{{hasActiveFilters ? '可清空筛选条件后查看全部历史留痕' : '后续车辆建档、租赁、续租、结算与销售操作将自动记录于此'}}"
+      desc="{{hasActiveFilters ? '清空筛选条件后可查看全部记录' : '入库、出租、续租、结算、售出等操作会自动记录在这里'}}"
       actionText="{{hasActiveFilters ? '清空筛选' : ''}}"
       bind:action="onResetFilters"
     />
@@ -83,10 +83,10 @@
             <text class="log-time tabular">{{item.createTimeStr}}</text>
           </view>
 
-          <view class="log-remark">{{item.remark || '已完成业务操作'}}</view>
+          <view class="log-remark">{{item.remark || '已完成门店操作'}}</view>
 
           <view wx:if="{{item.canOpenCar}}" class="log-foot">
-            <text class="log-link" data-car-id="{{item.car_id}}" bindtap="goToCarDetail">查看关联车辆 ›</text>
+            <text class="log-link" data-car-id="{{item.car_id}}" bindtap="goToCarDetail">查看车辆记录 ›</text>
           </view>
         </view>
       </view>
@@ -95,7 +95,7 @@
         <button wx:if="{{hasMore}}" class="btn-secondary btn-sm" bindtap="loadMore">
           加载更多（已显示 {{displayLogs.length}} / {{totalCount}}）
         </button>
-        <text wx:else class="pager-end tabular">已展示全部 {{totalCount}} 条日志</text>
+        <text wx:else class="pager-end tabular">已显示全部 {{totalCount}} 条记录</text>
       </view>
     </view>
   </view>
