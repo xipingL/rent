@@ -3,7 +3,7 @@
     <view class="u-label">
       <text>{{label}}</text>
       <text wx:if="{{required}}" class="u-req">*</text>
-      <text wx:elif="{{!readonly}}" class="u-opt">选填</text>
+      <text wx:elif="{{!readonly}}" class="u-opt">{{tOpt}}</text>
     </view>
     <text wx:if="{{!single && !readonly}}" class="u-count">{{list.length}}/{{maxCount}}</text>
   </view>
@@ -13,14 +13,14 @@
     <view wx:if="{{list.length > 0}}" class="single-box has-img">
       <image class="single-img" src="{{list[0]}}" mode="aspectFill" data-index="0" bindtap="onPreview" />
       <view wx:if="{{!readonly}}" class="del-btn" data-index="0" catchtap="onRemove">×</view>
-      <view wx:if="{{!readonly}}" class="replace-tag" catchtap="onChoose">重拍/更换</view>
+      <view wx:if="{{!readonly}}" class="replace-tag" catchtap="onChoose">{{tReplace}}</view>
     </view>
     <view wx:elif="{{!readonly}}" class="single-box empty-box" bindtap="onChoose">
       <view class="plus-mark">+</view>
-      <text class="placeholder-text">{{placeholder}}</text>
+      <text class="placeholder-text">{{placeholder || tDefaultPh}}</text>
     </view>
     <view wx:else class="single-box readonly-empty">
-      <text class="placeholder-text">未上传</text>
+      <text class="placeholder-text">{{tNotUploaded}}</text>
     </view>
   </view>
 
@@ -32,9 +32,9 @@
     </view>
     <view wx:if="{{!readonly && list.length < maxCount}}" class="grid-item add-item" bindtap="onChoose">
       <view class="plus-mark">+</view>
-      <text class="add-label">{{placeholder}}</text>
+      <text class="add-label">{{placeholder || tDefaultPh}}</text>
     </view>
-    <view wx:if="{{readonly && list.length === 0}}" class="readonly-text">暂无照片</view>
+    <view wx:if="{{readonly && list.length === 0}}" class="readonly-text">{{tNoPhoto}}</view>
   </view>
 
   <text wx:if="{{hint}}" class="u-hint">{{hint}}</text>

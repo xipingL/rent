@@ -3,6 +3,7 @@ const rentalService = require('./rental');
 const saleService = require('./sale');
 const { CAR_STATUS } = require('../config/constants');
 const { getStartOfToday, getStartOfWeek, getStartOfMonth, toDate } = require('../utils/date');
+const i18n = require('../i18n/index');
 
 async function getStatsBundle() {
   const [allCarsIncludingDeleted, rentals, sales] = await Promise.all([
@@ -52,7 +53,7 @@ async function getStatsBundle() {
     newCars: activeCars.filter((c) => inSince(c.createTime, weekStart)).length,
     soldCars: sales.filter((s) => inSince(s.saleTime || s.createTime, weekStart)).length,
     deletedCars: deletedCars.filter((c) => inSince(c.deleteTime || c.updateTime, weekStart)).length,
-    chartLabels: ['周一', '周二', '周三', '周四', '周五', '周六', '周日'],
+    chartLabels: i18n.t('common.weekdays'),
     chartData: weekDayCounts,
   };
 
@@ -68,7 +69,7 @@ async function getStatsBundle() {
     if (d && d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth()) {
       monthDayCounts[d.getDate() - 1] += 1;
     }
-    const name = (r.carSnapshot && r.carSnapshot.name) || '未知车型';
+    const name = (r.carSnapshot && r.carSnapshot.name) || i18n.t('common.unknownModel');
     carCountMap[name] = (carCountMap[name] || 0) + 1;
   });
 

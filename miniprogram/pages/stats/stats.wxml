@@ -1,55 +1,55 @@
 <view class="page-wrap">
-  <nav-header title="数据统计" subtitle="车辆状态与增减记录" />
+  <nav-header title="{{i18n.stats.navTitle}}" subtitle="{{i18n.stats.navSub}}" />
 
   <view class="page-body-tab">
     <!-- Apple Segmented Control -->
     <view class="ap-seg">
-      <view class="ap-seg-item {{currentTab === 'today' ? 'active' : ''}}" data-tab="today" bindtap="switchTab">今日</view>
-      <view class="ap-seg-item {{currentTab === 'week' ? 'active' : ''}}" data-tab="week" bindtap="switchTab">本周</view>
-      <view class="ap-seg-item {{currentTab === 'month' ? 'active' : ''}}" data-tab="month" bindtap="switchTab">本月</view>
+      <view class="ap-seg-item {{currentTab === 'today' ? 'active' : ''}}" data-tab="today" bindtap="switchTab">{{i18n.stats.tabToday}}</view>
+      <view class="ap-seg-item {{currentTab === 'week' ? 'active' : ''}}" data-tab="week" bindtap="switchTab">{{i18n.stats.tabWeek}}</view>
+      <view class="ap-seg-item {{currentTab === 'month' ? 'active' : ''}}" data-tab="month" bindtap="switchTab">{{i18n.stats.tabMonth}}</view>
     </view>
 
-    <view wx:if="{{loading}}" class="loading-card"><text>正在汇总门店数据...</text></view>
+    <view wx:if="{{loading}}" class="loading-card"><text>{{i18n.stats.loading}}</text></view>
 
     <!-- 今日维度 -->
     <block wx:elif="{{currentTab === 'today'}}">
       <view class="card-dark">
-        <view class="dark-eyebrow">车辆状态</view>
-        <view class="dark-total tabular">{{todayStats.totalCars}}<text class="dark-unit"> 辆</text></view>
+        <view class="dark-eyebrow">{{i18n.stats.carStatusTitle}}</view>
+        <view class="dark-total tabular">{{todayStats.totalCars}}<text class="dark-unit"> {{i18n.common.unitCar}}</text></view>
         <view class="status-grid-5">
           <view class="st-cell">
             <text class="st-num tabular">{{todayStats.idleCars}}</text>
             <view class="st-lbl-row">
               <view class="st-dot dot-green"></view>
-              <text class="st-lbl">空闲</text>
+              <text class="st-lbl">{{i18n.status.carShort[0]}}</text>
             </view>
           </view>
           <view class="st-cell">
             <text class="st-num tabular">{{todayStats.rentingCars}}</text>
             <view class="st-lbl-row">
               <view class="st-dot dot-blue"></view>
-              <text class="st-lbl">租赁中</text>
+              <text class="st-lbl">{{i18n.status.carShort[1]}}</text>
             </view>
           </view>
           <view class="st-cell">
             <text class="st-num tabular">{{todayStats.pendingSettle}}</text>
             <view class="st-lbl-row">
               <view class="st-dot dot-red"></view>
-              <text class="st-lbl">待结算</text>
+              <text class="st-lbl">{{i18n.status.carShort[2]}}</text>
             </view>
           </view>
           <view class="st-cell">
             <text class="st-num tabular">{{todayStats.maintenanceCars}}</text>
             <view class="st-lbl-row">
               <view class="st-dot dot-orange"></view>
-              <text class="st-lbl">维修中</text>
+              <text class="st-lbl">{{i18n.status.carShort[3]}}</text>
             </view>
           </view>
           <view class="st-cell">
             <text class="st-num tabular">{{todayStats.soldCars}}</text>
             <view class="st-lbl-row">
               <view class="st-dot dot-gray"></view>
-              <text class="st-lbl">已售出</text>
+              <text class="st-lbl">{{i18n.status.carShort[4]}}</text>
             </view>
           </view>
         </view>
@@ -57,24 +57,24 @@
 
       <view class="card">
         <view class="section-head">
-          <text class="section-title">今日概况</text>
+          <text class="section-title">{{i18n.stats.todayOverview}}</text>
         </view>
         <view class="metric-grid-2">
           <view class="metric-tile">
             <text class="m-val tabular">{{todayStats.todayOrders}}</text>
-            <text class="m-lbl">今日新租 / 续租单</text>
+            <text class="m-lbl">{{i18n.stats.todayOrders}}</text>
           </view>
           <view class="metric-tile">
             <text class="m-val tabular">+{{todayStats.todayNewCars}}</text>
-            <text class="m-lbl">今日收车 / 入库</text>
+            <text class="m-lbl">{{i18n.stats.todayNewCars}}</text>
           </view>
           <view class="metric-tile">
             <text class="m-val tabular">{{todayStats.todaySales}}</text>
-            <text class="m-lbl">今日售出二手车</text>
+            <text class="m-lbl">{{i18n.stats.todaySales}}</text>
           </view>
           <view class="metric-tile">
             <text class="m-val mute tabular">{{todayStats.todayDeletedCars}}</text>
-            <text class="m-lbl">今日删除车辆</text>
+            <text class="m-lbl">{{i18n.stats.todayDeleted}}</text>
           </view>
         </view>
       </view>
@@ -84,32 +84,32 @@
     <block wx:elif="{{currentTab === 'week'}}">
       <view class="card">
         <view class="section-head">
-          <text class="section-title">本周出租趋势</text>
-          <text class="section-sub tabular">共 {{weekStats.totalOrders}} 单</text>
+          <text class="section-title">{{i18n.stats.weekTrend}}</text>
+          <text class="section-sub tabular">{{weekTotalText}}</text>
         </view>
         <view class="chart-wrap">
           <canvas type="2d" id="weekChart" class="chart-canvas" bindtap="onTapChart"></canvas>
           <view wx:if="{{tooltip.show}}" class="chart-tip" style="left: {{tooltip.x}}px; top: {{tooltip.y}}px;">
             <text class="tip-lbl">{{tooltip.label}}</text>
-            <text class="tip-val tabular">{{tooltip.value}} 单</text>
+            <text class="tip-val tabular">{{tooltip.value}} {{i18n.common.unitOrder}}</text>
           </view>
         </view>
       </view>
 
       <view class="card">
-        <view class="section-head"><text class="section-title">车辆增减</text></view>
+        <view class="section-head"><text class="section-title">{{i18n.stats.carChanges}}</text></view>
         <view class="metric-grid-3">
           <view class="metric-tile">
             <text class="m-val tabular">+{{weekStats.newCars}}</text>
-            <text class="m-lbl">收车 / 入库</text>
+            <text class="m-lbl">{{i18n.stats.addedCars}}</text>
           </view>
           <view class="metric-tile">
             <text class="m-val tabular">{{weekStats.soldCars}}</text>
-            <text class="m-lbl">售出车辆</text>
+            <text class="m-lbl">{{i18n.stats.soldCars}}</text>
           </view>
           <view class="metric-tile">
             <text class="m-val mute tabular">{{weekStats.deletedCars}}</text>
-            <text class="m-lbl">已删除</text>
+            <text class="m-lbl">{{i18n.stats.deletedCars}}</text>
           </view>
         </view>
       </view>
@@ -119,47 +119,47 @@
     <block wx:else>
       <view class="card">
         <view class="section-head">
-          <text class="section-title">本月出租趋势（{{monthStats.daysInMonth}} 天）</text>
-          <text class="section-sub tabular">共 {{monthStats.totalOrders}} 单</text>
+          <text class="section-title">{{monthTrendTitle}}</text>
+          <text class="section-sub tabular">{{monthTotalText}}</text>
         </view>
         <view class="chart-wrap">
           <canvas type="2d" id="monthChart" class="chart-canvas" bindtap="onTapChart"></canvas>
           <view wx:if="{{tooltip.show}}" class="chart-tip" style="left: {{tooltip.x}}px; top: {{tooltip.y}}px;">
             <text class="tip-lbl">{{tooltip.label}}</text>
-            <text class="tip-val tabular">{{tooltip.value}} 单</text>
+            <text class="tip-val tabular">{{tooltip.value}} {{i18n.common.unitOrder}}</text>
           </view>
         </view>
       </view>
 
       <view class="card">
-        <view class="section-head"><text class="section-title">车辆增减</text></view>
+        <view class="section-head"><text class="section-title">{{i18n.stats.carChanges}}</text></view>
         <view class="metric-grid-3">
           <view class="metric-tile">
             <text class="m-val tabular">+{{monthStats.newCars}}</text>
-            <text class="m-lbl">收车 / 入库</text>
+            <text class="m-lbl">{{i18n.stats.addedCars}}</text>
           </view>
           <view class="metric-tile">
             <text class="m-val tabular">{{monthStats.soldCars}}</text>
-            <text class="m-lbl">售出车辆</text>
+            <text class="m-lbl">{{i18n.stats.soldCars}}</text>
           </view>
           <view class="metric-tile">
             <text class="m-val mute tabular">{{monthStats.deletedCars}}</text>
-            <text class="m-lbl">已删除</text>
+            <text class="m-lbl">{{i18n.stats.deletedCars}}</text>
           </view>
         </view>
       </view>
 
       <view class="card">
         <view class="section-head">
-          <text class="section-title">热门出租车型 TOP5</text>
+          <text class="section-title">{{i18n.stats.topModels}}</text>
         </view>
-        <view wx:if="{{monthStats.topCars.length === 0}}" class="empty-inline">本月暂无出租记录</view>
+        <view wx:if="{{monthStats.topCars.length === 0}}" class="empty-inline">{{i18n.stats.noMonthRentals}}</view>
         <view wx:for="{{monthStats.topCars}}" wx:key="name" class="top-row">
           <view class="top-left">
             <view class="rank-badge {{item.rank === 1 ? 'top1' : ''}}">{{item.rank}}</view>
             <text class="top-name">{{item.name}}</text>
           </view>
-          <text class="top-count tabular">{{item.count}} 次</text>
+          <text class="top-count tabular">{{item.count}} {{i18n.common.timesUnit}}</text>
         </view>
       </view>
     </block>

@@ -1,0 +1,70 @@
+.lang-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8rpx;
+  height: 58rpx;
+  padding: 0 20rpx;
+  border-radius: 9999rpx;
+  background-color: #ffffff;
+  border: 1rpx solid #e5e5ea;
+  color: #1d1d1f;
+  flex-shrink: 0;
+}
+
+.lang-pill:active {
+  opacity: 0.72;
+}
+
+.lang-pill.is-compact {
+  height: 52rpx;
+  padding: 0 16rpx;
+}
+
+.lang-pill.is-dark {
+  background-color: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+}
+
+.globe-ico {
+  width: 24rpx;
+  height: 24rpx;
+  border-radius: 50%;
+  border: 2rpx solid currentColor;
+  position: relative;
+  flex-shrink: 0;
+  opacity: 0.82;
+}
+
+.globe-v {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 6rpx;
+  right: 6rpx;
+  border-left: 1.5rpx solid currentColor;
+  border-right: 1.5rpx solid currentColor;
+  border-radius: 50%;
+}
+
+.globe-h {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1.5rpx;
+  background-color: currentColor;
+  transform: translateY(-50%);
+}
+
+.lang-text {
+  font-size: 23rpx;
+  font-weight: 500;
+  line-height: 1;
+}
+
+.lang-caret {
+  font-size: 18rpx;
+  opacity: 0.65;
+  line-height: 1;
+}

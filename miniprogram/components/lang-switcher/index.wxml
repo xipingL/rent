@@ -1,0 +1,8 @@
+<view class="lang-pill {{variant === 'dark' ? 'is-dark' : ''}} {{compact ? 'is-compact' : ''}}" bindtap="onTap">
+  <view class="globe-ico">
+    <view class="globe-v"></view>
+    <view class="globe-h"></view>
+  </view>
+  <text class="lang-text">{{compact ? shortLabel : label}}</text>
+  <text class="lang-caret">▾</text>
+</view>

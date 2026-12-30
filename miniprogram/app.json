@@ -46,7 +46,8 @@
     "status-pill": "/components/status-pill/index",
     "photo-uploader": "/components/photo-uploader/index",
     "duration-picker": "/components/duration-picker/index",
-    "empty-state": "/components/empty-state/index"
+    "empty-state": "/components/empty-state/index",
+    "lang-switcher": "/components/lang-switcher/index"
   },
   "subPackages": [
     {

@@ -1,20 +1,11 @@
 const app = getApp();
 const logService = require('../../../../services/log');
 const { toDate } = require('../../../../utils/date');
+const i18n = require('../../../../i18n/index');
 
 const PAGE_SIZE = 20;
 
-const ACTION_OPTIONS = [
-  { key: '', label: '全部操作' },
-  { key: 'create', label: '车辆入库' },
-  { key: 'update', label: '编辑车辆' },
-  { key: 'delete', label: '删除车辆' },
-  { key: 'maintenance', label: '维修登记' },
-  { key: 'rent', label: '办理出租' },
-  { key: 'renew', label: '办理续租' },
-  { key: 'settle', label: '还车结算' },
-  { key: 'sale', label: '二手车销售' },
-];
+const ACTION_KEYS = ['', 'create', 'update', 'delete', 'maintenance', 'rent', 'renew', 'settle', 'sale'];
 
 const ACTION_TONE = {
   create: 'positive',
@@ -27,11 +18,26 @@ const ACTION_TONE = {
   sale: 'dark',
 };
 
-const COLLECTION_LABEL = {
-  car: '车辆',
-  rental: '出租',
-  sale: '出售',
-};
+function buildActionOptions() {
+  return ACTION_KEYS.map((key) => ({
+    key,
+    label: key ? i18n.t(`status.action.${key}`) : i18n.t('status.action.all'),
+  }));
+}
+
+function getActionLabel(action) {
+  if (!action) return i18n.t('status.action.default');
+  const key = `status.action.${action}`;
+  const val = i18n.t(key);
+  return val !== key ? val : i18n.t('status.action.default');
+}
+
+function getCollectionLabel(collection) {
+  if (!collection) return i18n.t('status.collection.default');
+  const key = `status.collection.${collection}`;
+  const val = i18n.t(key);
+  return val !== key ? val : i18n.t('status.collection.default');
+}
 
 function parseDateBound(dateStr, isEnd) {
   if (!dateStr) return null;
@@ -49,8 +55,10 @@ function getTimeMs(val) {
 
 Page({
   data: {
+    lang: i18n.getLang(),
+    i18n: i18n.getDict(),
     loading: true,
-    actionOptions: ACTION_OPTIONS,
+    actionOptions: buildActionOptions(),
     actionIndex: 0,
     keyword: '',
     startDate: '',
@@ -59,16 +67,48 @@ Page({
     totalCount: 0,
     displayLogs: [],
     hasMore: false,
+    loadMoreText: '',
+    allShownText: '',
   },
 
   _allLogs: [],
   _filteredLogs: [],
   _page: 1,
 
+  onLoad() {
+    i18n.applyI18n(this);
+    this._unsubI18n = i18n.subscribe(() => {
+      this.refreshI18n();
+    });
+  },
+
   async onShow() {
+    this.refreshI18n();
     const allowed = await app.ensureMerchantAccess();
     if (!allowed) return;
     await this.loadLogs();
+  },
+
+  onUnload() {
+    if (this._unsubI18n) {
+      this._unsubI18n();
+      this._unsubI18n = null;
+    }
+  },
+
+  refreshI18n() {
+    i18n.applyI18n(this);
+    this.setData({
+      actionOptions: buildActionOptions(),
+    });
+    if (this._allLogs.length > 0) {
+      this._allLogs = this._allLogs.map((item) => ({
+        ...item,
+        actionLabel: getActionLabel(item.action),
+        collectionLabel: getCollectionLabel(item.collection),
+      }));
+      this.applyFilters(false);
+    }
   },
 
   async onPullDownRefresh() {
@@ -87,7 +127,8 @@ Page({
         .map((item) => ({
           ...item,
           tone: ACTION_TONE[item.action] || 'neutral',
-          collectionLabel: COLLECTION_LABEL[item.collection] || '业务记录',
+          actionLabel: getActionLabel(item.action),
+          collectionLabel: getCollectionLabel(item.collection),
           canOpenCar: Boolean(item.car_id && item.action !== 'delete'),
         }))
         .sort((a, b) => getTimeMs(b.createTime) - getTimeMs(a.createTime));
@@ -98,7 +139,7 @@ Page({
     } catch (err) {
       console.error('加载操作记录失败:', err);
       this.setData({ loading: false });
-      wx.showToast({ title: '加载操作记录失败', icon: 'none' });
+      wx.showToast({ title: i18n.t('common.loadFailed'), icon: 'none' });
     }
   },
 
@@ -121,7 +162,7 @@ Page({
   onStartDateChange(e) {
     const val = e.detail.value;
     if (this.data.endDate && val > this.data.endDate) {
-      wx.showToast({ title: '开始日期不能晚于结束日期', icon: 'none' });
+      wx.showToast({ title: i18n.t('common.startAfterEnd'), icon: 'none' });
       return;
     }
     this.setData({ startDate: val });
@@ -131,7 +172,7 @@ Page({
   onEndDateChange(e) {
     const val = e.detail.value;
     if (this.data.startDate && val < this.data.startDate) {
-      wx.showToast({ title: '结束日期不能早于开始日期', icon: 'none' });
+      wx.showToast({ title: i18n.t('common.endBeforeStart'), icon: 'none' });
       return;
     }
     this.setData({ endDate: val });
@@ -149,8 +190,8 @@ Page({
   },
 
   applyFilters(resetPage) {
-    const { actionIndex, keyword, startDate, endDate } = this.data;
-    const actionKey = (ACTION_OPTIONS[actionIndex] && ACTION_OPTIONS[actionIndex].key) || '';
+    const { actionIndex, keyword, startDate, endDate, actionOptions } = this.data;
+    const actionKey = (actionOptions[actionIndex] && actionOptions[actionIndex].key) || '';
     const kw = String(keyword || '').trim().toLowerCase();
     const startMs = parseDateBound(startDate, false);
     const endMs = parseDateBound(endDate, true);
@@ -170,22 +211,28 @@ Page({
     if (resetPage) this._page = 1;
     this._filteredLogs = filtered;
 
+    const totalCount = filtered.length;
     const displayLogs = filtered.slice(0, this._page * PAGE_SIZE);
     this.setData({
-      totalCount: filtered.length,
+      totalCount,
       displayLogs,
-      hasMore: displayLogs.length < filtered.length,
+      hasMore: displayLogs.length < totalCount,
       hasActiveFilters: Boolean(actionKey || kw || startDate || endDate),
+      loadMoreText: i18n.t('common.loadMore', { shown: displayLogs.length, total: totalCount }),
+      allShownText: i18n.t('common.allShown', { total: totalCount }),
     });
   },
 
   loadMore() {
     if (!this.data.hasMore) return;
     this._page += 1;
+    const totalCount = this._filteredLogs.length;
     const displayLogs = this._filteredLogs.slice(0, this._page * PAGE_SIZE);
     this.setData({
       displayLogs,
-      hasMore: displayLogs.length < this._filteredLogs.length,
+      hasMore: displayLogs.length < totalCount,
+      loadMoreText: i18n.t('common.loadMore', { shown: displayLogs.length, total: totalCount }),
+      allShownText: i18n.t('common.allShown', { total: totalCount }),
     });
   },
 

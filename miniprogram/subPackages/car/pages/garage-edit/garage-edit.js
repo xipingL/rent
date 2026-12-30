@@ -2,6 +2,7 @@ const app = getApp();
 const carService = require('../../../../services/car');
 const { CAR_STATUS } = require('../../../../config/constants');
 const { toastError } = require('../../../../utils/validator');
+const i18n = require('../../../../i18n/index');
 
 const SINGLE_PHOTO_FIELDS = [
   { key: 'photoFront', urlKey: 'photoFrontUrl' },
@@ -13,6 +14,8 @@ const SINGLE_PHOTO_FIELDS = [
 
 Page({
   data: {
+    lang: i18n.getLang(),
+    i18n: i18n.getDict(),
     loading: true,
     submitting: false,
     carId: '',
@@ -40,12 +43,17 @@ Page({
   _origExtraUrlMap: {},
 
   async onLoad(options) {
+    i18n.applyI18n(this);
+    this._unsubI18n = i18n.subscribe(() => {
+      i18n.applyI18n(this);
+    });
+
     const allowed = await app.ensureMerchantAccess();
     if (!allowed) return;
 
     const carId = options && options.id ? String(options.id) : '';
     if (!carId) {
-      toastError('缺少车辆参数');
+      toastError(i18n.t('common.missingCarParam'));
       setTimeout(() => this.goBack(), 700);
       return;
     }
@@ -54,20 +62,31 @@ Page({
     await this.loadCar(carId);
   },
 
+  onShow() {
+    i18n.applyI18n(this);
+  },
+
+  onUnload() {
+    if (this._unsubI18n) {
+      this._unsubI18n();
+      this._unsubI18n = null;
+    }
+  },
+
   async loadCar(carId) {
     this.setData({ loading: true });
     try {
       const car = await carService.getCarById(carId);
       if (!car) {
         this.setData({ loading: false });
-        toastError('未找到该车辆档案');
+        toastError(i18n.t('common.carNotFound'));
         setTimeout(() => this.goBack(), 900);
         return;
       }
 
       if (car.status === CAR_STATUS.SOLD) {
         this.setData({ loading: false });
-        toastError('已售出车辆不可编辑');
+        toastError(i18n.t('carEdit.soldNoEdit'));
         setTimeout(() => this.goBack(), 900);
         return;
       }
@@ -121,7 +140,7 @@ Page({
     } catch (err) {
       console.error('加载车辆编辑数据失败:', err);
       this.setData({ loading: false });
-      toastError('加载车辆数据失败');
+      toastError(i18n.t('common.loadFailed'));
     }
   },
 
@@ -179,14 +198,14 @@ Page({
     const { form, carId } = this.data;
 
     if (!String(form.name || '').trim()) {
-      return toastError('请输入车款名称');
+      return toastError(i18n.t('carAdd.valName'));
     }
     if (!String(form.plateNo || '').trim()) {
-      return toastError('请输入牌照号');
+      return toastError(i18n.t('carAdd.valPlate'));
     }
 
     this.setData({ submitting: true });
-    wx.showLoading({ title: '正在保存修改...', mask: true });
+    wx.showLoading({ title: i18n.t('carEdit.savingToast'), mask: true });
 
     try {
       const [plateDup, frameDup] = await Promise.all([
@@ -196,13 +215,13 @@ Page({
       if (plateDup) {
         wx.hideLoading();
         this.setData({ submitting: false });
-        toastError('该牌照号已被其他车辆使用');
+        toastError(i18n.t('carEdit.dupPlateOther'));
         return;
       }
       if (frameDup) {
         wx.hideLoading();
         this.setData({ submitting: false });
-        toastError('该车架号已被其他车辆使用');
+        toastError(i18n.t('carEdit.dupFrameOther'));
         return;
       }
 
@@ -210,7 +229,7 @@ Page({
       await carService.updateCar(carId, payload);
 
       wx.hideLoading();
-      wx.showToast({ title: '保存成功', icon: 'success', duration: 1400 });
+      wx.showToast({ title: i18n.t('carEdit.saveSuccess'), icon: 'success', duration: 1400 });
       setTimeout(() => {
         this.goBack();
       }, 600);
@@ -218,7 +237,7 @@ Page({
       wx.hideLoading();
       this.setData({ submitting: false });
       console.error('保存车辆修改失败:', err);
-      toastError(err.message || '保存失败，请重试');
+      toastError(err.message || i18n.t('common.submitFailed'));
     }
   },
 

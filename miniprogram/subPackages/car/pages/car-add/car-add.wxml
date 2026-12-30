@@ -1,5 +1,5 @@
 <view class="page-wrap">
-  <nav-header title="车辆入库" subtitle="收车登记或新增门店自有车" showBack="{{true}}" />
+  <nav-header title="{{i18n.carAdd.navTitle}}" subtitle="{{i18n.carAdd.navSub}}" showBack="{{true}}" />
 
   <view class="page-body-footer">
     <!-- Apple 分段切换 -->
@@ -9,41 +9,41 @@
         data-mode="acquisition"
         bindtap="onSwitchSource"
       >
-        二手车收车登记
+        {{i18n.carAdd.modeAcq}}
       </view>
       <view
         class="ap-seg-item {{form.sourceType === 'self_owned' ? 'active' : ''}}"
         data-mode="self_owned"
         bindtap="onSwitchSource"
       >
-        门店自有车
+        {{i18n.carAdd.modeSelf}}
       </view>
     </view>
 
     <view class="card-tint mode-tip">
       <view class="mode-tip-title">
-        {{form.sourceType === 'acquisition' ? '收车登记：需填写原车主与协议照片' : '门店自有车：仅车款名称和牌照号必填'}}
+        {{form.sourceType === 'acquisition' ? i18n.carAdd.tipAcqTitle : i18n.carAdd.tipSelfTitle}}
       </view>
       <view class="mode-tip-desc">
-        {{form.sourceType === 'acquisition' ? '适用于门店收购二手电动车，入库后可出租、出售并查看完整车辆流转记录。' : '适用于门店采购新车或自有车辆，实拍照片与其他参数可随时补充。'}}
+        {{form.sourceType === 'acquisition' ? i18n.carAdd.tipAcqDesc : i18n.carAdd.tipSelfDesc}}
       </view>
     </view>
 
     <!-- 分组一：车辆基本信息（iOS Grouped Inset Form） -->
     <view class="group-head">
-      <text class="group-label">车辆基本信息</text>
-      <text class="group-sub">{{form.sourceType === 'acquisition' ? '带 * 为必填' : '基础信息'}}</text>
+      <text class="group-label">{{i18n.carAdd.groupBasic}}</text>
+      <text class="group-sub">{{form.sourceType === 'acquisition' ? i18n.common.requiredHint : i18n.carAdd.subBasic}}</text>
     </view>
 
     <view class="inset-group">
       <view class="inset-row">
         <view class="inset-label">
-          <text>车款名称</text>
+          <text>{{i18n.carAdd.name}}</text>
           <text class="form-req">*</text>
         </view>
         <input
           class="inset-input"
-          placeholder="如 雅迪冠能 DT3"
+          placeholder="{{i18n.carAdd.namePh}}"
           placeholder-class="form-input-placeholder"
           value="{{form.name}}"
           data-field="name"
@@ -53,13 +53,13 @@
 
       <view class="inset-row">
         <view class="inset-label">
-          <text>品牌</text>
+          <text>{{i18n.carAdd.brand}}</text>
           <text wx:if="{{form.sourceType === 'acquisition'}}" class="form-req">*</text>
-          <text wx:else class="form-opt">选填</text>
+          <text wx:else class="form-opt">{{i18n.common.optional}}</text>
         </view>
         <input
           class="inset-input"
-          placeholder="如 雅迪 / 爱玛"
+          placeholder="{{i18n.carAdd.brandPh}}"
           placeholder-class="form-input-placeholder"
           value="{{form.brand}}"
           data-field="brand"
@@ -69,12 +69,12 @@
 
       <view class="inset-row">
         <view class="inset-label">
-          <text>牌照号</text>
+          <text>{{i18n.carAdd.plateNo}}</text>
           <text class="form-req">*</text>
         </view>
         <input
           class="inset-input tabular"
-          placeholder="如 粤B88201"
+          placeholder="{{i18n.carAdd.plateNoPh}}"
           placeholder-class="form-input-placeholder"
           value="{{form.plateNo}}"
           data-field="plateNo"
@@ -84,13 +84,13 @@
 
       <view class="inset-row">
         <view class="inset-label">
-          <text>车架号</text>
+          <text>{{i18n.carAdd.frameNo}}</text>
           <text wx:if="{{form.sourceType === 'acquisition'}}" class="form-req">*</text>
-          <text wx:else class="form-opt">选填</text>
+          <text wx:else class="form-opt">{{i18n.common.optional}}</text>
         </view>
         <input
           class="inset-input tabular"
-          placeholder="请输入完整车架钢印号"
+          placeholder="{{i18n.carAdd.frameNoPh}}"
           placeholder-class="form-input-placeholder"
           value="{{form.frameNo}}"
           data-field="frameNo"
@@ -100,12 +100,12 @@
 
       <view class="inset-row">
         <view class="inset-label">
-          <text>车身颜色</text>
-          <text class="form-opt">选填</text>
+          <text>{{i18n.carAdd.color}}</text>
+          <text class="form-opt">{{i18n.common.optional}}</text>
         </view>
         <input
           class="inset-input"
-          placeholder="如 珍珠白 / 墨绿"
+          placeholder="{{i18n.carAdd.colorPh}}"
           placeholder-class="form-input-placeholder"
           value="{{form.color}}"
           data-field="color"
@@ -115,12 +115,12 @@
 
       <view class="inset-row">
         <view class="inset-label">
-          <text>电池规格</text>
-          <text class="form-opt">选填</text>
+          <text>{{i18n.carAdd.battery}}</text>
+          <text class="form-opt">{{i18n.common.optional}}</text>
         </view>
         <input
           class="inset-input tabular"
-          placeholder="如 60V 20Ah"
+          placeholder="{{i18n.carAdd.batteryPh}}"
           placeholder-class="form-input-placeholder"
           value="{{form.battery}}"
           data-field="battery"
@@ -130,12 +130,12 @@
 
       <view class="inset-textarea-row">
         <view class="inset-label">
-          <text>随车配件与备注</text>
-          <text class="form-opt">选填</text>
+          <text>{{i18n.carAdd.note}}</text>
+          <text class="form-opt">{{i18n.common.optional}}</text>
         </view>
         <textarea
           class="inset-textarea"
-          placeholder="可记录钥匙数量、充电器、头盔或车况说明"
+          placeholder="{{i18n.carAdd.notePh}}"
           placeholder-class="form-input-placeholder"
           value="{{form.note}}"
           data-field="note"
@@ -148,51 +148,51 @@
     <!-- 卡片二：车辆实拍照片 -->
     <view class="card">
       <view class="section-head">
-        <text class="section-title">车辆实拍照片</text>
-        <text class="section-sub">{{form.sourceType === 'acquisition' ? '五项核心照必填' : '选填，建议上传前照'}}</text>
+        <text class="section-title">{{i18n.carAdd.sectionPhotos}}</text>
+        <text class="section-sub">{{form.sourceType === 'acquisition' ? i18n.carAdd.photosReqSub : i18n.carAdd.photosOptSub}}</text>
       </view>
 
       <view class="photo-grid-2">
         <view class="photo-cell">
           <photo-uploader
-            label="车辆前照"
+            label="{{i18n.carAdd.photoFront}}"
             required="{{form.sourceType === 'acquisition'}}"
             single="{{true}}"
             value="{{form.photoFront}}"
-            placeholder="拍摄车头正面"
+            placeholder="{{i18n.carAdd.photoFrontPh}}"
             data-field="photoFront"
             bind:change="onPhotoChange"
           />
         </view>
         <view class="photo-cell">
           <photo-uploader
-            label="车辆侧照"
+            label="{{i18n.carAdd.photoSide}}"
             required="{{form.sourceType === 'acquisition'}}"
             single="{{true}}"
             value="{{form.photoSide}}"
-            placeholder="拍摄整车侧面"
+            placeholder="{{i18n.carAdd.photoSidePh}}"
             data-field="photoSide"
             bind:change="onPhotoChange"
           />
         </view>
         <view class="photo-cell">
           <photo-uploader
-            label="车辆后照"
+            label="{{i18n.carAdd.photoBack}}"
             required="{{form.sourceType === 'acquisition'}}"
             single="{{true}}"
             value="{{form.photoBack}}"
-            placeholder="拍摄车尾全貌"
+            placeholder="{{i18n.carAdd.photoBackPh}}"
             data-field="photoBack"
             bind:change="onPhotoChange"
           />
         </view>
         <view class="photo-cell">
           <photo-uploader
-            label="车架号照片"
+            label="{{i18n.carAdd.frameNoPhoto}}"
             required="{{form.sourceType === 'acquisition'}}"
             single="{{true}}"
             value="{{form.frameNoPhoto}}"
-            placeholder="拍摄清晰钢印"
+            placeholder="{{i18n.carAdd.frameNoPhotoPh}}"
             data-field="frameNoPhoto"
             bind:change="onPhotoChange"
           />
@@ -201,11 +201,11 @@
 
       <view class="photo-block">
         <photo-uploader
-          label="牌照号照片"
+          label="{{i18n.carAdd.plateNoPhoto}}"
           required="{{form.sourceType === 'acquisition'}}"
           single="{{true}}"
           value="{{form.plateNoPhoto}}"
-          placeholder="拍摄清晰车牌特写"
+          placeholder="{{i18n.carAdd.plateNoPhotoPh}}"
           data-field="plateNoPhoto"
           bind:change="onPhotoChange"
         />
@@ -213,13 +213,13 @@
 
       <view class="photo-block">
         <photo-uploader
-          label="补充细节照片"
+          label="{{i18n.carAdd.extraPhotos}}"
           required="{{false}}"
           single="{{false}}"
           maxCount="{{6}}"
           value="{{form.extraPhotos}}"
-          placeholder="添加细节"
-          hint="可上传仪表盘、电池仓、局部划痕等最多 6 张照片"
+          placeholder="{{i18n.carAdd.extraPhotosPh}}"
+          hint="{{i18n.carAdd.extraPhotosHint}}"
           data-field="extraPhotos"
           bind:change="onPhotoChange"
         />
@@ -229,19 +229,19 @@
     <!-- 分组三：原车主与协议（仅二手车收车登记显示并必填） -->
     <block wx:if="{{form.sourceType === 'acquisition'}}">
       <view class="group-head">
-        <text class="group-label">原车主与协议</text>
-        <text class="group-sub">全部必填</text>
+        <text class="group-label">{{i18n.carAdd.groupOrigin}}</text>
+        <text class="group-sub">{{i18n.common.allRequired}}</text>
       </view>
 
       <view class="inset-group">
         <view class="inset-row">
           <view class="inset-label">
-            <text>原车主姓名</text>
+            <text>{{i18n.carAdd.originName}}</text>
             <text class="form-req">*</text>
           </view>
           <input
             class="inset-input"
-            placeholder="请输入真实姓名"
+            placeholder="{{i18n.carAdd.originNamePh}}"
             placeholder-class="form-input-placeholder"
             value="{{form.originOwnerName}}"
             data-field="originOwnerName"
@@ -251,14 +251,14 @@
 
         <view class="inset-row">
           <view class="inset-label">
-            <text>原车主手机号</text>
+            <text>{{i18n.carAdd.originPhone}}</text>
             <text class="form-req">*</text>
           </view>
           <input
             class="inset-input tabular"
             type="number"
             maxlength="11"
-            placeholder="请输入11位手机号"
+            placeholder="{{i18n.carAdd.originPhonePh}}"
             placeholder-class="form-input-placeholder"
             value="{{form.originOwnerPhone}}"
             data-field="originOwnerPhone"
@@ -269,29 +269,29 @@
 
       <view class="card">
         <view class="section-head">
-          <text class="section-title">原车主证件与协议</text>
-          <text class="section-sub">必填凭证</text>
+          <text class="section-title">{{i18n.carAdd.sectionOriginDocs}}</text>
+          <text class="section-sub">{{i18n.carAdd.reqCertSub}}</text>
         </view>
 
         <view class="photo-grid-2">
           <view class="photo-cell">
             <photo-uploader
-              label="身份证正面"
+              label="{{i18n.carAdd.idFront}}"
               required="{{true}}"
               single="{{true}}"
               value="{{form.originOwnerIdFront}}"
-              placeholder="上传人像面"
+              placeholder="{{i18n.carAdd.idFrontPh}}"
               data-field="originOwnerIdFront"
               bind:change="onPhotoChange"
             />
           </view>
           <view class="photo-cell">
             <photo-uploader
-              label="身份证反面"
+              label="{{i18n.carAdd.idBack}}"
               required="{{true}}"
               single="{{true}}"
               value="{{form.originOwnerIdBack}}"
-              placeholder="上传国徽面"
+              placeholder="{{i18n.carAdd.idBackPh}}"
               data-field="originOwnerIdBack"
               bind:change="onPhotoChange"
             />
@@ -300,13 +300,13 @@
 
         <view class="photo-block">
           <photo-uploader
-            label="二手车转让协议"
+            label="{{i18n.carAdd.agreement}}"
             required="{{true}}"
             single="{{false}}"
             maxCount="{{6}}"
             value="{{form.acquisitionAgreementPhotos}}"
-            placeholder="上传协议"
-            hint="需包含双方签字或手印，支持多页上传（最多 6 张）"
+            placeholder="{{i18n.carAdd.agreementPh}}"
+            hint="{{i18n.carAdd.agreementHint}}"
             data-field="acquisitionAgreementPhotos"
             bind:change="onPhotoChange"
           />
@@ -314,13 +314,13 @@
 
         <view class="photo-block">
           <photo-uploader
-            label="车辆来源承诺书"
+            label="{{i18n.carAdd.commitment}}"
             required="{{true}}"
             single="{{false}}"
             maxCount="{{6}}"
             value="{{form.legalCommitmentPhotos}}"
-            placeholder="上传承诺书"
-            hint="原车主签署的车辆来源承诺书（最多 6 张）"
+            placeholder="{{i18n.carAdd.commitmentPh}}"
+            hint="{{i18n.carAdd.commitmentHint}}"
             data-field="legalCommitmentPhotos"
             bind:change="onPhotoChange"
           />
@@ -336,7 +336,7 @@
       disabled="{{submitting}}"
       bindtap="onSubmit"
     >
-      {{submitting ? '正在保存...' : '确认入库'}}
+      {{submitting ? i18n.carAdd.savingBtn : i18n.carAdd.submitBtn}}
     </button>
   </view>
 </view>

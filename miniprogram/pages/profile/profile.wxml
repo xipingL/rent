@@ -1,18 +1,18 @@
 <view class="page-wrap">
-  <nav-header title="我的" />
+  <nav-header title="{{i18n.profile.navTitle}}" />
 
   <view class="page-body-tab">
     <!-- Apple Settings Profile Card -->
     <view class="card profile-hero">
       <view class="avatar-box" bindtap="onChooseAvatar">
         <image wx:if="{{userInfo.avatarUrl}}" class="avatar-img" src="{{userInfo.avatarUrl}}" mode="aspectFill" />
-        <view wx:else class="avatar-fallback">店</view>
-        <view class="avatar-tag">更换</view>
+        <view wx:else class="avatar-fallback">{{i18n.profile.avatarChar}}</view>
+        <view class="avatar-tag">{{i18n.profile.changeAvatar}}</view>
       </view>
       <view class="user-meta">
         <view class="name-row" bindtap="onEditName">
           <text class="user-name">{{userInfo.name}}</text>
-          <text class="ap-link edit-name-link">改名</text>
+          <text class="ap-link edit-name-link">{{i18n.profile.rename}}</text>
         </view>
         <view class="status-row">
           <status-pill domain="store" status="{{store ? store.status : 'approved'}}" />
@@ -24,50 +24,60 @@
     <!-- iOS Inset Group: 门店信息 -->
     <block wx:if="{{store}}">
       <view class="group-header-row">
-        <text class="group-label-inline">门店信息</text>
-        <text class="ap-link" bindtap="onOpenStoreEdit">修改信息 ›</text>
+        <text class="group-label-inline">{{i18n.profile.storeInfo}}</text>
+        <text class="ap-link" bindtap="onOpenStoreEdit">{{i18n.profile.editInfo}}</text>
       </view>
       <view class="inset-group">
         <view class="inset-row">
-          <text class="inset-label">门店区域</text>
+          <text class="inset-label">{{i18n.profile.storeRegion}}</text>
           <text class="inset-val">{{regionText || '-'}}</text>
         </view>
         <view class="inset-row">
-          <text class="inset-label">街道地址</text>
+          <text class="inset-label">{{i18n.profile.street}}</text>
           <text class="inset-val">{{store.street || '-'}}</text>
         </view>
         <view class="inset-row">
-          <text class="inset-label">填报人</text>
+          <text class="inset-label">{{i18n.profile.reporter}}</text>
           <text class="inset-val tabular">{{store.reporterName}} · {{store.reporterPhone}}</text>
         </view>
         <view class="inset-row">
-          <text class="inset-label">认证法人</text>
+          <text class="inset-label">{{i18n.profile.legalPerson}}</text>
           <text class="inset-val tabular">{{store.legalPersonName}} · {{store.legalPersonPhone}}</text>
         </view>
       </view>
     </block>
 
     <!-- iOS Inset Group: 功能入口 -->
-    <view class="group-label">功能入口</view>
+    <view class="group-label">{{i18n.profile.features}}</view>
     <view class="inset-group">
+      <view class="inset-row menu-row" bindtap="onOpenLangModal">
+        <view class="menu-main">
+          <view class="m-title">{{i18n.profile.languageSetting}}</view>
+          <view class="m-sub">{{i18n.profile.languageSub}}</view>
+        </view>
+        <view class="menu-right-val">
+          <text class="lang-current-val">{{langLabel}}</text>
+          <text class="m-arrow">›</text>
+        </view>
+      </view>
       <view class="inset-row menu-row" bindtap="goToQueryCenter">
         <view class="menu-main">
-          <view class="m-title">查询记录</view>
-          <view class="m-sub">按车辆、原车主、新车主、出租、出售查找</view>
+          <view class="m-title">{{i18n.profile.queryTitle}}</view>
+          <view class="m-sub">{{i18n.profile.querySub}}</view>
         </view>
         <text class="m-arrow">›</text>
       </view>
       <view class="inset-row menu-row" bindtap="goToOperationLog">
         <view class="menu-main">
-          <view class="m-title">操作记录</view>
-          <view class="m-sub">查看收车登记、出租、续租、结算与售出明细</view>
+          <view class="m-title">{{i18n.profile.logTitle}}</view>
+          <view class="m-sub">{{i18n.profile.logSub}}</view>
         </view>
         <text class="m-arrow">›</text>
       </view>
       <view class="inset-row menu-row" bindtap="onSubscribeExpire">
         <view class="menu-main">
-          <view class="m-title">到期微信提醒</view>
-          <view class="m-sub">租期到期自动发送微信通知提醒</view>
+          <view class="m-title">{{i18n.profile.expireNotifyTitle}}</view>
+          <view class="m-sub">{{i18n.profile.expireNotifySub}}</view>
         </view>
         <text class="m-arrow">›</text>
       </view>
@@ -75,33 +85,33 @@
 
     <!-- 演示模式切换 -->
     <block wx:if="{{demoMode}}">
-      <view class="group-label">演示模式</view>
+      <view class="group-label">{{i18n.profile.demoMode}}</view>
       <view class="inset-group">
         <view class="inset-row menu-row" bindtap="onDemoSwitchAuthGate">
-          <text class="m-title">预览未认证页面</text>
-          <text class="ap-link">切换 ›</text>
+          <text class="m-title">{{i18n.profile.previewAuthGate}}</text>
+          <text class="ap-link">{{i18n.profile.switchLink}}</text>
         </view>
         <view class="inset-row menu-row" bindtap="onDemoSwitchAdmin">
-          <text class="m-title">切换管理员审核</text>
-          <text class="ap-link">切换 ›</text>
+          <text class="m-title">{{i18n.profile.switchAdmin}}</text>
+          <text class="ap-link">{{i18n.profile.switchLink}}</text>
         </view>
       </view>
     </block>
 
-    <view class="version-foot">YeaRent 电动车门店管理 · v2.0.0</view>
+    <view class="version-foot">{{i18n.profile.version}}</view>
   </view>
 
   <!-- 修改门店信息弹窗 -->
   <view wx:if="{{showEditStore}}" class="modal-mask" bindtap="onCloseStoreEdit">
     <view class="modal-sheet" catchtap="true">
       <view class="modal-head">
-        <text class="modal-title">修改门店信息</text>
+        <text class="modal-title">{{i18n.profile.editModalTitle}}</text>
         <text class="modal-close" bindtap="onCloseStoreEdit">×</text>
       </view>
 
       <view class="inset-group">
         <view class="inset-row">
-          <view class="inset-label">门店名称<text class="form-req">*</text></view>
+          <view class="inset-label">{{i18n.profile.storeName}}<text class="form-req">*</text></view>
           <input
             class="inset-input"
             value="{{editForm.storeName}}"
@@ -111,17 +121,17 @@
         </view>
         <picker mode="region" value="{{editForm.region}}" bindchange="onEditRegion">
           <view class="inset-row">
-            <view class="inset-label">门店区域<text class="form-req">*</text></view>
+            <view class="inset-label">{{i18n.profile.storeRegion}}<text class="form-req">*</text></view>
             <view class="picker-right">
               <text class="{{editForm.region.length ? 'inset-val' : 'form-picker-placeholder'}}">
-                {{editForm.region.length ? (editForm.region[0] + ' / ' + editForm.region[1] + ' / ' + editForm.region[2]) : '请选择区域'}}
+                {{editForm.region.length ? (editForm.region[0] + ' / ' + editForm.region[1] + ' / ' + editForm.region[2]) : i18n.common.selectRegion}}
               </text>
               <text class="m-arrow">›</text>
             </view>
           </view>
         </picker>
         <view class="inset-row">
-          <view class="inset-label">街道地址<text class="form-req">*</text></view>
+          <view class="inset-label">{{i18n.profile.street}}<text class="form-req">*</text></view>
           <input
             class="inset-input"
             value="{{editForm.street}}"
@@ -130,7 +140,7 @@
           />
         </view>
         <view class="inset-row">
-          <view class="inset-label">填报人<text class="form-req">*</text></view>
+          <view class="inset-label">{{i18n.profile.reporter}}<text class="form-req">*</text></view>
           <input
             class="inset-input"
             value="{{editForm.reporterName}}"
@@ -139,7 +149,7 @@
           />
         </view>
         <view class="inset-row">
-          <view class="inset-label">手机号<text class="form-req">*</text></view>
+          <view class="inset-label">{{i18n.profile.phone}}<text class="form-req">*</text></view>
           <input
             class="inset-input tabular"
             type="number"
@@ -152,7 +162,36 @@
       </view>
 
       <view class="modal-foot">
-        <button class="btn-primary" bindtap="onSaveStoreBasic">保存修改</button>
+        <button class="btn-primary" bindtap="onSaveStoreBasic">{{i18n.profile.saveChanges}}</button>
+      </view>
+    </view>
+  </view>
+
+  <!-- 语言选择弹窗 -->
+  <view wx:if="{{showLangModal}}" class="modal-mask" bindtap="onCloseLangModal">
+    <view class="modal-sheet" catchtap="true">
+      <view class="modal-head">
+        <view class="modal-head-copy">
+          <text class="modal-title">{{i18n.profile.langModalTitle}}</text>
+          <text class="modal-sub">{{i18n.profile.langModalSub}}</text>
+        </view>
+        <text class="modal-close" bindtap="onCloseLangModal">×</text>
+      </view>
+
+      <view class="inset-group lang-sheet-group">
+        <view
+          wx:for="{{languages}}"
+          wx:key="code"
+          class="inset-row lang-option-row {{lang === item.code ? 'is-active' : ''}}"
+          data-code="{{item.code}}"
+          bindtap="onSelectLang"
+        >
+          <view class="lang-option-main">
+            <text class="lang-option-label">{{item.label}}</text>
+            <text class="lang-option-desc">{{item.nativeDesc}}</text>
+          </view>
+          <text wx:if="{{lang === item.code}}" class="lang-check">✓</text>
+        </view>
       </view>
     </view>
   </view>

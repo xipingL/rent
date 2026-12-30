@@ -1,8 +1,8 @@
 <view class="page-wrap">
-  <nav-header title="办理租赁" subtitle="填写租车人与租期信息" showBack="{{true}}" />
+  <nav-header title="{{i18n.rental.navTitle}}" subtitle="{{i18n.rental.navSub}}" showBack="{{true}}" />
 
   <view wx:if="{{loading}}" class="loading-card">
-    <text>正在加载车辆信息...</text>
+    <text>{{i18n.rental.loading}}</text>
   </view>
 
   <view wx:elif="{{car}}" class="page-body-footer">
@@ -15,7 +15,7 @@
           bindtap="onPreviewArchivePhoto"
         >
           <image wx:if="{{car.coverUrl}}" class="car-thumb" src="{{car.coverUrl}}" mode="aspectFill" />
-          <view wx:else class="car-thumb placeholder">暂无照片</view>
+          <view wx:else class="car-thumb placeholder">{{i18n.common.noPhoto}}</view>
         </view>
 
         <view class="car-strip-info">
@@ -24,23 +24,23 @@
             <status-pill domain="car" status="{{car.status}}" />
           </view>
           <view class="car-sub-row">
-            <text class="plate-badge">{{car.plateNo || '未上牌'}}</text>
+            <text class="plate-badge">{{car.plateNo || i18n.common.unplated}}</text>
             <text wx:if="{{car.brand}}" class="car-brand">{{car.brand}}</text>
           </view>
-          <text class="car-frame tabular">车架号：{{car.frameNo || '未填写'}}</text>
+          <text class="car-frame tabular">{{i18n.garage.frameNo}}: {{car.frameNo || i18n.common.unfilled}}</text>
         </view>
       </view>
 
       <view wx:if="{{archivePhotos.length > 0}}" class="archive-photos-block">
         <view class="archive-photos-head" data-index="0" bindtap="onPreviewArchivePhoto">
-          <text class="archive-photos-link">查看车辆档案照</text>
-          <text class="archive-photos-count tabular">共 {{archivePhotos.length}} 张 ›</text>
+          <text class="archive-photos-link">{{i18n.rental.viewArchive}}</text>
+          <text class="archive-photos-count tabular">{{totalPhotosText}}</text>
         </view>
         <scroll-view scroll-x="{{true}}" class="archive-scroll" enable-flex="{{true}}">
           <view class="archive-list">
             <view
               wx:for="{{archivePhotos}}"
-              wx:key="label"
+              wx:key="key"
               class="archive-item"
               data-index="{{index}}"
               bindtap="onPreviewArchivePhoto"
@@ -55,19 +55,19 @@
 
     <!-- 租车人基本信息（iOS Grouped Inset Form） -->
     <view class="group-head">
-      <text class="group-label">租车人信息</text>
-      <text class="group-sub">实名登记</text>
+      <text class="group-label">{{i18n.rental.groupRenter}}</text>
+      <text class="group-sub">{{i18n.rental.realNameSub}}</text>
     </view>
 
     <view class="inset-group">
       <view class="inset-row">
         <view class="inset-label">
-          <text>租车人姓名</text>
+          <text>{{i18n.rental.renterName}}</text>
           <text class="form-req">*</text>
         </view>
         <input
           class="inset-input"
-          placeholder="请输入真实姓名"
+          placeholder="{{i18n.rental.renterNamePh}}"
           placeholder-class="form-input-placeholder"
           value="{{form.renterName}}"
           maxlength="30"
@@ -78,13 +78,13 @@
 
       <view class="inset-row">
         <view class="inset-label">
-          <text>租车人手机号</text>
+          <text>{{i18n.rental.renterPhone}}</text>
           <text class="form-req">*</text>
         </view>
         <input
           class="inset-input tabular"
           type="number"
-          placeholder="请输入11位手机号"
+          placeholder="{{i18n.rental.renterPhonePh}}"
           placeholder-class="form-input-placeholder"
           value="{{form.renterPhone}}"
           maxlength="11"
@@ -97,29 +97,29 @@
     <!-- 证件与交车照片 -->
     <view class="card">
       <view class="section-head">
-        <text class="section-title">证件与交车照片</text>
-        <text class="section-sub">清晰无遮挡</text>
+        <text class="section-title">{{i18n.rental.sectionDocs}}</text>
+        <text class="section-sub">{{i18n.rental.clearPhotoSub}}</text>
       </view>
 
       <view class="id-grid">
         <view class="id-col">
           <photo-uploader
-            label="身份证正面"
+            label="{{i18n.rental.idFront}}"
             required="{{true}}"
             single="{{true}}"
             value="{{form.idCardFront}}"
-            placeholder="上传人像面"
+            placeholder="{{i18n.carAdd.idFrontPh}}"
             data-field="idCardFront"
             bind:change="onPhotoChange"
           />
         </view>
         <view class="id-col">
           <photo-uploader
-            label="身份证反面"
+            label="{{i18n.rental.idBack}}"
             required="{{true}}"
             single="{{true}}"
             value="{{form.idCardBack}}"
-            placeholder="上传国徽面"
+            placeholder="{{i18n.carAdd.idBackPh}}"
             data-field="idCardBack"
             bind:change="onPhotoChange"
           />
@@ -129,16 +129,16 @@
       <!-- 高亮人车合影照片（必填） -->
       <view class="highlight-photo-box">
         <view class="highlight-head">
-          <text class="highlight-badge">必填凭证</text>
-          <text class="highlight-note">面部与车辆须清晰同框</text>
+          <text class="highlight-badge">{{i18n.rental.reqBadge}}</text>
+          <text class="highlight-note">{{i18n.rental.personCarNote}}</text>
         </view>
         <photo-uploader
-          label="人车合影照片（必填）"
+          label="{{i18n.rental.personCarLabel}}"
           required="{{true}}"
           single="{{true}}"
           value="{{form.personCarPhoto}}"
-          placeholder="拍摄租车人与车辆合影"
-          hint="交车必拍照片，方便租期核对与还车对照"
+          placeholder="{{i18n.rental.personCarPh}}"
+          hint="{{i18n.rental.personCarHint}}"
           data-field="personCarPhoto"
           bind:change="onPhotoChange"
         />
@@ -146,13 +146,13 @@
 
       <view class="extra-photo-box">
         <photo-uploader
-          label="租出车况补充照"
+          label="{{i18n.rental.extraCondLabel}}"
           required="{{false}}"
           single="{{false}}"
           maxCount="{{6}}"
           value="{{form.vehiclePhotos}}"
-          placeholder="补充车况照"
-          hint="不上传则默认沿用车辆档案照片"
+          placeholder="{{i18n.rental.extraCondPh}}"
+          hint="{{i18n.rental.extraCondHint}}"
           data-field="vehiclePhotos"
           bind:change="onPhotoChange"
         />
@@ -162,33 +162,33 @@
     <!-- 租期与配件备注 -->
     <view class="card">
       <view class="section-head">
-        <text class="section-title">租期设置</text>
-        <text class="section-sub">仅做记录，不涉收款</text>
+        <text class="section-title">{{i18n.rental.sectionTerm}}</text>
+        <text class="section-sub">{{i18n.common.noMoneyNote}}</text>
       </view>
 
       <view class="form-grid-2">
         <view class="form-group">
           <view class="form-label">
-            <text>起租日期</text>
+            <text>{{i18n.rental.startDate}}</text>
             <text class="form-req">*</text>
           </view>
           <picker mode="date" value="{{startDate}}" bindchange="onStartDateChange">
             <view class="form-picker">
-              <text class="tabular">{{startDate || '选择日期'}}</text>
-              <text class="picker-arrow">更改</text>
+              <text class="tabular">{{startDate || i18n.common.selectDate}}</text>
+              <text class="picker-arrow">{{i18n.common.change}}</text>
             </view>
           </picker>
         </view>
 
         <view class="form-group">
           <view class="form-label">
-            <text>起租时间</text>
+            <text>{{i18n.rental.startTime}}</text>
             <text class="form-req">*</text>
           </view>
           <picker mode="time" value="{{startTimeOnly}}" bindchange="onStartTimeChange">
             <view class="form-picker">
-              <text class="tabular">{{startTimeOnly || '选择时间'}}</text>
-              <text class="picker-arrow">更改</text>
+              <text class="tabular">{{startTimeOnly || i18n.common.selectTime}}</text>
+              <text class="picker-arrow">{{i18n.common.change}}</text>
             </view>
           </picker>
         </view>
@@ -196,7 +196,7 @@
 
       <view class="duration-section">
         <duration-picker
-          label="租赁时长"
+          label="{{i18n.comp.durationLabel}}"
           startTime="{{startTime}}"
           defaultKey="1m"
           bind:change="onDurationChange"
@@ -205,12 +205,12 @@
 
       <view class="form-group remark-group">
         <view class="form-label">
-          <text>配件与交车备注</text>
-          <text class="form-opt">选填</text>
+          <text>{{i18n.rental.remarkLabel}}</text>
+          <text class="form-opt">{{i18n.common.optional}}</text>
         </view>
         <textarea
           class="form-textarea"
-          placeholder="选填：随车充电器、头盔、钥匙数量及车身既有划痕说明"
+          placeholder="{{i18n.rental.remarkPh}}"
           placeholder-class="form-input-placeholder"
           value="{{form.remark}}"
           maxlength="300"
@@ -224,11 +224,11 @@
   <!-- 磨砂吸底确认栏 -->
   <view wx:if="{{car}}" class="sticky-footer">
     <view class="footer-summary">
-      <text class="footer-summary-label">预计到期（共 {{durationDays}} 天）</text>
+      <text class="footer-summary-label">{{estExpireText}}</text>
       <text class="footer-summary-val tabular">{{expireTimeStr || '-'}}</text>
     </view>
     <button class="btn-primary" loading="{{submitting}}" disabled="{{submitting}}" bindtap="onSubmit">
-      确认办理租赁
+      {{i18n.rental.submitBtn}}
     </button>
   </view>
 </view>

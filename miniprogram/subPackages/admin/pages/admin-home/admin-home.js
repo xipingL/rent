@@ -2,14 +2,27 @@ const app = getApp();
 const authService = require('../../../../services/auth');
 const { STORE_STATUS, SUBSCRIBE_TEMPLATES } = require('../../../../config/constants');
 const { formatDateTime, toDate } = require('../../../../utils/date');
+const i18n = require('../../../../i18n/index');
 
 function getTimeMs(val) {
   const d = toDate(val);
   return d ? d.getTime() : 0;
 }
 
+function buildTabs(counts) {
+  const c = counts || {};
+  return [
+    { key: STORE_STATUS.PENDING, label: i18n.t('admin.tabPending'), count: c.pending || 0 },
+    { key: STORE_STATUS.APPROVED, label: i18n.t('admin.tabApproved'), count: c.approved || 0 },
+    { key: STORE_STATUS.REJECTED, label: i18n.t('admin.tabRejected'), count: c.rejected || 0 },
+    { key: STORE_STATUS.DISABLED, label: i18n.t('admin.tabDisabled'), count: c.disabled || 0 },
+  ];
+}
+
 Page({
   data: {
+    lang: i18n.getLang(),
+    i18n: i18n.getDict(),
     loading: true,
     demoMode: false,
     activeStatus: STORE_STATUS.PENDING,
@@ -20,18 +33,21 @@ Page({
       rejected: 0,
       disabled: 0,
     },
-    tabs: [
-      { key: STORE_STATUS.PENDING, label: '待审核', count: 0 },
-      { key: STORE_STATUS.APPROVED, label: '已通过', count: 0 },
-      { key: STORE_STATUS.REJECTED, label: '已驳回', count: 0 },
-      { key: STORE_STATUS.DISABLED, label: '已停用', count: 0 },
-    ],
+    tabs: buildTabs(),
     displayStores: [],
   },
 
   _allStores: [],
 
+  onLoad() {
+    i18n.applyI18n(this);
+    this._unsubI18n = i18n.subscribe(() => {
+      this.refreshI18n();
+    });
+  },
+
   async onShow() {
+    this.refreshI18n();
     await app.waitForReady();
     if (app.globalData.role !== 'admin') {
       wx.reLaunch({ url: '/pages/home/home' });
@@ -39,6 +55,20 @@ Page({
     }
     this.setData({ demoMode: Boolean(app.globalData.demoMode) });
     await this.loadStores();
+  },
+
+  onUnload() {
+    if (this._unsubI18n) {
+      this._unsubI18n();
+      this._unsubI18n = null;
+    }
+  },
+
+  refreshI18n() {
+    i18n.applyI18n(this);
+    this.setData({
+      tabs: buildTabs(this.data.counts),
+    });
   },
 
   async onPullDownRefresh() {
@@ -79,18 +109,13 @@ Page({
       this.setData({
         loading: false,
         counts,
-        tabs: [
-          { key: STORE_STATUS.PENDING, label: '待审核', count: counts.pending },
-          { key: STORE_STATUS.APPROVED, label: '已通过', count: counts.approved },
-          { key: STORE_STATUS.REJECTED, label: '已驳回', count: counts.rejected },
-          { key: STORE_STATUS.DISABLED, label: '已停用', count: counts.disabled },
-        ],
+        tabs: buildTabs(counts),
       });
       this.applyFilters();
     } catch (err) {
       console.error('加载门店审核列表失败:', err);
       this.setData({ loading: false });
-      wx.showToast({ title: '加载门店列表失败', icon: 'none' });
+      wx.showToast({ title: i18n.t('common.loadFailed'), icon: 'none' });
     }
   },
 
@@ -128,16 +153,16 @@ Page({
 
   onSubscribeReview() {
     if (app.globalData.demoMode || !wx.requestSubscribeMessage) {
-      wx.showToast({ title: '演示模式已模拟开启待审核提醒', icon: 'none' });
+      wx.showToast({ title: i18n.t('admin.demoSubToast'), icon: 'none' });
       return;
     }
     wx.requestSubscribeMessage({
       tmplIds: [SUBSCRIBE_TEMPLATES.ADMIN_PENDING_REVIEW],
       success: () => {
-        wx.showToast({ title: '已订阅待审核提醒', icon: 'success' });
+        wx.showToast({ title: i18n.t('admin.subSuccess'), icon: 'success' });
       },
       fail: () => {
-        wx.showToast({ title: '请先配置待审核订阅消息模板', icon: 'none' });
+        wx.showToast({ title: i18n.t('admin.subConfigTip'), icon: 'none' });
       },
     });
   },
@@ -151,6 +176,6 @@ Page({
   onBackToMerchantDemo() {
     if (!app.globalData.demoMode) return;
     authService.switchDemoRole('merchant', STORE_STATUS.APPROVED);
-    wx.switchTab({ url: '/pages/home/home' });
+    wx.reLaunch({ url: '/pages/home/home' });
   },
 });

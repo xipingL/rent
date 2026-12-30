@@ -3,15 +3,17 @@ const authService = require('../../../../services/auth');
 const storage = require('../../../../services/storage');
 const { STORE_STATUS } = require('../../../../config/constants');
 const { formatDateTime } = require('../../../../utils/date');
+const i18n = require('../../../../i18n/index');
 
-const REJECT_PRESETS = [
-  '营业执照照片反光或边缘不清，请重新拍摄上传',
-  '法人身份证正反面信息不清晰，请重新上传',
-  '门店名称或详细地址与营业执照信息不一致',
-];
+function getRejectPresets() {
+  const presets = i18n.t('admin.rejectPresets');
+  return Array.isArray(presets) ? presets : [];
+}
 
 Page({
   data: {
+    lang: i18n.getLang(),
+    i18n: i18n.getDict(),
     loading: true,
     submitting: false,
     store: null,
@@ -24,22 +26,42 @@ Page({
     previewUrls: [],
     showRejectModal: false,
     rejectReasonInput: '',
-    rejectPresets: REJECT_PRESETS,
+    rejectPresets: getRejectPresets(),
   },
 
   _storeId: '',
 
   onLoad(options) {
+    i18n.applyI18n(this);
+    this.setData({ rejectPresets: getRejectPresets() });
+    this._unsubI18n = i18n.subscribe(() => {
+      this.refreshI18n();
+    });
     this._storeId = (options && options.id) || '';
   },
 
   async onShow() {
+    this.refreshI18n();
     await app.waitForReady();
     if (app.globalData.role !== 'admin') {
       wx.reLaunch({ url: '/pages/home/home' });
       return;
     }
     await this.loadStore();
+  },
+
+  onUnload() {
+    if (this._unsubI18n) {
+      this._unsubI18n();
+      this._unsubI18n = null;
+    }
+  },
+
+  refreshI18n() {
+    i18n.applyI18n(this);
+    this.setData({
+      rejectPresets: getRejectPresets(),
+    });
   },
 
   async loadStore() {
@@ -81,7 +103,7 @@ Page({
     } catch (err) {
       console.error('加载门店详情失败:', err);
       this.setData({ loading: false });
-      wx.showToast({ title: '加载门店资料失败', icon: 'none' });
+      wx.showToast({ title: i18n.t('common.loadFailed'), icon: 'none' });
     }
   },
 
@@ -105,6 +127,7 @@ Page({
     this.setData({
       showRejectModal: true,
       rejectReasonInput: '',
+      rejectPresets: getRejectPresets(),
     });
   },
 
@@ -126,23 +149,25 @@ Page({
     if (this.data.submitting) return;
     const reason = String(this.data.rejectReasonInput || '').trim();
     if (!reason) {
-      wx.showToast({ title: '请填写不通过原因', icon: 'none' });
+      wx.showToast({ title: i18n.t('admin.valRejectReason'), icon: 'none' });
       return;
     }
-    await this.executeReview(STORE_STATUS.REJECTED, reason, '已标记审核不通过');
+    await this.executeReview(STORE_STATUS.REJECTED, reason, i18n.t('admin.rejectDone'));
     this.setData({ showRejectModal: false, rejectReasonInput: '' });
   },
 
   onApprove() {
     if (this.data.submitting || !this.data.store) return;
+    const name = this.data.store.storeName || i18n.t('admin.unnamedStore');
     wx.showModal({
-      title: '确认审核通过',
-      content: `核对资料无误后，将允许「${this.data.store.storeName}」正常使用门店功能，是否确认？`,
-      confirmText: '审核通过',
+      title: i18n.t('admin.approveTitle'),
+      content: i18n.t('admin.approveContent', { name }),
+      confirmText: i18n.t('admin.btnApprove'),
+      cancelText: i18n.t('common.cancel'),
       confirmColor: '#0066cc',
       success: (res) => {
         if (res.confirm) {
-          this.executeReview(STORE_STATUS.APPROVED, '', '已审核通过');
+          this.executeReview(STORE_STATUS.APPROVED, '', i18n.t('admin.approveDone'));
         }
       },
     });
@@ -150,14 +175,16 @@ Page({
 
   onDisableStore() {
     if (this.data.submitting || !this.data.store) return;
+    const name = this.data.store.storeName || i18n.t('admin.unnamedStore');
     wx.showModal({
-      title: '确认停用门店',
-      content: `停用后「${this.data.store.storeName}」将暂时无法使用门店功能，已有车辆和客户记录会保留。是否确认？`,
-      confirmText: '停用门店',
+      title: i18n.t('admin.disableTitle'),
+      content: i18n.t('admin.disableContent', { name }),
+      confirmText: i18n.t('admin.btnDisable'),
+      cancelText: i18n.t('common.cancel'),
       confirmColor: '#ff3b30',
       success: (res) => {
         if (res.confirm) {
-          this.executeReview(STORE_STATUS.DISABLED, '', '已停用门店');
+          this.executeReview(STORE_STATUS.DISABLED, '', i18n.t('admin.disableDone'));
         }
       },
     });
@@ -165,14 +192,16 @@ Page({
 
   onEnableStore() {
     if (this.data.submitting || !this.data.store) return;
+    const name = this.data.store.storeName || i18n.t('admin.unnamedStore');
     wx.showModal({
-      title: '确认恢复启用',
-      content: `恢复启用后「${this.data.store.storeName}」可正常使用全部门店功能，是否确认？`,
-      confirmText: '恢复启用',
+      title: i18n.t('admin.enableTitle'),
+      content: i18n.t('admin.enableContent', { name }),
+      confirmText: i18n.t('admin.btnEnable'),
+      cancelText: i18n.t('common.cancel'),
       confirmColor: '#0066cc',
       success: (res) => {
         if (res.confirm) {
-          this.executeReview(STORE_STATUS.APPROVED, '', '已恢复启用门店');
+          this.executeReview(STORE_STATUS.APPROVED, '', i18n.t('admin.enableDone'));
         }
       },
     });
@@ -180,7 +209,7 @@ Page({
 
   async executeReview(nextStatus, rejectReason, successMsg) {
     this.setData({ submitting: true });
-    wx.showLoading({ title: '提交审核结果...' });
+    wx.showLoading({ title: i18n.t('admin.submittingReview') });
     try {
       await authService.reviewStore(this._storeId, nextStatus, rejectReason);
       wx.hideLoading();
@@ -191,7 +220,7 @@ Page({
       wx.hideLoading();
       this.setData({ submitting: false });
       console.error('审核操作失败:', err);
-      wx.showToast({ title: err.message || '操作失败，请重试', icon: 'none' });
+      wx.showToast({ title: err.message || i18n.t('common.opFailed'), icon: 'none' });
     }
   },
 

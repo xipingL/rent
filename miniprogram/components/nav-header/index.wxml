@@ -3,7 +3,7 @@
     <view class="nav-left">
       <view wx:if="{{showBack}}" class="back-btn" bindtap="onBack">
         <view class="back-arrow"></view>
-        <text class="back-text">返回</text>
+        <text class="back-text">{{backText}}</text>
       </view>
       <view class="title-box">
         <text class="nav-title">{{title}}</text>

@@ -1,8 +1,13 @@
 const app = getApp();
 const statsService = require('../../services/stats');
+const i18n = require('../../i18n/index');
 
 Page({
   data: {
+    lang: i18n.getLang(),
+    langLabel: i18n.getLangMeta().label,
+    languages: i18n.LANGUAGES,
+    i18n: i18n.getDict(),
     loading: true,
     currentTab: 'today', // 'today' | 'week' | 'month'
     todayStats: {
@@ -34,12 +39,57 @@ Page({
       chartData: [],
       topCars: [],
     },
+    weekTotalText: i18n.t('stats.totalOrders', { count: 0 }),
+    monthTrendTitle: i18n.t('stats.monthTrend', { days: 30 }),
+    monthTotalText: i18n.t('stats.totalOrders', { count: 0 }),
     tooltip: { show: false, x: 0, y: 0, label: '', value: 0 },
   },
 
   _chartPoints: [],
 
+  buildDynamicTexts(weekStats, monthStats) {
+    const ws = weekStats || this.data.weekStats || {};
+    const ms = monthStats || this.data.monthStats || {};
+    return {
+      weekTotalText: i18n.t('stats.totalOrders', { count: ws.totalOrders || 0 }),
+      monthTrendTitle: i18n.t('stats.monthTrend', { days: ms.daysInMonth || 30 }),
+      monthTotalText: i18n.t('stats.totalOrders', { count: ms.totalOrders || 0 }),
+    };
+  },
+
+  onLoad() {
+    this._unsubI18n = i18n.subscribe(() => {
+      i18n.applyI18n(this);
+      const nextWeekStats = {
+        ...this.data.weekStats,
+        chartLabels: i18n.t('common.weekdays'),
+      };
+      this.setData(
+        {
+          weekStats: nextWeekStats,
+          tooltip: { show: false, x: 0, y: 0, label: '', value: 0 },
+          ...this.buildDynamicTexts(nextWeekStats, this.data.monthStats),
+        },
+        () => {
+          if (this.data.currentTab === 'week') this.drawChart('week');
+          if (this.data.currentTab === 'month') this.drawChart('month');
+        }
+      );
+      if (!this.data.loading) {
+        this.loadStats();
+      }
+    });
+  },
+
+  onUnload() {
+    if (this._unsubI18n) {
+      this._unsubI18n();
+      this._unsubI18n = null;
+    }
+  },
+
   async onShow() {
+    i18n.applyI18n(this);
     if (typeof this.getTabBar === 'function' && this.getTabBar()) {
       this.getTabBar().setData({ active: 2 });
     }
@@ -56,10 +106,19 @@ Page({
   async loadStats() {
     try {
       const { todayStats, weekStats, monthStats } = await statsService.getStatsBundle();
-      this.setData({ loading: false, todayStats, weekStats, monthStats }, () => {
-        if (this.data.currentTab === 'week') this.drawChart('week');
-        if (this.data.currentTab === 'month') this.drawChart('month');
-      });
+      this.setData(
+        {
+          loading: false,
+          todayStats,
+          weekStats,
+          monthStats,
+          ...this.buildDynamicTexts(weekStats, monthStats),
+        },
+        () => {
+          if (this.data.currentTab === 'week') this.drawChart('week');
+          if (this.data.currentTab === 'month') this.drawChart('month');
+        }
+      );
     } catch (err) {
       console.error('加载统计失败:', err);
       this.setData({ loading: false });
@@ -109,7 +168,7 @@ Page({
     const labels =
       mode === 'week'
         ? this.data.weekStats.chartLabels
-        : data.map((_, idx) => `${idx + 1}日`);
+        : data.map((_, idx) => i18n.t('common.dayOfMonth', { day: idx + 1 }));
 
     if (!data || data.length < 2) return;
 

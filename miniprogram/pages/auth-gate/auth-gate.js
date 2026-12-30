@@ -1,12 +1,17 @@
 const app = getApp();
 const authService = require('../../services/auth');
 const storage = require('../../services/storage');
+const i18n = require('../../i18n/index');
 const { STORE_STATUS, SUBSCRIBE_TEMPLATES } = require('../../config/constants');
 const { formatDateTime } = require('../../utils/date');
 const { isValidPhone, sanitizePhone, toastError } = require('../../utils/validator');
 
 Page({
   data: {
+    lang: i18n.getLang(),
+    langLabel: i18n.getLangMeta().label,
+    languages: i18n.LANGUAGES,
+    i18n: i18n.getDict(),
     loading: true,
     demoMode: false,
     status: STORE_STATUS.UNSUBMITTED,
@@ -30,7 +35,21 @@ Page({
 
   _origFileMap: {},
 
+  onLoad() {
+    this._unsubI18n = i18n.subscribe(() => {
+      i18n.applyI18n(this);
+    });
+  },
+
+  onUnload() {
+    if (this._unsubI18n) {
+      this._unsubI18n();
+      this._unsubI18n = null;
+    }
+  },
+
   async onShow() {
+    i18n.applyI18n(this);
     await app.waitForReady();
     if (app.globalData.role === 'admin') {
       wx.reLaunch({ url: '/subPackages/admin/pages/admin-home/admin-home' });
@@ -110,14 +129,14 @@ Page({
   onCopyReporterToLegal() {
     const { reporterName, reporterPhone } = this.data.form;
     if (!String(reporterName || '').trim() && !String(reporterPhone || '').trim()) {
-      toastError('请先填写填报人姓名和手机');
+      toastError(i18n.t('auth.fillReporterFirst'));
       return;
     }
     this.setData({
       'form.legalPersonName': reporterName || '',
       'form.legalPersonPhone': reporterPhone || '',
     });
-    wx.showToast({ title: '已同步填报人信息', icon: 'none' });
+    wx.showToast({ title: i18n.t('auth.syncedReporter'), icon: 'none' });
   },
 
   onPhotoChange(e) {
@@ -127,16 +146,16 @@ Page({
 
   validate() {
     const f = this.data.form;
-    if (!f.storeName.trim()) return toastError('请输入门店名称');
-    if (!f.region || f.region.length < 2) return toastError('请选择门店区域');
-    if (!f.street.trim()) return toastError('请输入街道或详细地址');
-    if (!f.reporterName.trim()) return toastError('请输入填报人姓名');
-    if (!isValidPhone(f.reporterPhone)) return toastError('请输入正确的填报人手机号');
-    if (!f.businessLicense) return toastError('请上传营业执照照片');
-    if (!f.legalPersonName.trim()) return toastError('请输入法人姓名');
-    if (!isValidPhone(f.legalPersonPhone)) return toastError('请输入正确的法人联系电话');
-    if (!f.legalIdCardFront) return toastError('请上传法人身份证正面');
-    if (!f.legalIdCardBack) return toastError('请上传法人身份证反面');
+    if (!f.storeName.trim()) return toastError(i18n.t('auth.valStoreName'));
+    if (!f.region || f.region.length < 2) return toastError(i18n.t('auth.valRegion'));
+    if (!f.street.trim()) return toastError(i18n.t('auth.valStreet'));
+    if (!f.reporterName.trim()) return toastError(i18n.t('auth.valReporterName'));
+    if (!isValidPhone(f.reporterPhone)) return toastError(i18n.t('auth.valReporterPhone'));
+    if (!f.businessLicense) return toastError(i18n.t('auth.valLicense'));
+    if (!f.legalPersonName.trim()) return toastError(i18n.t('auth.valLegalName'));
+    if (!isValidPhone(f.legalPersonPhone)) return toastError(i18n.t('auth.valLegalPhone'));
+    if (!f.legalIdCardFront) return toastError(i18n.t('auth.valIdFront'));
+    if (!f.legalIdCardBack) return toastError(i18n.t('auth.valIdBack'));
     return true;
   },
 
@@ -170,11 +189,11 @@ Page({
     };
 
     this.setData({ submitting: true });
-    wx.showLoading({ title: '提交审核中...' });
+    wx.showLoading({ title: i18n.t('auth.submittingToast') });
     try {
       await authService.submitStoreAuth(submitForm);
       wx.hideLoading();
-      wx.showToast({ title: '已提交，等待审核', icon: 'success' });
+      wx.showToast({ title: i18n.t('auth.submittedToast'), icon: 'success' });
       this.setData({
         submitting: false,
         status: STORE_STATUS.PENDING,
@@ -183,7 +202,7 @@ Page({
     } catch (err) {
       wx.hideLoading();
       this.setData({ submitting: false });
-      toastError(err.message || '提交失败，请重试');
+      toastError(err.message || i18n.t('common.submitFailed'));
     }
   },
 
@@ -203,7 +222,7 @@ Page({
       submitTimeStr: this.data.submitTimeStr || formatDateTime(Date.now()),
     };
     if (targetStatus === STORE_STATUS.REJECTED && !this.data.rejectReason) {
-      nextData.rejectReason = '营业执照边角有反光，请重新拍摄清晰照片';
+      nextData.rejectReason = i18n.t('auth.rejectedDefaultReason');
     }
     this.setData(nextData);
   },

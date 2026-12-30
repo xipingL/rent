@@ -1,10 +1,15 @@
 const app = getApp();
 const carService = require('../../services/car');
 const rentalService = require('../../services/rental');
+const i18n = require('../../i18n/index');
 const { calcRemainingInfo } = require('../../utils/date');
 
 Page({
   data: {
+    lang: i18n.getLang(),
+    langLabel: i18n.getLangMeta().label,
+    languages: i18n.LANGUAGES,
+    i18n: i18n.getDict(),
     loading: true,
     refreshing: false,
     pendingOrders: [],
@@ -15,13 +20,32 @@ Page({
 
   _timer: null,
 
+  decorateOrder(o) {
+    const info = calcRemainingInfo(o.expireTime);
+    return {
+      ...o,
+      remainingText: info.text,
+      expired: info.expired,
+      isPending: o.isPending || info.expired,
+      renewedChipText: o.renewCount > 0 ? i18n.t('orders.renewedChip', { count: o.renewCount }) : '',
+    };
+  },
+
   onLoad(options) {
     if (options && options.id) {
       this._targetOrderId = options.id;
     }
+    this._unsubI18n = i18n.subscribe(() => {
+      i18n.applyI18n(this);
+      this.setData({
+        pendingOrders: this.data.pendingOrders.map((o) => this.decorateOrder(o)),
+        rentingOrders: this.data.rentingOrders.map((o) => this.decorateOrder(o)),
+      });
+    });
   },
 
   async onShow() {
+    i18n.applyI18n(this);
     if (typeof this.getTabBar === 'function' && this.getTabBar()) {
       this.getTabBar().setData({ active: 1 });
     }
@@ -38,6 +62,10 @@ Page({
 
   onUnload() {
     this.stopTimer();
+    if (this._unsubI18n) {
+      this._unsubI18n();
+      this._unsubI18n = null;
+    }
   },
 
   async loadOrders() {
@@ -47,8 +75,9 @@ Page({
       cars.forEach((c) => { carsMap[c._id] = c; });
 
       const active = await rentalService.listActiveOrdersByCar(carsMap);
-      const pendingOrders = active.filter((o) => o.isPending);
-      const rentingOrders = active.filter((o) => !o.isPending);
+      const decorated = active.map((o) => this.decorateOrder(o));
+      const pendingOrders = decorated.filter((o) => o.isPending);
+      const rentingOrders = decorated.filter((o) => !o.isPending);
 
       this.setData(
         {
@@ -66,7 +95,7 @@ Page({
     } catch (err) {
       console.error('加载订单监控失败:', err);
       this.setData({ loading: false });
-      wx.showToast({ title: '加载订单失败', icon: 'none' });
+      wx.showToast({ title: i18n.t('orders.loadErr'), icon: 'none' });
     }
   },
 
@@ -90,20 +119,10 @@ Page({
   startTimer() {
     this.stopTimer();
     this._timer = setInterval(() => {
-      const refreshItem = (o) => {
-        const info = calcRemainingInfo(o.expireTime);
-        return {
-          ...o,
-          remainingText: info.text,
-          expired: info.expired,
-          isPending: o.isPending || info.expired,
-        };
-      };
-
-      const nextPending = this.data.pendingOrders.map(refreshItem);
+      const nextPending = this.data.pendingOrders.map((o) => this.decorateOrder(o));
       const nextRenting = [];
       this.data.rentingOrders.forEach((o) => {
-        const updated = refreshItem(o);
+        const updated = this.decorateOrder(o);
         if (updated.expired) {
           nextPending.push(updated);
         } else {

@@ -4,14 +4,31 @@ const rentalService = require('../../../../services/rental');
 const { SUBSCRIBE_TEMPLATES } = require('../../../../config/constants');
 const { toDate, formatDateTime, calcExpireTime, calcRemainingInfo } = require('../../../../utils/date');
 const { toastError } = require('../../../../utils/validator');
+const i18n = require('../../../../i18n/index');
+
+function buildDisplayRecords(activeChain) {
+  let renewIdx = 0;
+  return (activeChain || []).map((item) => {
+    const isRenew = item.type === 1;
+    if (isRenew) renewIdx += 1;
+    return {
+      ...item,
+      typeLabel: isRenew ? i18n.t('renew.nthRenew', { n: renewIdx }) : i18n.t('renew.firstRent'),
+      typeTone: isRenew ? 'dark' : 'info',
+    };
+  });
+}
 
 Page({
   data: {
+    lang: i18n.getLang(),
+    i18n: i18n.getDict(),
     loading: true,
     submitting: false,
     car: null,
     activeChain: [],
     displayRecords: [],
+    totalRecordsText: '',
     firstRental: null,
     latestRental: null,
     latestExpireMs: 0,
@@ -22,21 +39,56 @@ Page({
     durationUnit: 'month',
     durationValue: 1,
     durationDays: 30,
+    afterExpireText: i18n.t('renew.afterExpire', { days: 30 }),
     remark: '',
   },
 
   async onLoad(options) {
+    i18n.applyI18n(this);
+    this._unsubI18n = i18n.subscribe(() => {
+      this.refreshI18n();
+    });
+
     const allowed = await app.ensureMerchantAccess();
     if (!allowed) return;
 
     const carId = options && options.id;
     if (!carId) {
-      toastError('缺少车辆参数');
+      toastError(i18n.t('common.missingCarParam'));
       this.goBackDelayed();
       return;
     }
 
     await this.loadData(carId);
+  },
+
+  onShow() {
+    this.refreshI18n();
+  },
+
+  onUnload() {
+    if (this._unsubI18n) {
+      this._unsubI18n();
+      this._unsubI18n = null;
+    }
+  },
+
+  refreshI18n() {
+    i18n.applyI18n(this);
+    const updates = {
+      afterExpireText: i18n.t('renew.afterExpire', { days: this.data.durationDays }),
+    };
+    if (this.data.activeChain && this.data.activeChain.length > 0) {
+      const displayRecords = buildDisplayRecords(this.data.activeChain);
+      updates.displayRecords = displayRecords;
+      updates.totalRecordsText = i18n.t('renew.totalRecords', { count: displayRecords.length });
+    }
+    if (this.data.latestRental) {
+      const remaining = calcRemainingInfo(this.data.latestRental.expireTime);
+      updates.remainingText = remaining.text;
+      updates.isExpired = remaining.expired;
+    }
+    this.setData(updates);
   },
 
   async loadData(carId) {
@@ -47,13 +99,13 @@ Page({
       ]);
 
       if (!car) {
-        toastError('未找到该车辆档案');
+        toastError(i18n.t('common.carNotFound'));
         this.goBackDelayed();
         return;
       }
 
       if (!activeChain || activeChain.length === 0) {
-        toastError('该车辆暂无进行中的租赁记录');
+        toastError(i18n.t('renew.noActiveErr'));
         this.goBackDelayed();
         return;
       }
@@ -64,23 +116,14 @@ Page({
       const latestExpireMs = latestDate.getTime();
       const remaining = calcRemainingInfo(latestRental.expireTime);
       const initialCalc = calcExpireTime(latestExpireMs, { unit: 'month', value: 1 });
-
-      let renewIdx = 0;
-      const displayRecords = activeChain.map((item) => {
-        const isRenew = item.type === 1;
-        if (isRenew) renewIdx += 1;
-        return {
-          ...item,
-          typeLabel: isRenew ? `第${renewIdx}次续租` : '首次租赁',
-          typeTone: isRenew ? 'dark' : 'info',
-        };
-      });
+      const displayRecords = buildDisplayRecords(activeChain);
 
       this.setData({
         loading: false,
         car,
         activeChain,
         displayRecords,
+        totalRecordsText: i18n.t('renew.totalRecords', { count: displayRecords.length }),
         firstRental,
         latestRental,
         latestExpireMs,
@@ -89,11 +132,12 @@ Page({
         expireTime: initialCalc.expireTime,
         expireTimeStr: formatDateTime(initialCalc.expireTime),
         durationDays: initialCalc.durationDays,
+        afterExpireText: i18n.t('renew.afterExpire', { days: initialCalc.durationDays }),
       });
     } catch (err) {
       console.error('加载续租数据失败:', err);
       this.setData({ loading: false });
-      toastError('加载租赁信息失败');
+      toastError(i18n.t('common.loadFailed'));
       this.goBackDelayed();
     }
   },
@@ -117,6 +161,7 @@ Page({
       durationDays,
       expireTime,
       expireTimeStr,
+      afterExpireText: i18n.t('renew.afterExpire', { days: durationDays }),
     });
   },
 
@@ -133,7 +178,7 @@ Page({
   async onSubmit() {
     if (this.data.submitting || !this.data.car || !this.data.activeChain.length) return;
     if (!this.data.expireTime || this.data.expireTime <= this.data.latestExpireMs) {
-      toastError('请选择有效的续租时长');
+      toastError(i18n.t('renew.valDuration'));
       return;
     }
 
@@ -148,7 +193,7 @@ Page({
     }
 
     this.setData({ submitting: true });
-    wx.showLoading({ title: '提交续租中...' });
+    wx.showLoading({ title: i18n.t('renew.submitting') });
     try {
       await rentalService.createRenew(this.data.car, this.data.activeChain, {
         expireTime: this.data.expireTime,
@@ -158,14 +203,14 @@ Page({
         remark: this.data.remark,
       });
       wx.hideLoading();
-      wx.showToast({ title: '续租成功', icon: 'success' });
+      wx.showToast({ title: i18n.t('renew.successToast'), icon: 'success' });
       setTimeout(() => {
         wx.switchTab({ url: '/pages/orders/orders' });
       }, 900);
     } catch (err) {
       wx.hideLoading();
       this.setData({ submitting: false });
-      toastError(err.message || '续租失败，请重试');
+      toastError(err.message || i18n.t('common.submitFailed'));
     }
   },
 });

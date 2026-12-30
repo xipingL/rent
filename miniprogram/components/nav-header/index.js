@@ -1,3 +1,5 @@
+const i18n = require('../../i18n/index');
+
 Component({
   options: {
     multipleSlots: true,
@@ -13,6 +15,7 @@ Component({
   data: {
     statusBarHeight: 20,
     navContentHeight: 44,
+    backText: i18n.t('common.back'),
   },
   lifetimes: {
     attached() {
@@ -21,7 +24,17 @@ Component({
       this.setData({
         statusBarHeight: sys.statusBarHeight || 20,
         navContentHeight: sys.navContentHeight || 44,
+        backText: i18n.t('common.back'),
       });
+      this._unsub = i18n.subscribe(() => {
+        this.setData({ backText: i18n.t('common.back') });
+      });
+    },
+    detached() {
+      if (this._unsub) {
+        this._unsub();
+        this._unsub = null;
+      }
     },
   },
   methods: {

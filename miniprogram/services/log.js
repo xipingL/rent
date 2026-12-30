@@ -1,7 +1,7 @@
 const mock = require('./mock-store');
 const { fetchAll } = require('./db-helper');
-const { ACTION_TEXT } = require('../config/constants');
 const { formatDateTime } = require('../utils/date');
+const i18n = require('../i18n/index');
 
 async function addLog({ action, collection, record_id, car_id, remark }) {
   const app = getApp();
@@ -49,7 +49,9 @@ async function listLogs() {
 
   return logs.map((l) => ({
     ...l,
-    actionLabel: ACTION_TEXT[l.action] || '业务操作',
+    actionLabel: i18n.t(`status.action.${l.action}`) !== `status.action.${l.action}`
+      ? i18n.t(`status.action.${l.action}`)
+      : i18n.t('status.action.default'),
     createTimeStr: formatDateTime(l.createTime),
   }));
 }

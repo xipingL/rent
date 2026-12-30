@@ -1,3 +1,5 @@
+const i18n = require('../../i18n/index');
+
 Component({
   properties: {
     label: { type: String, value: '' },
@@ -7,12 +9,30 @@ Component({
     maxCount: { type: Number, value: 6 },
     // single 模式传 String，多图模式传 Array<String>
     value: { type: null, value: null },
-    placeholder: { type: String, value: '点击上传' },
+    placeholder: { type: String, value: '' },
     readonly: { type: Boolean, value: false },
   },
 
   data: {
     list: [],
+    tOpt: '选填',
+    tReplace: '重拍/更换',
+    tNotUploaded: '未上传',
+    tNoPhoto: '暂无照片',
+    tDefaultPh: '点击上传',
+  },
+
+  lifetimes: {
+    attached() {
+      this.syncI18n();
+      this._unsub = i18n.subscribe(() => this.syncI18n());
+    },
+    detached() {
+      if (this._unsub) {
+        this._unsub();
+        this._unsub = null;
+      }
+    },
   },
 
   observers: {
@@ -26,6 +46,16 @@ Component({
   },
 
   methods: {
+    syncI18n() {
+      this.setData({
+        tOpt: i18n.t('common.optional'),
+        tReplace: i18n.t('comp.replacePhoto'),
+        tNotUploaded: i18n.t('comp.notUploaded'),
+        tNoPhoto: i18n.t('common.noPhoto'),
+        tDefaultPh: i18n.t('comp.uploadClick'),
+      });
+    },
+
     onChoose() {
       if (this.data.readonly) return;
       const remain = this.data.single ? 1 : Math.max(1, this.data.maxCount - this.data.list.length);

@@ -4,6 +4,7 @@ const saleService = require('../../../../services/sale');
 const { CAR_STATUS } = require('../../../../config/constants');
 const { formatDate, formatTimeOnly } = require('../../../../utils/date');
 const { isValidPhone, isValidIdCard, sanitizePhone, toastError } = require('../../../../utils/validator');
+const i18n = require('../../../../i18n/index');
 
 function combineDateTime(dateStr, timeStr) {
   const [y, m, d] = String(dateStr || '').split('-').map(Number);
@@ -15,16 +16,18 @@ function combineDateTime(dateStr, timeStr) {
 function buildArchivePhotos(car) {
   if (!car) return [];
   return [
-    { label: '车头照', url: car.photoFrontUrl },
-    { label: '车身侧面', url: car.photoSideUrl },
-    { label: '车尾照', url: car.photoBackUrl },
-    { label: '车架号特写', url: car.frameNoPhotoUrl },
-    { label: '牌照特写', url: car.plateNoPhotoUrl },
+    { key: 'front', label: i18n.t('rental.archiveLabels.front'), url: car.photoFrontUrl },
+    { key: 'side', label: i18n.t('rental.archiveLabels.side'), url: car.photoSideUrl },
+    { key: 'back', label: i18n.t('rental.archiveLabels.back'), url: car.photoBackUrl },
+    { key: 'frame', label: i18n.t('rental.archiveLabels.frame'), url: car.frameNoPhotoUrl },
+    { key: 'plate', label: i18n.t('rental.archiveLabels.plate'), url: car.plateNoPhotoUrl },
   ].filter((item) => Boolean(item.url));
 }
 
 Page({
   data: {
+    lang: i18n.getLang(),
+    i18n: i18n.getDict(),
     loading: true,
     submitting: false,
     car: null,
@@ -45,12 +48,17 @@ Page({
   },
 
   async onLoad(options) {
+    i18n.applyI18n(this);
+    this._unsubI18n = i18n.subscribe(() => {
+      this.refreshI18n();
+    });
+
     const allowed = await app.ensureMerchantAccess();
     if (!allowed) return;
 
     const carId = options && options.id;
     if (!carId) {
-      toastError('缺少车辆参数');
+      toastError(i18n.t('common.missingCarParam'));
       this.goBackDelayed();
       return;
     }
@@ -64,16 +72,36 @@ Page({
     await this.loadCar(carId);
   },
 
+  onShow() {
+    this.refreshI18n();
+  },
+
+  onUnload() {
+    if (this._unsubI18n) {
+      this._unsubI18n();
+      this._unsubI18n = null;
+    }
+  },
+
+  refreshI18n() {
+    i18n.applyI18n(this);
+    if (this.data.car) {
+      this.setData({
+        archivePhotos: buildArchivePhotos(this.data.car),
+      });
+    }
+  },
+
   async loadCar(carId) {
     try {
       const car = await carService.getCarById(carId);
       if (!car) {
-        toastError('未找到这辆车的记录');
+        toastError(i18n.t('common.carNotFound'));
         this.goBackDelayed();
         return;
       }
       if (car.status !== CAR_STATUS.IDLE) {
-        toastError('仅空闲车辆可出售');
+        toastError(i18n.t('sale.onlyIdleErr'));
         this.goBackDelayed();
         return;
       }
@@ -85,7 +113,7 @@ Page({
     } catch (err) {
       console.error('加载车辆信息失败:', err);
       this.setData({ loading: false });
-      toastError('加载车辆失败');
+      toastError(i18n.t('common.loadFailed'));
       this.goBackDelayed();
     }
   },
@@ -141,17 +169,17 @@ Page({
 
   validate() {
     const f = this.data.form;
-    if (!f.buyerName.trim()) return toastError('请输入新车主姓名');
-    if (!isValidPhone(f.buyerPhone)) return toastError('请输入正确的11位新车主手机号');
+    if (!f.buyerName.trim()) return toastError(i18n.t('sale.valName'));
+    if (!isValidPhone(f.buyerPhone)) return toastError(i18n.t('sale.valPhone'));
     if (f.buyerIdCardNo.trim() && !isValidIdCard(f.buyerIdCardNo)) {
-      return toastError('新车主身份证号格式不正确');
+      return toastError(i18n.t('sale.valIdNo'));
     }
-    if (!f.buyerIdCardFront) return toastError('请上传新车主身份证正面');
-    if (!f.buyerIdCardBack) return toastError('请上传新车主身份证反面');
-    if (!f.buyerRegion || f.buyerRegion.length < 2) return toastError('请选择新车主所在省市区');
-    if (!f.buyerAddress.trim()) return toastError('请输入住址或使用区域详细地址');
+    if (!f.buyerIdCardFront) return toastError(i18n.t('sale.valIdFront'));
+    if (!f.buyerIdCardBack) return toastError(i18n.t('sale.valIdBack'));
+    if (!f.buyerRegion || f.buyerRegion.length < 2) return toastError(i18n.t('sale.valRegion'));
+    if (!f.buyerAddress.trim()) return toastError(i18n.t('sale.valAddr'));
     if (!Array.isArray(f.saleAgreementPhotos) || f.saleAgreementPhotos.length === 0) {
-      return toastError('请上传门店与新车主签署的转让协议');
+      return toastError(i18n.t('sale.valAgree'));
     }
     return true;
   },
@@ -160,9 +188,10 @@ Page({
     if (this.data.submitting || !this.data.car || !this.validate()) return;
 
     wx.showModal({
-      title: '确认办理二手车销售',
-      content: '确认售出后该车将标记为「已售出」，不可再出租、出售或删除',
-      confirmText: '确认售出',
+      title: i18n.t('sale.modalTitle'),
+      content: i18n.t('sale.modalContent'),
+      confirmText: i18n.t('sale.modalConfirm'),
+      cancelText: i18n.t('common.cancel'),
       confirmColor: '#0066cc',
       success: (res) => {
         if (res.confirm) {
@@ -174,7 +203,7 @@ Page({
 
   async doCreateSale() {
     this.setData({ submitting: true });
-    wx.showLoading({ title: '登记售出中...' });
+    wx.showLoading({ title: i18n.t('sale.submitting') });
     try {
       const saleTime = combineDateTime(this.data.saleDate, this.data.saleTimeOnly);
       await saleService.createSale(this.data.car, {
@@ -182,7 +211,7 @@ Page({
         saleTime,
       });
       wx.hideLoading();
-      wx.showToast({ title: '销售登记成功', icon: 'success' });
+      wx.showToast({ title: i18n.t('sale.successToast'), icon: 'success' });
       const carId = this.data.car._id;
       setTimeout(() => {
         wx.redirectTo({
@@ -192,7 +221,7 @@ Page({
     } catch (err) {
       wx.hideLoading();
       this.setData({ submitting: false });
-      toastError(err.message || '销售登记失败，请重试');
+      toastError(err.message || i18n.t('common.submitFailed'));
     }
   },
 });

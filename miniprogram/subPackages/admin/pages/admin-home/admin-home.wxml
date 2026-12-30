@@ -1,39 +1,41 @@
 <view class="page-wrap">
-  <nav-header title="门店审核" subtitle="管理员 · 仅管理门店认证与启停" showBack="{{false}}" />
+  <nav-header title="{{i18n.admin.homeTitle}}" subtitle="{{i18n.admin.homeSub}}" showBack="{{false}}">
+    <lang-switcher slot="right" compact="{{true}}" />
+  </nav-header>
 
   <view class="page-body">
     <!-- 深色统计卡片 -->
     <view class="card-dark admin-hero">
       <view class="hero-top">
         <view>
-          <text class="hero-kicker">管理员工作台</text>
-          <view class="hero-title">门店认证概况</view>
+          <text class="hero-kicker">{{i18n.admin.kicker}}</text>
+          <view class="hero-title">{{i18n.admin.heroTitle}}</view>
         </view>
-        <view class="subscribe-pill" bindtap="onSubscribeReview">待审核提醒</view>
+        <view class="subscribe-pill" bindtap="onSubscribeReview">{{i18n.admin.subscribeBtn}}</view>
       </view>
 
       <view class="kpi-grid">
         <view class="kpi-cell" data-status="pending" bindtap="onSwitchStatus">
           <text class="kpi-num warn tabular">{{counts.pending}}</text>
-          <text class="kpi-label">待审核</text>
+          <text class="kpi-label">{{i18n.admin.tabPending}}</text>
         </view>
         <view class="kpi-cell" data-status="approved" bindtap="onSwitchStatus">
           <text class="kpi-num ok tabular">{{counts.approved}}</text>
-          <text class="kpi-label">已通过</text>
+          <text class="kpi-label">{{i18n.admin.tabApproved}}</text>
         </view>
         <view class="kpi-cell" data-status="rejected" bindtap="onSwitchStatus">
           <text class="kpi-num danger tabular">{{counts.rejected}}</text>
-          <text class="kpi-label">已驳回</text>
+          <text class="kpi-label">{{i18n.admin.tabRejected}}</text>
         </view>
         <view class="kpi-cell" data-status="disabled" bindtap="onSwitchStatus">
           <text class="kpi-num muted tabular">{{counts.disabled}}</text>
-          <text class="kpi-label">已停用</text>
+          <text class="kpi-label">{{i18n.admin.tabDisabled}}</text>
         </view>
       </view>
 
       <view class="privacy-notice">
-        <text class="notice-tag">权限说明</text>
-        <text class="notice-text">管理员仅审核门店营业执照与启停状态，不查看各门店车辆与客户记录</text>
+        <text class="notice-tag">{{i18n.admin.privacyTag}}</text>
+        <text class="notice-text">{{i18n.admin.privacyText}}</text>
       </view>
     </view>
 
@@ -58,25 +60,25 @@
       <input
         class="search-input"
         value="{{keyword}}"
-        placeholder="搜索门店名称 / 法人姓名 / 所在地区"
+        placeholder="{{i18n.admin.searchPh}}"
         placeholder-class="form-input-placeholder"
         confirm-type="search"
         bindinput="onKeywordInput"
       />
-      <view wx:if="{{keyword}}" class="clear-x" bindtap="onClearKeyword">清除</view>
+      <view wx:if="{{keyword}}" class="clear-x" bindtap="onClearKeyword">{{i18n.common.clearShort}}</view>
     </view>
 
     <!-- 加载态 -->
     <view wx:if="{{loading}}" class="loading-card">
-      <text>正在加载门店列表...</text>
+      <text>{{i18n.admin.loading}}</text>
     </view>
 
     <!-- 空状态 -->
     <empty-state
       wx:elif="{{displayStores.length === 0}}"
-      title="当前状态暂无门店"
-      desc="{{keyword ? '试试修改搜索关键词' : '该状态下暂时没有需要处理的门店'}}"
-      actionText="{{keyword ? '清空搜索' : ''}}"
+      title="{{i18n.admin.emptyTitle}}"
+      desc="{{keyword ? i18n.admin.emptyKwDesc : i18n.admin.emptyRawDesc}}"
+      actionText="{{keyword ? i18n.admin.clearSearch : ''}}"
       bind:action="onClearKeyword"
     />
 
@@ -90,7 +92,7 @@
         bindtap="goToReview"
       >
         <view class="store-top">
-          <view class="store-name">{{item.storeName || '未命名门店'}}</view>
+          <view class="store-name">{{item.storeName || i18n.admin.unnamedStore}}</view>
           <status-pill domain="store" status="{{item.status}}" />
         </view>
 
@@ -98,30 +100,30 @@
 
         <view class="store-meta-box">
           <view class="meta-row">
-            <text class="meta-key">门店法人</text>
+            <text class="meta-key">{{i18n.admin.legalLabel}}</text>
             <text class="meta-val">{{item.legalPersonName || '-'}} · <text class="tabular">{{item.legalPersonPhone || '-'}}</text></text>
           </view>
           <view class="meta-row">
-            <text class="meta-key">提交时间</text>
+            <text class="meta-key">{{i18n.admin.submitTimeLabel}}</text>
             <text class="meta-val tabular">{{item.submitTimeStr}}</text>
           </view>
         </view>
 
         <view wx:if="{{item.status === 'rejected' && item.rejectReason}}" class="reject-hint">
-          <text class="reject-hint-label">不通过原因：</text>
+          <text class="reject-hint-label">{{i18n.admin.rejectReasonPrefix}}</text>
           <text class="reject-hint-text">{{item.rejectReason}}</text>
         </view>
 
         <view class="store-foot">
-          <text class="foot-tip">核对营业执照与法人身份证</text>
-          <text class="foot-cta">审核门店资料 ›</text>
+          <text class="foot-tip">{{i18n.admin.footTip}}</text>
+          <text class="foot-cta">{{i18n.admin.footCta}}</text>
         </view>
       </view>
     </block>
 
     <!-- 演示模式切换返回 -->
     <view wx:if="{{demoMode}}" class="demo-bar">
-      <button class="btn-outline btn-sm" bindtap="onBackToMerchantDemo">返回门店端预览</button>
+      <button class="btn-outline btn-sm" bindtap="onBackToMerchantDemo">{{i18n.admin.backMerchant}}</button>
     </view>
   </view>
 </view>

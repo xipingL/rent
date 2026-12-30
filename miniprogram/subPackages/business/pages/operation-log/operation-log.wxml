@@ -1,5 +1,5 @@
 <view class="page-wrap">
-  <nav-header title="操作记录" subtitle="查看入库、出租、续租、结算、售出记录" showBack="{{true}}" />
+  <nav-header title="{{i18n.log.navTitle}}" subtitle="{{i18n.log.navSub}}" showBack="{{true}}" />
 
   <view class="page-body">
     <!-- 筛选面板 -->
@@ -8,16 +8,16 @@
         <input
           class="search-input"
           value="{{keyword}}"
-          placeholder="搜索操作内容（车名 / 牌照号 / 客户姓名）"
+          placeholder="{{i18n.log.searchPh}}"
           placeholder-class="form-input-placeholder"
           confirm-type="search"
           bindinput="onKeywordInput"
         />
-        <view wx:if="{{keyword}}" class="clear-x" bindtap="onClearKeyword">清除</view>
+        <view wx:if="{{keyword}}" class="clear-x" bindtap="onClearKeyword">{{i18n.common.clearShort}}</view>
       </view>
 
       <view class="picker-row">
-        <text class="row-label">操作类型</text>
+        <text class="row-label">{{i18n.log.actionType}}</text>
         <picker
           class="action-picker"
           mode="selector"
@@ -34,35 +34,35 @@
       </view>
 
       <view class="date-row">
-        <text class="row-label">日期范围</text>
+        <text class="row-label">{{i18n.log.dateRange}}</text>
         <picker class="date-picker" mode="date" value="{{startDate}}" bindchange="onStartDateChange">
           <view class="date-chip {{startDate ? 'filled' : ''}}">
-            <text class="tabular">{{startDate || '开始日期'}}</text>
+            <text class="tabular">{{startDate || i18n.common.startDate}}</text>
           </view>
         </picker>
-        <text class="date-sep">至</text>
+        <text class="date-sep">{{i18n.common.to}}</text>
         <picker class="date-picker" mode="date" value="{{endDate}}" bindchange="onEndDateChange">
           <view class="date-chip {{endDate ? 'filled' : ''}}">
-            <text class="tabular">{{endDate || '结束日期'}}</text>
+            <text class="tabular">{{endDate || i18n.common.endDate}}</text>
           </view>
         </picker>
       </view>
 
       <view class="filter-foot">
-        <text class="count-text">共 <text class="count-strong tabular">{{totalCount}}</text> 条操作记录</text>
-        <view wx:if="{{hasActiveFilters}}" class="clear-btn" bindtap="onResetFilters">清空筛选</view>
+        <text class="count-text">{{i18n.log.countPrefix}} <text class="count-strong tabular">{{totalCount}}</text> {{i18n.log.countSuffix}}</text>
+        <view wx:if="{{hasActiveFilters}}" class="clear-btn" bindtap="onResetFilters">{{i18n.common.clearFilter}}</view>
       </view>
     </view>
 
     <view wx:if="{{loading}}" class="loading-card">
-      <text>正在加载操作记录...</text>
+      <text>{{i18n.log.loading}}</text>
     </view>
 
     <empty-state
       wx:elif="{{displayLogs.length === 0}}"
-      title="暂无匹配的操作记录"
-      desc="{{hasActiveFilters ? '清空筛选条件后可查看全部记录' : '入库、出租、续租、结算、售出等操作会自动记录在这里'}}"
-      actionText="{{hasActiveFilters ? '清空筛选' : ''}}"
+      title="{{i18n.log.emptyTitle}}"
+      desc="{{hasActiveFilters ? i18n.log.emptyFilteredDesc : i18n.log.emptyRawDesc}}"
+      actionText="{{hasActiveFilters ? i18n.common.clearFilter : ''}}"
       bind:action="onResetFilters"
     />
 
@@ -83,19 +83,19 @@
             <text class="log-time tabular">{{item.createTimeStr}}</text>
           </view>
 
-          <view class="log-remark">{{item.remark || '已完成门店操作'}}</view>
+          <view class="log-remark">{{item.remark || i18n.log.defaultRemark}}</view>
 
           <view wx:if="{{item.canOpenCar}}" class="log-foot">
-            <text class="log-link" data-car-id="{{item.car_id}}" bindtap="goToCarDetail">查看车辆记录 ›</text>
+            <text class="log-link" data-car-id="{{item.car_id}}" bindtap="goToCarDetail">{{i18n.common.viewCarRecord}}</text>
           </view>
         </view>
       </view>
 
       <view class="pager-foot">
         <button wx:if="{{hasMore}}" class="btn-secondary btn-sm" bindtap="loadMore">
-          加载更多（已显示 {{displayLogs.length}} / {{totalCount}}）
+          {{loadMoreText}}
         </button>
-        <text wx:else class="pager-end tabular">已显示全部 {{totalCount}} 条记录</text>
+        <text wx:else class="pager-end tabular">{{allShownText}}</text>
       </view>
     </view>
   </view>

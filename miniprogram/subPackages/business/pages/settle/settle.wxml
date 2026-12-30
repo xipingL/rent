@@ -1,8 +1,8 @@
 <view class="page-wrap">
-  <nav-header title="还车结算" subtitle="核对车况照片并归还车辆" showBack="{{true}}" />
+  <nav-header title="{{i18n.settle.navTitle}}" subtitle="{{i18n.settle.navSub}}" showBack="{{true}}" />
 
   <view wx:if="{{loading}}" class="loading-card">
-    <text>正在加载出租记录...</text>
+    <text>{{i18n.settle.loading}}</text>
   </view>
 
   <view wx:elif="{{car}}" class="page-body-footer">
@@ -21,16 +21,16 @@
             <status-pill domain="car" status="{{car.status}}" />
           </view>
           <view class="car-summary-sub">
-            <text class="plate-badge">{{car.plateNo || '未上牌'}}</text>
+            <text class="plate-badge">{{car.plateNo || i18n.common.unplated}}</text>
             <text wx:if="{{car.brand}}" class="car-brand">{{car.brand}}</text>
           </view>
-          <text wx:if="{{car.frameNo}}" class="car-frame tabular">车架号：{{car.frameNo}}</text>
+          <text wx:if="{{car.frameNo}}" class="car-frame tabular">{{i18n.garage.frameNo}}: {{car.frameNo}}</text>
         </view>
       </view>
 
       <view class="renter-strip">
         <view class="renter-strip-left">
-          <text class="renter-strip-label">租车人</text>
+          <text class="renter-strip-label">{{i18n.settle.renterLabel}}</text>
           <text class="renter-strip-name">{{firstRental.renterName || '-'}}</text>
         </view>
         <view class="renter-phone-btn tabular" bindtap="onCallRenter">
@@ -41,7 +41,7 @@
       <view class="period-status-bar {{isExpired ? 'status-expired' : 'status-normal'}}">
         <view class="period-status-left">
           <view class="status-dot {{isExpired ? 'dot-red' : 'dot-blue'}}"></view>
-          <text class="period-status-label">{{isExpired ? '已超时' : '剩余租期'}}</text>
+          <text class="period-status-label">{{isExpired ? i18n.settle.overdueLabel : i18n.settle.remainingLabel}}</text>
         </view>
         <text class="period-status-val tabular">{{remainingText}}</text>
       </view>
@@ -50,22 +50,22 @@
     <!-- 本次租车与续租明细 -->
     <view class="card">
       <view class="section-head">
-        <text class="section-title">本次出租明细</text>
-        <text class="section-sub tabular">累计 {{totalDurationDays}} 天 · {{displayRecords.length}} 条</text>
+        <text class="section-title">{{i18n.settle.sectionRecords}}</text>
+        <text class="section-sub tabular">{{summaryMetaText}}</text>
       </view>
 
       <view class="record-list">
         <view wx:for="{{displayRecords}}" wx:key="_id" class="record-item">
           <view class="record-head">
             <status-pill domain="custom" text="{{item.typeLabel}}" tone="{{item.typeTone}}" />
-            <text class="record-days tabular">{{item.durationDays || '-'}} 天</text>
+            <text class="record-days tabular">{{item.durationDays || '-'}} {{i18n.common.daysUnit}}</text>
           </view>
           <view class="record-dates tabular">
             <text>{{item.startTimeStr}}</text>
-            <text class="date-sep">至</text>
+            <text class="date-sep">{{i18n.common.to}}</text>
             <text>{{item.expireTimeStr}}</text>
           </view>
-          <view wx:if="{{item.remark}}" class="record-remark">备注：{{item.remark}}</view>
+          <view wx:if="{{item.remark}}" class="record-remark">{{i18n.renew.remarkPrefix}}{{item.remark}}</view>
         </view>
       </view>
     </view>
@@ -73,12 +73,12 @@
     <!-- 出租时留存照片（人车合影 + 车况照片） -->
     <view class="card">
       <view class="section-head">
-        <text class="section-title">出租时留存照片</text>
-        <text class="section-sub">点击放大核对车况</text>
+        <text class="section-title">{{i18n.settle.sectionCompare}}</text>
+        <text class="section-sub">{{i18n.settle.compareSub}}</text>
       </view>
 
       <view wx:if="{{personCarPhotoUrl}}" class="compare-block">
-        <text class="compare-label">出租时人车合影</text>
+        <text class="compare-label">{{i18n.settle.personCarTitle}}</text>
         <image
           class="compare-hero"
           src="{{personCarPhotoUrl}}"
@@ -89,7 +89,7 @@
       </view>
 
       <view wx:if="{{vehiclePhotoUrls.length > 0}}" class="compare-block">
-        <text class="compare-label">出租时车况照片（{{vehiclePhotoUrls.length}}张）</text>
+        <text class="compare-label">{{condPhotosTitleText}}</text>
         <view class="compare-grid">
           <image
             wx:for="{{vehiclePhotoUrls}}"
@@ -104,36 +104,36 @@
       </view>
 
       <view wx:if="{{!personCarPhotoUrl && vehiclePhotoUrls.length === 0}}" class="compare-empty">
-        该订单暂无出租时照片
+        {{i18n.settle.noComparePhotos}}
       </view>
     </view>
 
     <!-- 还车验车登记 -->
     <view class="card">
       <view class="section-head">
-        <text class="section-title">还车验车登记</text>
-        <text class="section-sub">仅核对车况，不涉及收款</text>
+        <text class="section-title">{{i18n.settle.sectionReturn}}</text>
+        <text class="section-sub">{{i18n.settle.returnSub}}</text>
       </view>
 
       <photo-uploader
-        label="还车验车照片"
+        label="{{i18n.settle.returnPhotosLabel}}"
         required="{{false}}"
         single="{{false}}"
         maxCount="{{6}}"
         value="{{settlePhotos}}"
-        placeholder="上传验车照"
-        hint="可拍摄归还后的车身、仪表盘及随车配件，支持删除重拍"
+        placeholder="{{i18n.settle.returnPhotosPh}}"
+        hint="{{i18n.settle.returnPhotosHint}}"
         bind:change="onPhotosChange"
       />
 
       <view class="form-group remark-group">
         <view class="form-label">
-          <text>还车备注</text>
-          <text class="form-opt">选填</text>
+          <text>{{i18n.settle.remarkLabel}}</text>
+          <text class="form-opt">{{i18n.common.optional}}</text>
         </view>
         <textarea
           class="form-textarea"
-          placeholder="选填：如车身完好、充电器及头盔已归还、划痕说明等"
+          placeholder="{{i18n.settle.remarkPh}}"
           placeholder-class="form-input-placeholder"
           value="{{settleRemark}}"
           maxlength="300"
@@ -145,9 +145,9 @@
 
   <!-- 底部磨砂操作栏 -->
   <view wx:if="{{car}}" class="sticky-footer">
-    <view class="footer-tip">确认结算后，该车将立即恢复为空闲状态</view>
+    <view class="footer-tip">{{i18n.settle.footerTip}}</view>
     <button class="btn-primary" loading="{{submitting}}" disabled="{{submitting}}" bindtap="onSubmit">
-      确认还车结算
+      {{i18n.settle.submitBtn}}
     </button>
   </view>
 </view>

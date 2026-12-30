@@ -4,6 +4,7 @@ const rentalService = require('../../../../services/rental');
 const { CAR_STATUS, SUBSCRIBE_TEMPLATES } = require('../../../../config/constants');
 const { formatDate, formatTimeOnly, formatDateTime, calcExpireTime } = require('../../../../utils/date');
 const { isValidPhone, sanitizePhone, toastError } = require('../../../../utils/validator');
+const i18n = require('../../../../i18n/index');
 
 function combineDateTime(dateStr, timeStr) {
   const [y, m, d] = String(dateStr || '').split('-').map(Number);
@@ -15,20 +16,23 @@ function combineDateTime(dateStr, timeStr) {
 function buildArchivePhotos(car) {
   if (!car) return [];
   return [
-    { label: '车头照', url: car.photoFrontUrl },
-    { label: '车身侧面', url: car.photoSideUrl },
-    { label: '车尾照', url: car.photoBackUrl },
-    { label: '车架号特写', url: car.frameNoPhotoUrl },
-    { label: '牌照特写', url: car.plateNoPhotoUrl },
+    { key: 'front', label: i18n.t('rental.archiveLabels.front'), url: car.photoFrontUrl },
+    { key: 'side', label: i18n.t('rental.archiveLabels.side'), url: car.photoSideUrl },
+    { key: 'back', label: i18n.t('rental.archiveLabels.back'), url: car.photoBackUrl },
+    { key: 'frame', label: i18n.t('rental.archiveLabels.frame'), url: car.frameNoPhotoUrl },
+    { key: 'plate', label: i18n.t('rental.archiveLabels.plate'), url: car.plateNoPhotoUrl },
   ].filter((item) => Boolean(item.url));
 }
 
 Page({
   data: {
+    lang: i18n.getLang(),
+    i18n: i18n.getDict(),
     loading: true,
     submitting: false,
     car: null,
     archivePhotos: [],
+    totalPhotosText: '',
     startDate: '',
     startTimeOnly: '',
     startTime: 0,
@@ -37,7 +41,8 @@ Page({
     durationUnit: 'month',
     durationValue: 1,
     durationDays: 30,
-    durationLabel: '1个月',
+    durationLabel: i18n.t('comp.presets.1m'),
+    estExpireText: i18n.t('rental.estExpire', { days: 30 }),
     form: {
       renterName: '',
       renterPhone: '',
@@ -50,12 +55,17 @@ Page({
   },
 
   async onLoad(options) {
+    i18n.applyI18n(this);
+    this._unsubI18n = i18n.subscribe(() => {
+      this.refreshI18n();
+    });
+
     const allowed = await app.ensureMerchantAccess();
     if (!allowed) return;
 
     const carId = options && options.id;
     if (!carId) {
-      toastError('缺少车辆参数');
+      toastError(i18n.t('common.missingCarParam'));
       this.goBackDelayed();
       return;
     }
@@ -73,33 +83,60 @@ Page({
       expireTime: initialCalc.expireTime,
       expireTimeStr: formatDateTime(initialCalc.expireTime),
       durationDays: initialCalc.durationDays,
+      estExpireText: i18n.t('rental.estExpire', { days: initialCalc.durationDays }),
     });
 
     await this.loadCar(carId);
+  },
+
+  onShow() {
+    this.refreshI18n();
+  },
+
+  onUnload() {
+    if (this._unsubI18n) {
+      this._unsubI18n();
+      this._unsubI18n = null;
+    }
+  },
+
+  refreshI18n() {
+    i18n.applyI18n(this);
+    const updates = {
+      estExpireText: i18n.t('rental.estExpire', { days: this.data.durationDays }),
+    };
+    if (this.data.car) {
+      const archivePhotos = buildArchivePhotos(this.data.car);
+      updates.archivePhotos = archivePhotos;
+      updates.totalPhotosText = i18n.t('rental.totalPhotos', { count: archivePhotos.length });
+    }
+    this.setData(updates);
   },
 
   async loadCar(carId) {
     try {
       const car = await carService.getCarById(carId);
       if (!car) {
-        toastError('未找到该车辆档案');
+        toastError(i18n.t('common.carNotFound'));
         this.goBackDelayed();
         return;
       }
       if (car.status !== CAR_STATUS.IDLE) {
-        toastError('仅空闲车辆可办理租赁');
+        toastError(i18n.t('rental.onlyIdleErr'));
         this.goBackDelayed();
         return;
       }
+      const archivePhotos = buildArchivePhotos(car);
       this.setData({
         loading: false,
         car,
-        archivePhotos: buildArchivePhotos(car),
+        archivePhotos,
+        totalPhotosText: i18n.t('rental.totalPhotos', { count: archivePhotos.length }),
       });
     } catch (err) {
       console.error('加载车辆详情失败:', err);
       this.setData({ loading: false });
-      toastError('加载车辆失败');
+      toastError(i18n.t('common.loadFailed'));
       this.goBackDelayed();
     }
   },
@@ -160,18 +197,19 @@ Page({
       expireTime,
       expireTimeStr,
       durationLabel: label || '',
+      estExpireText: i18n.t('rental.estExpire', { days: durationDays }),
     });
   },
 
   validate() {
     const f = this.data.form;
-    if (!f.renterName.trim()) return toastError('请输入租车人姓名');
-    if (!isValidPhone(f.renterPhone)) return toastError('请输入正确的11位租车人手机号');
-    if (!f.idCardFront) return toastError('请上传租车人身份证正面');
-    if (!f.idCardBack) return toastError('请上传租车人身份证反面');
-    if (!f.personCarPhoto) return toastError('请上传人车合影照片');
+    if (!f.renterName.trim()) return toastError(i18n.t('rental.valName'));
+    if (!isValidPhone(f.renterPhone)) return toastError(i18n.t('rental.valPhone'));
+    if (!f.idCardFront) return toastError(i18n.t('rental.valIdFront'));
+    if (!f.idCardBack) return toastError(i18n.t('rental.valIdBack'));
+    if (!f.personCarPhoto) return toastError(i18n.t('rental.valPersonCar'));
     if (!this.data.expireTime || this.data.expireTime <= this.data.startTime) {
-      return toastError('请选择有效的租赁时长');
+      return toastError(i18n.t('rental.valDuration'));
     }
     return true;
   },
@@ -191,7 +229,7 @@ Page({
     }
 
     this.setData({ submitting: true });
-    wx.showLoading({ title: '提交租赁中...' });
+    wx.showLoading({ title: i18n.t('rental.submitting') });
     try {
       await rentalService.createRental(this.data.car, {
         ...this.data.form,
@@ -202,14 +240,14 @@ Page({
         durationDays: this.data.durationDays,
       });
       wx.hideLoading();
-      wx.showToast({ title: '租赁登记成功', icon: 'success' });
+      wx.showToast({ title: i18n.t('rental.successToast'), icon: 'success' });
       setTimeout(() => {
         wx.switchTab({ url: '/pages/orders/orders' });
       }, 900);
     } catch (err) {
       wx.hideLoading();
       this.setData({ submitting: false });
-      toastError(err.message || '提交失败，请重试');
+      toastError(err.message || i18n.t('common.submitFailed'));
     }
   },
 });

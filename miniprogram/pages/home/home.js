@@ -2,11 +2,17 @@ const app = getApp();
 const statsService = require('../../services/stats');
 const carService = require('../../services/car');
 const rentalService = require('../../services/rental');
+const i18n = require('../../i18n/index');
+const { calcRemainingInfo } = require('../../utils/date');
 
 Page({
   data: {
+    lang: i18n.getLang(),
+    langLabel: i18n.getLangMeta().label,
+    languages: i18n.LANGUAGES,
+    i18n: i18n.getDict(),
     loading: true,
-    storeName: 'YeaRent 门店',
+    storeName: i18n.t('common.storeDefault'),
     demoMode: false,
     todayStats: {
       totalCars: 0,
@@ -17,11 +23,49 @@ Page({
       soldCars: 0,
       todayOrders: 0,
     },
+    overdueTitleText: i18n.t('home.overdueTitle', { count: 1 }),
+    todayOrdersText: i18n.t('home.todayOrders', { count: 0 }),
     featuredCars: [],
     urgentOrder: null,
   },
 
+  onLoad() {
+    this._unsubI18n = i18n.subscribe(() => {
+      i18n.applyI18n(this);
+      this.refreshDynamicTexts();
+    });
+  },
+
+  onUnload() {
+    if (this._unsubI18n) {
+      this._unsubI18n();
+      this._unsubI18n = null;
+    }
+  },
+
+  buildDynamicTexts(todayStats) {
+    const stats = todayStats || this.data.todayStats || {};
+    return {
+      overdueTitleText: i18n.t('home.overdueTitle', { count: stats.pendingSettle || 1 }),
+      todayOrdersText: i18n.t('home.todayOrders', { count: stats.todayOrders || 0 }),
+    };
+  },
+
+  refreshDynamicTexts() {
+    const patch = {
+      ...this.buildDynamicTexts(this.data.todayStats),
+      storeName: (app.globalData.store && app.globalData.store.storeName) || i18n.t('common.storeDefault'),
+    };
+    const urgent = this.data.urgentOrder;
+    if (urgent && urgent.expireTime) {
+      const info = calcRemainingInfo(urgent.expireTime);
+      patch.urgentOrder = { ...urgent, remainingText: info.text };
+    }
+    this.setData(patch);
+  },
+
   async onShow() {
+    i18n.applyI18n(this);
     if (typeof this.getTabBar === 'function' && this.getTabBar()) {
       this.getTabBar().setData({ active: 0 });
     }
@@ -29,8 +73,9 @@ Page({
     if (!allowed) return;
 
     this.setData({
-      storeName: (app.globalData.store && app.globalData.store.storeName) || 'YeaRent 门店',
+      storeName: (app.globalData.store && app.globalData.store.storeName) || i18n.t('common.storeDefault'),
       demoMode: app.globalData.demoMode,
+      ...this.buildDynamicTexts(this.data.todayStats),
     });
     this.loadSummary();
   },
@@ -58,6 +103,7 @@ Page({
       this.setData({
         loading: false,
         todayStats,
+        ...this.buildDynamicTexts(todayStats),
         featuredCars: cars.slice(0, 6),
         urgentOrder,
       });

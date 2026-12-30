@@ -20,12 +20,16 @@ const mockApp = {
   },
 };
 global.getApp = () => mockApp;
+const storageMem = {};
 global.wx = {
   showToast: () => {},
   showLoading: () => {},
   hideLoading: () => {},
+  getStorageSync: (k) => storageMem[k],
+  setStorageSync: (k, v) => { storageMem[k] = v; },
 };
 
+const i18n = require('../miniprogram/i18n/index');
 const dateUtil = require('../miniprogram/utils/date');
 const validator = require('../miniprogram/utils/validator');
 const authService = require('../miniprogram/services/auth');
@@ -246,6 +250,69 @@ async function test(name, fn) {
     const appJson = require('../miniprogram/app.json');
     assert.strictEqual(appJson.pages[0], 'pages/auth-gate/auth-gate');
     assert.strictEqual(appJson.tabBar.custom, true);
+    assert.strictEqual(appJson.usingComponents['lang-switcher'], '/components/lang-switcher/index');
+  });
+
+  await test('多语言切换：默认汉语，支持吉尔吉斯语(ky)与乌兹别克语(uz)，三语键位 100% 对齐', async () => {
+    // 1. 默认汉语
+    assert.strictEqual(i18n.getLang(), 'zh');
+    assert.strictEqual(i18n.t('tab.home'), '首页');
+
+    // 2. 递归校验 zh / ky / uz 键位完全一致且无空值
+    function collectKeys(obj, prefix = '') {
+      const keys = [];
+      Object.keys(obj).forEach((k) => {
+        const path = prefix ? `${prefix}.${k}` : k;
+        const val = obj[k];
+        if (Array.isArray(val)) {
+          keys.push(`${path}[len=${val.length}]`);
+          val.forEach((item, idx) => {
+            assert.ok(typeof item === 'string' && item.trim().length > 0, `空数组项: ${path}[${idx}]`);
+          });
+        } else if (val && typeof val === 'object') {
+          keys.push(...collectKeys(val, path));
+        } else {
+          assert.ok(typeof val === 'string' && val.trim().length > 0, `空翻译值: ${path}`);
+          keys.push(path);
+        }
+      });
+      return keys.sort();
+    }
+    const zhKeys = collectKeys(i18n.DICTS.zh);
+    const kyKeys = collectKeys(i18n.DICTS.ky);
+    const uzKeys = collectKeys(i18n.DICTS.uz);
+    assert.deepStrictEqual(kyKeys, zhKeys, '吉尔吉斯语字典键位必须与汉语完全一致');
+    assert.deepStrictEqual(uzKeys, zhKeys, '乌兹别克语字典键位必须与汉语完全一致');
+
+    // 3. 订阅通知、持久化、插值与运行时服务多语言输出
+    let notified = [];
+    const unsub = i18n.subscribe((lang) => notified.push(lang));
+
+    i18n.setLang('ky');
+    assert.strictEqual(i18n.getLang(), 'ky');
+    assert.strictEqual(storageMem[i18n.STORAGE_KEY], 'ky');
+    assert.strictEqual(mockApp.globalData.lang, 'ky');
+    assert.strictEqual(i18n.t('tab.home'), 'Башкы');
+    assert.ok(i18n.t('home.overdueTitle', { count: 3 }).includes('3'));
+    assert.ok(dateUtil.calcRemainingInfo(Date.now() + 90 * 60000).text.includes('саат'));
+    let bundleKy = await statsService.getStatsBundle();
+    assert.strictEqual(bundleKy.weekStats.chartLabels[0], 'Дүй');
+
+    i18n.setLang('uz');
+    assert.strictEqual(i18n.getLang(), 'uz');
+    assert.strictEqual(storageMem[i18n.STORAGE_KEY], 'uz');
+    assert.strictEqual(i18n.t('tab.home'), 'Bosh sahifa');
+    assert.ok(dateUtil.calcRemainingInfo(Date.now() + 90 * 60000).text.includes('soat'));
+    let bundleUz = await statsService.getStatsBundle();
+    assert.strictEqual(bundleUz.weekStats.chartLabels[0], 'Du');
+    let logsUz = await logService.listLogs();
+    assert.ok(logsUz.length > 0 && !/[\u4e00-\u9fff]/.test(logsUz[0].actionLabel));
+
+    // 4. 非法语言回退默认汉语，并还原为汉语
+    i18n.setLang('invalid_lang');
+    assert.strictEqual(i18n.getLang(), 'zh');
+    assert.deepStrictEqual(notified, ['ky', 'uz', 'zh']);
+    unsub();
   });
 
   console.log(`=== 测试完成：${passed} 项全部通过 ===`);

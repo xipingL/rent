@@ -4,53 +4,58 @@
     <view class="splash-mark">
       <view class="splash-wheel"></view>
     </view>
-    <text class="splash-title">电动车门店管理</text>
-    <text class="splash-sub">正在核验门店状态...</text>
+    <text class="splash-title">{{i18n.common.appTitle}}</text>
+    <text class="splash-sub">{{i18n.auth.verifying}}</text>
   </view>
 
   <block wx:else>
     <nav-header
       wx:if="{{!(status === 'unsubmitted' && !showForm)}}"
-      title="{{status === 'disabled' ? '门店状态提示' : '门店资料认证'}}"
-    />
+      title="{{status === 'disabled' ? i18n.auth.navTitleDisabled : i18n.auth.navTitleAuth}}"
+    >
+      <lang-switcher slot="right" compact="{{true}}" />
+    </nav-header>
 
     <view class="{{(status === 'unsubmitted' && showForm) || status === 'rejected' ? 'page-body-footer' : 'page-body'}}">
       <!-- 未授权第一眼：Apple 风格欢迎引导页 -->
       <block wx:if="{{status === 'unsubmitted' && !showForm}}">
         <view class="welcome-screen">
           <view class="welcome-top">
-            <view class="welcome-badge">仅限认证门店使用</view>
-            <view class="welcome-title">电动车门店管理</view>
-            <view class="welcome-sub">面向电动车门店的日常登记与查询工具，完成一次门店认证即可开启使用。</view>
+            <view class="welcome-top-bar">
+              <view class="welcome-badge">{{i18n.auth.welcomeBadge}}</view>
+              <lang-switcher compact="{{false}}" />
+            </view>
+            <view class="welcome-title">{{i18n.auth.welcomeTitle}}</view>
+            <view class="welcome-sub">{{i18n.auth.welcomeSub}}</view>
           </view>
 
           <view class="inset-group welcome-list">
             <view class="welcome-row">
               <view class="w-num">01</view>
               <view class="w-copy">
-                <text class="w-title">收车与车辆管理</text>
-                <text class="w-desc">登记二手车原车主信息、协议与五面照片，也支持自有车快捷入库</text>
+                <text class="w-title">{{i18n.auth.feat1Title}}</text>
+                <text class="w-desc">{{i18n.auth.feat1Desc}}</text>
               </view>
             </view>
             <view class="welcome-row">
               <view class="w-num">02</view>
               <view class="w-copy">
-                <text class="w-title">租赁、续租与到期提醒</text>
-                <text class="w-desc">选车自动带出档案，按月或按天计租，到期自动微信提醒跟进</text>
+                <text class="w-title">{{i18n.auth.feat2Title}}</text>
+                <text class="w-desc">{{i18n.auth.feat2Desc}}</text>
               </view>
             </view>
             <view class="welcome-row">
               <view class="w-num">03</view>
               <view class="w-copy">
-                <text class="w-title">二手车售出与查车查人</text>
-                <text class="w-desc">新车主与转让协议完整留存，按车牌、车架号或姓名随时查询记录</text>
+                <text class="w-title">{{i18n.auth.feat3Title}}</text>
+                <text class="w-desc">{{i18n.auth.feat3Desc}}</text>
               </view>
             </view>
           </view>
 
           <view class="welcome-cta">
-            <button class="btn-primary" bindtap="onStartAuthForm">申请门店认证</button>
-            <text class="welcome-note">需准备营业执照原件与法人身份证照片，提交后由管理员审核</text>
+            <button class="btn-primary" bindtap="onStartAuthForm">{{i18n.auth.startBtn}}</button>
+            <text class="welcome-note">{{i18n.auth.welcomeNote}}</text>
           </view>
         </view>
       </block>
@@ -60,34 +65,34 @@
         <view class="card status-center-card">
           <view class="status-pill-inline pending-pill">
             <view class="status-dot dot-orange"></view>
-            <text>审核中</text>
+            <text>{{i18n.auth.pendingPill}}</text>
           </view>
-          <view class="status-title">资料审核中</view>
-          <view class="status-desc">已通知管理员审核您的营业执照和法人信息，审核结果会通过微信提醒通知您</view>
-          <view class="status-meta tabular">提交时间：{{submitTimeStr}}</view>
-          <button class="btn-primary status-action-btn" bindtap="onRefreshStatus">刷新状态</button>
+          <view class="status-title">{{i18n.auth.pendingTitle}}</view>
+          <view class="status-desc">{{i18n.auth.pendingDesc}}</view>
+          <view class="status-meta tabular">{{i18n.auth.submitTimePrefix}}{{submitTimeStr}}</view>
+          <button class="btn-primary status-action-btn" bindtap="onRefreshStatus">{{i18n.auth.refreshBtn}}</button>
         </view>
 
-        <view class="group-label">已提交资料</view>
+        <view class="group-label">{{i18n.auth.submittedInfo}}</view>
         <view class="inset-group">
           <view class="inset-row">
-            <text class="inset-label">门店名称</text>
+            <text class="inset-label">{{i18n.auth.storeName}}</text>
             <text class="summary-val">{{form.storeName || '-'}}</text>
           </view>
           <view class="inset-row">
-            <text class="inset-label">门店区域</text>
+            <text class="inset-label">{{i18n.auth.storeRegion}}</text>
             <text class="summary-val">{{form.region.length ? (form.region[0] + ' ' + form.region[1] + ' ' + form.region[2]) : '-'}}</text>
           </view>
           <view class="inset-row">
-            <text class="inset-label">街道地址</text>
+            <text class="inset-label">{{i18n.auth.street}}</text>
             <text class="summary-val">{{form.street || '-'}}</text>
           </view>
           <view class="inset-row">
-            <text class="inset-label">填报人</text>
+            <text class="inset-label">{{i18n.auth.reporterShort}}</text>
             <text class="summary-val tabular">{{form.reporterName || '-'}}{{form.reporterPhone ? (' · ' + form.reporterPhone) : ''}}</text>
           </view>
           <view class="inset-row">
-            <text class="inset-label">法人信息</text>
+            <text class="inset-label">{{i18n.auth.groupLegal}}</text>
             <text class="summary-val tabular">{{form.legalPersonName || '-'}}{{form.legalPersonPhone ? (' · ' + form.legalPersonPhone) : ''}}</text>
           </view>
         </view>
@@ -98,11 +103,11 @@
         <view class="card status-center-card">
           <view class="status-pill-inline disabled-pill">
             <view class="status-dot dot-ink"></view>
-            <text>已停用</text>
+            <text>{{i18n.auth.disabledPill}}</text>
           </view>
-          <view class="status-title">门店已停用</view>
-          <view class="status-desc">当前门店已被管理员停用，暂时无法使用门店功能。如需恢复使用，请联系管理员处理。</view>
-          <button class="btn-secondary status-action-btn" bindtap="onRefreshStatus">刷新状态</button>
+          <view class="status-title">{{i18n.auth.disabledTitle}}</view>
+          <view class="status-desc">{{i18n.auth.disabledDesc}}</view>
+          <button class="btn-secondary status-action-btn" bindtap="onRefreshStatus">{{i18n.auth.refreshBtn}}</button>
         </view>
       </block>
 
@@ -110,33 +115,33 @@
       <block wx:else>
         <view class="gate-header">
           <view class="gate-head-row">
-            <view class="ap-h1">门店资料认证</view>
-            <text wx:if="{{status === 'unsubmitted'}}" class="ap-link" bindtap="onBackToWelcome">返回说明</text>
+            <view class="ap-h1">{{i18n.auth.navTitleAuth}}</view>
+            <text wx:if="{{status === 'unsubmitted'}}" class="ap-link" bindtap="onBackToWelcome">{{i18n.auth.backWelcome}}</text>
           </view>
-          <view class="gate-intro">提交营业执照和法人信息，管理员审核通过后即可使用全部功能</view>
+          <view class="gate-intro">{{i18n.auth.gateIntro}}</view>
         </view>
 
         <view wx:if="{{status === 'rejected'}}" class="reject-card">
           <view class="reject-head">
             <view class="status-dot dot-red"></view>
-            <text class="reject-title">审核未通过，请修改后重新提交</text>
+            <text class="reject-title">{{i18n.auth.rejectedTitle}}</text>
           </view>
-          <view class="reject-reason">未通过原因：{{rejectReason || '请核对营业执照和身份证照片是否清晰'}}</view>
+          <view class="reject-reason">{{i18n.auth.rejectedReasonPrefix}}{{rejectReason || i18n.auth.rejectedDefaultReason}}</view>
         </view>
 
-        <view class="group-label">门店基础信息</view>
+        <view class="group-label">{{i18n.auth.groupBasic}}</view>
         <view class="inset-group">
           <view class="inset-row">
-            <view class="inset-label">门店名称<text class="form-req">*</text></view>
-            <input class="inset-input" placeholder="请输入门店名称" placeholder-class="form-input-placeholder" value="{{form.storeName}}" data-field="storeName" bindinput="onInput" />
+            <view class="inset-label">{{i18n.auth.storeName}}<text class="form-req">*</text></view>
+            <input class="inset-input" placeholder="{{i18n.auth.storeNamePh}}" placeholder-class="form-input-placeholder" value="{{form.storeName}}" data-field="storeName" bindinput="onInput" />
           </view>
 
           <picker mode="region" value="{{form.region}}" bindchange="onRegionChange">
             <view class="inset-row">
-              <view class="inset-label">门店区域<text class="form-req">*</text></view>
+              <view class="inset-label">{{i18n.auth.storeRegion}}<text class="form-req">*</text></view>
               <view class="picker-right">
                 <text class="{{form.region.length ? 'picker-val' : 'form-picker-placeholder'}}">
-                  {{form.region.length ? (form.region[0] + ' / ' + form.region[1] + ' / ' + form.region[2]) : '请选择省市区'}}
+                  {{form.region.length ? (form.region[0] + ' / ' + form.region[1] + ' / ' + form.region[2]) : i18n.common.selectRegion}}
                 </text>
                 <text class="picker-chevron">›</text>
               </view>
@@ -144,49 +149,49 @@
           </picker>
 
           <view class="inset-row">
-            <view class="inset-label">街道地址<text class="form-req">*</text></view>
-            <input class="inset-input" placeholder="街道/乡镇及门牌号" placeholder-class="form-input-placeholder" value="{{form.street}}" data-field="street" bindinput="onInput" />
+            <view class="inset-label">{{i18n.auth.street}}<text class="form-req">*</text></view>
+            <input class="inset-input" placeholder="{{i18n.auth.streetPh}}" placeholder-class="form-input-placeholder" value="{{form.street}}" data-field="street" bindinput="onInput" />
           </view>
 
           <view class="inset-row">
-            <view class="inset-label">填报人姓名<text class="form-req">*</text></view>
-            <input class="inset-input" placeholder="请输入真实姓名" placeholder-class="form-input-placeholder" value="{{form.reporterName}}" data-field="reporterName" bindinput="onInput" />
+            <view class="inset-label">{{i18n.auth.reporterName}}<text class="form-req">*</text></view>
+            <input class="inset-input" placeholder="{{i18n.auth.reporterNamePh}}" placeholder-class="form-input-placeholder" value="{{form.reporterName}}" data-field="reporterName" bindinput="onInput" />
           </view>
 
           <view class="inset-row">
-            <view class="inset-label">填报人手机<text class="form-req">*</text></view>
-            <input class="inset-input tabular" type="number" maxlength="11" placeholder="11位手机号" placeholder-class="form-input-placeholder" value="{{form.reporterPhone}}" data-field="reporterPhone" bindinput="onInput" />
+            <view class="inset-label">{{i18n.auth.reporterPhone}}<text class="form-req">*</text></view>
+            <input class="inset-input tabular" type="number" maxlength="11" placeholder="{{i18n.auth.phone11Ph}}" placeholder-class="form-input-placeholder" value="{{form.reporterPhone}}" data-field="reporterPhone" bindinput="onInput" />
           </view>
         </view>
 
         <view class="group-label-row">
-          <text class="group-label-text">法人信息</text>
-          <text class="ap-link group-quick-link" bindtap="onCopyReporterToLegal">同填报人</text>
+          <text class="group-label-text">{{i18n.auth.groupLegal}}</text>
+          <text class="ap-link group-quick-link" bindtap="onCopyReporterToLegal">{{i18n.auth.sameAsReporter}}</text>
         </view>
         <view class="inset-group">
           <view class="inset-row">
-            <view class="inset-label">法人姓名<text class="form-req">*</text></view>
-            <input class="inset-input" placeholder="营业执照法人姓名" placeholder-class="form-input-placeholder" value="{{form.legalPersonName}}" data-field="legalPersonName" bindinput="onInput" />
+            <view class="inset-label">{{i18n.auth.legalName}}<text class="form-req">*</text></view>
+            <input class="inset-input" placeholder="{{i18n.auth.legalNamePh}}" placeholder-class="form-input-placeholder" value="{{form.legalPersonName}}" data-field="legalPersonName" bindinput="onInput" />
           </view>
 
           <view class="inset-row">
-            <view class="inset-label">法人电话<text class="form-req">*</text></view>
-            <input class="inset-input tabular" type="number" maxlength="11" placeholder="11位手机号" placeholder-class="form-input-placeholder" value="{{form.legalPersonPhone}}" data-field="legalPersonPhone" bindinput="onInput" />
+            <view class="inset-label">{{i18n.auth.legalPhone}}<text class="form-req">*</text></view>
+            <input class="inset-input tabular" type="number" maxlength="11" placeholder="{{i18n.auth.phone11Ph}}" placeholder-class="form-input-placeholder" value="{{form.legalPersonPhone}}" data-field="legalPersonPhone" bindinput="onInput" />
           </view>
         </view>
 
-        <view class="group-label">证件照片</view>
+        <view class="group-label">{{i18n.auth.groupCerts}}</view>
         <view class="card photo-card">
           <view class="form-group">
-            <photo-uploader label="营业执照照片" required="{{true}}" single="{{true}}" placeholder="拍摄或选择营业执照" value="{{form.businessLicense}}" data-field="businessLicense" bind:change="onPhotoChange" />
+            <photo-uploader label="{{i18n.auth.licensePhoto}}" required="{{true}}" single="{{true}}" placeholder="{{i18n.auth.licensePh}}" value="{{form.businessLicense}}" data-field="businessLicense" bind:change="onPhotoChange" />
           </view>
 
           <view class="form-grid-2">
             <view class="form-group">
-              <photo-uploader label="法人身份证正面" required="{{true}}" single="{{true}}" placeholder="人像面" value="{{form.legalIdCardFront}}" data-field="legalIdCardFront" bind:change="onPhotoChange" />
+              <photo-uploader label="{{i18n.auth.legalIdFront}}" required="{{true}}" single="{{true}}" placeholder="{{i18n.auth.idFrontPh}}" value="{{form.legalIdCardFront}}" data-field="legalIdCardFront" bind:change="onPhotoChange" />
             </view>
             <view class="form-group">
-              <photo-uploader label="法人身份证反面" required="{{true}}" single="{{true}}" placeholder="国徽面" value="{{form.legalIdCardBack}}" data-field="legalIdCardBack" bind:change="onPhotoChange" />
+              <photo-uploader label="{{i18n.auth.legalIdBack}}" required="{{true}}" single="{{true}}" placeholder="{{i18n.auth.idBackPh}}" value="{{form.legalIdCardBack}}" data-field="legalIdCardBack" bind:change="onPhotoChange" />
             </view>
           </view>
         </view>
@@ -194,24 +199,24 @@
 
       <!-- 演示模式状态与角色快速切换 -->
       <view wx:if="{{demoMode}}" class="card demo-card">
-        <view class="demo-title">演示模式 · 切换未授权状态与角色</view>
+        <view class="demo-title">{{i18n.auth.demoTitle}}</view>
         <view class="demo-state-pills-5">
-          <view class="demo-chip {{status === 'unsubmitted' && !showForm ? 'active' : ''}}" data-status="unsubmitted" data-form="0" bindtap="onDemoPreviewStatus">欢迎页</view>
-          <view class="demo-chip {{status === 'unsubmitted' && showForm ? 'active' : ''}}" data-status="unsubmitted" data-form="1" bindtap="onDemoPreviewStatus">填表</view>
-          <view class="demo-chip {{status === 'pending' ? 'active' : ''}}" data-status="pending" bindtap="onDemoPreviewStatus">审核中</view>
-          <view class="demo-chip {{status === 'rejected' ? 'active' : ''}}" data-status="rejected" bindtap="onDemoPreviewStatus">未通过</view>
-          <view class="demo-chip {{status === 'disabled' ? 'active' : ''}}" data-status="disabled" bindtap="onDemoPreviewStatus">已停用</view>
+          <view class="demo-chip {{status === 'unsubmitted' && !showForm ? 'active' : ''}}" data-status="unsubmitted" data-form="0" bindtap="onDemoPreviewStatus">{{i18n.auth.demoWelcome}}</view>
+          <view class="demo-chip {{status === 'unsubmitted' && showForm ? 'active' : ''}}" data-status="unsubmitted" data-form="1" bindtap="onDemoPreviewStatus">{{i18n.auth.demoForm}}</view>
+          <view class="demo-chip {{status === 'pending' ? 'active' : ''}}" data-status="pending" bindtap="onDemoPreviewStatus">{{i18n.auth.demoPending}}</view>
+          <view class="demo-chip {{status === 'rejected' ? 'active' : ''}}" data-status="rejected" bindtap="onDemoPreviewStatus">{{i18n.auth.demoRejected}}</view>
+          <view class="demo-chip {{status === 'disabled' ? 'active' : ''}}" data-status="disabled" bindtap="onDemoPreviewStatus">{{i18n.auth.demoDisabled}}</view>
         </view>
         <view class="demo-role-btns">
-          <button class="btn-secondary btn-sm flex-1" bindtap="onDemoEnterMerchant">进入已认证门店</button>
-          <button class="btn-outline btn-sm flex-1" bindtap="onDemoEnterAdmin">进入管理员审核</button>
+          <button class="btn-secondary btn-sm flex-1" bindtap="onDemoEnterMerchant">{{i18n.auth.demoEnterMerchant}}</button>
+          <button class="btn-outline btn-sm flex-1" bindtap="onDemoEnterAdmin">{{i18n.auth.demoEnterAdmin}}</button>
         </view>
       </view>
     </view>
 
     <view wx:if="{{(status === 'unsubmitted' && showForm) || status === 'rejected'}}" class="sticky-footer">
       <button class="btn-primary" bindtap="onSubmit" disabled="{{submitting}}">
-        {{submitting ? '提交中...' : (status === 'rejected' ? '重新提交审核' : '提交审核')}}
+        {{submitting ? i18n.common.submitting : (status === 'rejected' ? i18n.auth.resubmitBtn : i18n.auth.submitBtn)}}
       </button>
     </view>
   </block>

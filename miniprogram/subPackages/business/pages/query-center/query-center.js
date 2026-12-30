@@ -4,25 +4,57 @@ const rentalService = require('../../../../services/rental');
 const saleService = require('../../../../services/sale');
 const { CAR_STATUS, RENTAL_STATUS } = require('../../../../config/constants');
 const { formatDate, formatDateTime, toDate } = require('../../../../utils/date');
+const i18n = require('../../../../i18n/index');
 
 const VALID_TABS = ['car', 'origin', 'buyer', 'rental', 'sale'];
 const PAGE_SIZE = 15;
 
-const TAB_PLACEHOLDERS = {
-  car: '搜索车名 / 品牌 / 牌照号 / 车架号',
-  origin: '搜索原车主姓名 / 电话 / 牌照号 / 车架号',
-  buyer: '搜索新车主姓名 / 电话 / 区域住址 / 牌照号',
-  rental: '搜索租客姓名 / 电话 / 车名 / 牌照号 / 车架号',
-  sale: '搜索牌照号 / 车架号 / 新车主姓名 / 电话',
-};
+function getTabPlaceholder(tab) {
+  return i18n.t(`query.placeholders.${tab}`) || '';
+}
 
-const TAB_DATE_LABELS = {
-  car: '入库日期',
-  origin: '收车日期',
-  buyer: '售出日期',
-  rental: '起租日期',
-  sale: '售出日期',
-};
+function getTabDateLabel(tab) {
+  return i18n.t(`query.dateLabels.${tab}`) || '';
+}
+
+function buildTabs(counts) {
+  const c = counts || {};
+  return [
+    { key: 'car', label: i18n.t('query.tabs.car'), count: c.car || 0 },
+    { key: 'origin', label: i18n.t('query.tabs.origin'), count: c.origin || 0 },
+    { key: 'buyer', label: i18n.t('query.tabs.buyer'), count: c.buyer || 0 },
+    { key: 'rental', label: i18n.t('query.tabs.rental'), count: c.rental || 0 },
+    { key: 'sale', label: i18n.t('query.tabs.sale'), count: c.sale || 0 },
+  ];
+}
+
+function buildCarStatusOptions() {
+  return [
+    { value: -1, label: i18n.t('query.allStatus') },
+    { value: CAR_STATUS.IDLE, label: i18n.t('status.carShort.0') },
+    { value: CAR_STATUS.RENTING, label: i18n.t('status.carShort.1') },
+    { value: CAR_STATUS.PENDING_SETTLE, label: i18n.t('status.carShort.2') },
+    { value: CAR_STATUS.MAINTENANCE, label: i18n.t('status.carShort.3') },
+    { value: CAR_STATUS.SOLD, label: i18n.t('status.carShort.4') },
+  ];
+}
+
+function buildCarSourceOptions() {
+  return [
+    { value: 'all', label: i18n.t('status.source.all') },
+    { value: 'acquisition', label: i18n.t('status.source.acquisition') },
+    { value: 'self_owned', label: i18n.t('status.source.self_owned') },
+  ];
+}
+
+function buildRentalStatusOptions() {
+  return [
+    { value: -1, label: i18n.t('query.allStatus') },
+    { value: RENTAL_STATUS.RENTING, label: i18n.t('status.rental.0') },
+    { value: RENTAL_STATUS.PENDING_SETTLE, label: i18n.t('status.rental.1') },
+    { value: RENTAL_STATUS.SETTLED, label: i18n.t('status.rental.2') },
+  ];
+}
 
 function parseDateBound(dateStr, isEnd) {
   if (!dateStr) return null;
@@ -57,50 +89,35 @@ function buildDocs(entries) {
 
 Page({
   data: {
+    lang: i18n.getLang(),
+    i18n: i18n.getDict(),
     loading: true,
     refreshing: false,
     activeTab: 'car',
-    tabs: [
-      { key: 'car', label: '查车辆', count: 0 },
-      { key: 'origin', label: '查原车主', count: 0 },
-      { key: 'buyer', label: '查新车主', count: 0 },
-      { key: 'rental', label: '查出租', count: 0 },
-      { key: 'sale', label: '查出售', count: 0 },
-    ],
-    carStatusOptions: [
-      { value: -1, label: '全部状态' },
-      { value: CAR_STATUS.IDLE, label: '空闲' },
-      { value: CAR_STATUS.RENTING, label: '租赁中' },
-      { value: CAR_STATUS.PENDING_SETTLE, label: '待结算' },
-      { value: CAR_STATUS.MAINTENANCE, label: '维修中' },
-      { value: CAR_STATUS.SOLD, label: '已售出' },
-    ],
-    carSourceOptions: [
-      { value: 'all', label: '全部来源' },
-      { value: 'acquisition', label: '二手收车' },
-      { value: 'self_owned', label: '自有车' },
-    ],
-    rentalStatusOptions: [
-      { value: -1, label: '全部状态' },
-      { value: RENTAL_STATUS.RENTING, label: '租赁中' },
-      { value: RENTAL_STATUS.PENDING_SETTLE, label: '待结算' },
-      { value: RENTAL_STATUS.SETTLED, label: '已结算' },
-    ],
+    tabs: buildTabs(),
+    carStatusOptions: buildCarStatusOptions(),
+    carSourceOptions: buildCarSourceOptions(),
+    rentalStatusOptions: buildRentalStatusOptions(),
     keyword: '',
     startDate: '',
     endDate: '',
     carStatus: -1,
     carSource: 'all',
     rentalStatus: -1,
-    searchPlaceholder: TAB_PLACEHOLDERS.car,
-    dateLabel: TAB_DATE_LABELS.car,
+    searchPlaceholder: getTabPlaceholder('car'),
+    dateLabel: getTabDateLabel('car'),
     hasActiveFilters: false,
     totalCount: 0,
     displayList: [],
     hasMore: false,
+    loadMoreText: '',
+    allShownText: '',
   },
 
   _loaded: false,
+  _carsRaw: [],
+  _rentalsRaw: [],
+  _salesRaw: [],
   _cars: [],
   _originCars: [],
   _rentals: [],
@@ -109,19 +126,49 @@ Page({
   _page: 1,
 
   onLoad(options) {
-    if (options && VALID_TABS.includes(options.tab)) {
-      this.setData({
-        activeTab: options.tab,
-        searchPlaceholder: TAB_PLACEHOLDERS[options.tab],
-        dateLabel: TAB_DATE_LABELS[options.tab],
-      });
-    }
+    i18n.applyI18n(this);
+    this._unsubI18n = i18n.subscribe(() => {
+      this.refreshI18n();
+    });
+
+    const tab = options && VALID_TABS.includes(options.tab) ? options.tab : 'car';
+    this.setData({
+      activeTab: tab,
+      searchPlaceholder: getTabPlaceholder(tab),
+      dateLabel: getTabDateLabel(tab),
+    });
   },
 
   async onShow() {
+    this.refreshI18n();
     const allowed = await app.ensureMerchantAccess();
     if (!allowed) return;
     await this.loadAllData(this._loaded);
+  },
+
+  onUnload() {
+    if (this._unsubI18n) {
+      this._unsubI18n();
+      this._unsubI18n = null;
+    }
+  },
+
+  refreshI18n() {
+    i18n.applyI18n(this);
+    const activeTab = this.data.activeTab || 'car';
+    this.setData({
+      carStatusOptions: buildCarStatusOptions(),
+      carSourceOptions: buildCarSourceOptions(),
+      rentalStatusOptions: buildRentalStatusOptions(),
+      searchPlaceholder: getTabPlaceholder(activeTab),
+      dateLabel: getTabDateLabel(activeTab),
+    });
+    if (this._loaded) {
+      this.rebuildFormattedData();
+      this.applyFilters(false);
+    } else {
+      this.setData({ tabs: buildTabs() });
+    }
   },
 
   async onPullDownRefresh() {
@@ -133,6 +180,169 @@ Page({
     this.loadMore();
   },
 
+  rebuildFormattedData() {
+    const carsRaw = this._carsRaw || [];
+    const rentalsRaw = this._rentalsRaw || [];
+    const salesRaw = this._salesRaw || [];
+    const isZh = i18n.getLang() === 'zh';
+    const daysUnit = i18n.t('common.daysUnit');
+    const docIdFront = i18n.t('query.docLabels.idFront');
+    const docIdBack = i18n.t('query.docLabels.idBack');
+    const docAgree = i18n.t('query.docLabels.agree');
+    const docCommit = i18n.t('query.docLabels.commit');
+    const docPersonCar = i18n.t('query.docLabels.personCar');
+    const docReturnPhoto = i18n.t('query.docLabels.returnPhoto');
+    const docBuyerIdFront = i18n.t('query.docLabels.buyerIdFront');
+    const docBuyerIdBack = i18n.t('query.docLabels.buyerIdBack');
+    const docStoreAgree = i18n.t('query.docLabels.storeAgree');
+    const unknownCar = i18n.t('common.unknownCar');
+    const srcAcq = i18n.t('status.source.acquisition');
+    const srcSelf = i18n.t('status.source.self_owned');
+    const firstShort = i18n.t('query.firstShort');
+    const renewShort = i18n.t('query.renewShort');
+    const settleWord = i18n.t('query.settleWord');
+    const expireWord = i18n.t('query.expireWord');
+
+    const carsMap = {};
+    const cars = carsRaw.map((c) => {
+      const isAcq = c.sourceType === 'acquisition';
+      const acqTime = c.acquisitionTime || c.createTime;
+      const originDocPack = buildDocs([
+        { label: docIdFront, url: c.originOwnerIdFrontUrl },
+        { label: docIdBack, url: c.originOwnerIdBackUrl },
+        ...(c.acquisitionAgreementUrls || []).map((url, idx) => ({
+          label: c.acquisitionAgreementUrls.length > 1 ? `${docAgree} ${idx + 1}` : docAgree,
+          url,
+        })),
+        ...(c.legalCommitmentUrls || []).map((url, idx) => ({
+          label: c.legalCommitmentUrls.length > 1 ? `${docCommit} ${idx + 1}` : docCommit,
+          url,
+        })),
+      ]);
+
+      const item = {
+        ...c,
+        sourceLabel: isAcq ? srcAcq : srcSelf,
+        createTimeStr: formatDateTime(c.createTime),
+        acquisitionTimeStr: formatDateTime(acqTime),
+        acquisitionDateVal: acqTime,
+        originDocs: originDocPack.docs,
+        originDocUrls: originDocPack.urls,
+      };
+      carsMap[c._id] = item;
+      return item;
+    });
+
+    const originCars = cars
+      .filter((c) => c.sourceType === 'acquisition')
+      .sort((a, b) => getTimeMs(b.acquisitionDateVal) - getTimeMs(a.acquisitionDateVal));
+
+    const nowMs = Date.now();
+    const rentals = rentalsRaw
+      .map((r) => {
+        const snap = r.carSnapshot || {};
+        const car = carsMap[r.carId] || {};
+        const carName = car.name || snap.name || unknownCar;
+        const carPlateNo = car.plateNo || snap.plateNo || '-';
+        const carFrameNo = car.frameNo || snap.frameNo || '-';
+        const expireMs = getTimeMs(r.expireTime);
+        const displayStatus =
+          r.status === RENTAL_STATUS.RENTING && expireMs > 0 && expireMs < nowMs
+            ? RENTAL_STATUS.PENDING_SETTLE
+            : r.status;
+
+        const docPack = buildDocs([
+          { label: docPersonCar, url: r.personCarPhotoUrl },
+          { label: docIdFront, url: r.idCardFrontUrl },
+          { label: docIdBack, url: r.idCardBackUrl },
+          ...(r.settlePhotoUrls || []).map((url, idx) => ({
+            label: r.settlePhotoUrls.length > 1 ? `${docReturnPhoto} ${idx + 1}` : docReturnPhoto,
+            url,
+          })),
+        ]);
+
+        return {
+          ...r,
+          carName,
+          carPlateNo,
+          carFrameNo,
+          carCoverUrl: car.coverUrl || '',
+          displayStatus,
+          typeLabel: r.type === 1 ? renewShort : firstShort,
+          isRenew: r.type === 1,
+          periodEndStr:
+            r.status === RENTAL_STATUS.SETTLED && r.settleTimeStr
+              ? r.settleTimeStr
+              : r.expireDateStr || formatDate(r.expireTime),
+          periodEndLabel: r.status === RENTAL_STATUS.SETTLED ? settleWord : expireWord,
+          durationText: r.durationDays
+            ? (isZh ? `${r.durationDays}${daysUnit}` : `${r.durationDays} ${daysUnit}`)
+            : '-',
+          rentalDocs: docPack.docs,
+          rentalDocUrls: docPack.urls,
+        };
+      })
+      .sort((a, b) => getTimeMs(b.startTime) - getTimeMs(a.startTime));
+
+    const sales = salesRaw
+      .map((s) => {
+        const snap = s.carSnapshot || {};
+        const car = carsMap[s.carId] || {};
+        const carName = snap.name || car.name || unknownCar;
+        const carBrand = snap.brand || car.brand || '';
+        const carPlateNo = snap.plateNo || car.plateNo || '-';
+        const carFrameNo = snap.frameNo || car.frameNo || '-';
+        const fullAddress = [s.buyerRegionText, s.buyerAddress].filter(Boolean).join(' ') || '-';
+
+        const buyerDocPack = buildDocs([
+          { label: docBuyerIdFront, url: s.buyerIdCardFrontUrl },
+          { label: docBuyerIdBack, url: s.buyerIdCardBackUrl },
+          ...(s.saleAgreementUrls || []).map((url, idx) => ({
+            label: s.saleAgreementUrls.length > 1 ? `${docAgree} ${idx + 1}` : docAgree,
+            url,
+          })),
+        ]);
+
+        const agreementDocPack = buildDocs(
+          (s.saleAgreementUrls || []).map((url, idx) => ({
+            label: s.saleAgreementUrls.length > 1 ? `${docStoreAgree} ${idx + 1}` : docStoreAgree,
+            url,
+          }))
+        );
+
+        return {
+          ...s,
+          carName,
+          carBrand,
+          carPlateNo,
+          carFrameNo,
+          carCoverUrl: s.carCoverUrl || car.coverUrl || '',
+          fullAddress,
+          saleDateVal: s.saleTime || s.createTime,
+          buyerDocs: buyerDocPack.docs,
+          buyerDocUrls: buyerDocPack.urls,
+          agreementDocs: agreementDocPack.docs,
+          agreementDocUrls: agreementDocPack.urls,
+        };
+      })
+      .sort((a, b) => getTimeMs(b.saleDateVal) - getTimeMs(a.saleDateVal));
+
+    this._cars = cars;
+    this._originCars = originCars;
+    this._rentals = rentals;
+    this._sales = sales;
+
+    this.setData({
+      tabs: buildTabs({
+        car: cars.length,
+        origin: originCars.length,
+        buyer: sales.length,
+        rental: rentals.length,
+        sale: sales.length,
+      }),
+    });
+  },
+
   async loadAllData(isRefresh) {
     this.setData(isRefresh ? { refreshing: true } : { loading: true });
     try {
@@ -142,151 +352,22 @@ Page({
         saleService.listSales(),
       ]);
 
-      const carsMap = {};
-      const cars = carsRaw.map((c) => {
-        const isAcq = c.sourceType === 'acquisition';
-        const acqTime = c.acquisitionTime || c.createTime;
-        const originDocPack = buildDocs([
-          { label: '身份证正面', url: c.originOwnerIdFrontUrl },
-          { label: '身份证反面', url: c.originOwnerIdBackUrl },
-          ...(c.acquisitionAgreementUrls || []).map((url, idx) => ({
-            label: c.acquisitionAgreementUrls.length > 1 ? `转让协议${idx + 1}` : '转让协议',
-            url,
-          })),
-          ...(c.legalCommitmentUrls || []).map((url, idx) => ({
-            label: c.legalCommitmentUrls.length > 1 ? `合法来源书${idx + 1}` : '合法来源书',
-            url,
-          })),
-        ]);
-
-        const item = {
-          ...c,
-          sourceLabel: isAcq ? '二手收车' : '自有车',
-          createTimeStr: formatDateTime(c.createTime),
-          acquisitionTimeStr: formatDateTime(acqTime),
-          acquisitionDateVal: acqTime,
-          originDocs: originDocPack.docs,
-          originDocUrls: originDocPack.urls,
-        };
-        carsMap[c._id] = item;
-        return item;
-      });
-
-      const originCars = cars
-        .filter((c) => c.sourceType === 'acquisition')
-        .sort((a, b) => getTimeMs(b.acquisitionDateVal) - getTimeMs(a.acquisitionDateVal));
-
-      const nowMs = Date.now();
-      const rentals = rentalsRaw
-        .map((r) => {
-          const snap = r.carSnapshot || {};
-          const car = carsMap[r.carId] || {};
-          const carName = car.name || snap.name || '未知车辆';
-          const carPlateNo = car.plateNo || snap.plateNo || '-';
-          const carFrameNo = car.frameNo || snap.frameNo || '-';
-          const expireMs = getTimeMs(r.expireTime);
-          const displayStatus =
-            r.status === RENTAL_STATUS.RENTING && expireMs > 0 && expireMs < nowMs
-              ? RENTAL_STATUS.PENDING_SETTLE
-              : r.status;
-
-          const docPack = buildDocs([
-            { label: '人车合影', url: r.personCarPhotoUrl },
-            { label: '身份证正面', url: r.idCardFrontUrl },
-            { label: '身份证反面', url: r.idCardBackUrl },
-            ...(r.settlePhotoUrls || []).map((url, idx) => ({
-              label: r.settlePhotoUrls.length > 1 ? `还车照${idx + 1}` : '还车照',
-              url,
-            })),
-          ]);
-
-          return {
-            ...r,
-            carName,
-            carPlateNo,
-            carFrameNo,
-            carCoverUrl: car.coverUrl || '',
-            displayStatus,
-            typeLabel: r.type === 1 ? '续租' : '首租',
-            isRenew: r.type === 1,
-            periodEndStr:
-              r.status === RENTAL_STATUS.SETTLED && r.settleTimeStr
-                ? r.settleTimeStr
-                : r.expireDateStr || formatDate(r.expireTime),
-            periodEndLabel: r.status === RENTAL_STATUS.SETTLED ? '结算' : '到期',
-            durationText: r.durationDays ? `${r.durationDays}天` : '-',
-            rentalDocs: docPack.docs,
-            rentalDocUrls: docPack.urls,
-          };
-        })
-        .sort((a, b) => getTimeMs(b.startTime) - getTimeMs(a.startTime));
-
-      const sales = salesRaw
-        .map((s) => {
-          const snap = s.carSnapshot || {};
-          const car = carsMap[s.carId] || {};
-          const carName = snap.name || car.name || '未知车辆';
-          const carBrand = snap.brand || car.brand || '';
-          const carPlateNo = snap.plateNo || car.plateNo || '-';
-          const carFrameNo = snap.frameNo || car.frameNo || '-';
-          const fullAddress = [s.buyerRegionText, s.buyerAddress].filter(Boolean).join(' ') || '-';
-
-          const buyerDocPack = buildDocs([
-            { label: '买家身份证正', url: s.buyerIdCardFrontUrl },
-            { label: '买家身份证反', url: s.buyerIdCardBackUrl },
-            ...(s.saleAgreementUrls || []).map((url, idx) => ({
-              label: s.saleAgreementUrls.length > 1 ? `转让协议${idx + 1}` : '转让协议',
-              url,
-            })),
-          ]);
-
-          const agreementDocPack = buildDocs(
-            (s.saleAgreementUrls || []).map((url, idx) => ({
-              label: s.saleAgreementUrls.length > 1 ? `门店转让协议${idx + 1}` : '门店转让协议',
-              url,
-            }))
-          );
-
-          return {
-            ...s,
-            carName,
-            carBrand,
-            carPlateNo,
-            carFrameNo,
-            carCoverUrl: s.carCoverUrl || car.coverUrl || '',
-            fullAddress,
-            saleDateVal: s.saleTime || s.createTime,
-            buyerDocs: buyerDocPack.docs,
-            buyerDocUrls: buyerDocPack.urls,
-            agreementDocs: agreementDocPack.docs,
-            agreementDocUrls: agreementDocPack.urls,
-          };
-        })
-        .sort((a, b) => getTimeMs(b.saleDateVal) - getTimeMs(a.saleDateVal));
-
-      this._cars = cars;
-      this._originCars = originCars;
-      this._rentals = rentals;
-      this._sales = sales;
+      this._carsRaw = carsRaw;
+      this._rentalsRaw = rentalsRaw;
+      this._salesRaw = salesRaw;
       this._loaded = true;
 
+      this.rebuildFormattedData();
       this.setData({
         loading: false,
         refreshing: false,
-        tabs: [
-          { key: 'car', label: '查车辆', count: cars.length },
-          { key: 'origin', label: '查原车主', count: originCars.length },
-          { key: 'buyer', label: '查新车主', count: sales.length },
-          { key: 'rental', label: '查出租', count: rentals.length },
-          { key: 'sale', label: '查出售', count: sales.length },
-        ],
       });
 
       this.applyFilters(true);
     } catch (err) {
       console.error('加载综合查询数据失败:', err);
       this.setData({ loading: false, refreshing: false });
-      wx.showToast({ title: '加载数据失败', icon: 'none' });
+      wx.showToast({ title: i18n.t('common.loadFailed'), icon: 'none' });
     }
   },
 
@@ -300,8 +381,8 @@ Page({
     if (!tab || tab === this.data.activeTab) return;
     this.setData({
       activeTab: tab,
-      searchPlaceholder: TAB_PLACEHOLDERS[tab] || '',
-      dateLabel: TAB_DATE_LABELS[tab] || '日期',
+      searchPlaceholder: getTabPlaceholder(tab),
+      dateLabel: getTabDateLabel(tab),
     });
     this.applyFilters(true);
   },
@@ -323,7 +404,7 @@ Page({
   onStartDateChange(e) {
     const val = e.detail.value;
     if (this.data.endDate && val > this.data.endDate) {
-      wx.showToast({ title: '开始日期不能晚于结束日期', icon: 'none' });
+      wx.showToast({ title: i18n.t('common.startAfterEnd'), icon: 'none' });
       return;
     }
     this.setData({ startDate: val });
@@ -333,7 +414,7 @@ Page({
   onEndDateChange(e) {
     const val = e.detail.value;
     if (this.data.startDate && val < this.data.startDate) {
-      wx.showToast({ title: '结束日期不能早于开始日期', icon: 'none' });
+      wx.showToast({ title: i18n.t('common.endBeforeStart'), icon: 'none' });
       return;
     }
     this.setData({ endDate: val });
@@ -434,6 +515,7 @@ Page({
 
     const endIndex = this._page * PAGE_SIZE;
     const displayList = filtered.slice(0, endIndex);
+    const totalCount = filtered.length;
     const hasActiveFilters = Boolean(
       kw ||
         startDate ||
@@ -443,20 +525,25 @@ Page({
     );
 
     this.setData({
-      totalCount: filtered.length,
+      totalCount,
       displayList,
-      hasMore: displayList.length < filtered.length,
+      hasMore: displayList.length < totalCount,
       hasActiveFilters,
+      loadMoreText: i18n.t('common.loadMore', { shown: displayList.length, total: totalCount }),
+      allShownText: i18n.t('common.allShown', { total: totalCount }),
     });
   },
 
   loadMore() {
     if (!this.data.hasMore) return;
     this._page += 1;
+    const totalCount = this._filteredList.length;
     const displayList = this._filteredList.slice(0, this._page * PAGE_SIZE);
     this.setData({
       displayList,
-      hasMore: displayList.length < this._filteredList.length,
+      hasMore: displayList.length < totalCount,
+      loadMoreText: i18n.t('common.loadMore', { shown: displayList.length, total: totalCount }),
+      allShownText: i18n.t('common.allShown', { total: totalCount }),
     });
   },
 

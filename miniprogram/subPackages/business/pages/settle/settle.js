@@ -3,14 +3,34 @@ const carService = require('../../../../services/car');
 const rentalService = require('../../../../services/rental');
 const { calcRemainingInfo } = require('../../../../utils/date');
 const { toastError } = require('../../../../utils/validator');
+const i18n = require('../../../../i18n/index');
+
+function buildDisplayRecords(activeChain) {
+  let renewIdx = 0;
+  let totalDurationDays = 0;
+  const displayRecords = (activeChain || []).map((item) => {
+    const isRenew = item.type === 1;
+    if (isRenew) renewIdx += 1;
+    totalDurationDays += Number(item.durationDays) || 0;
+    return {
+      ...item,
+      typeLabel: isRenew ? i18n.t('settle.nthRenew', { n: renewIdx }) : i18n.t('settle.firstRent'),
+      typeTone: isRenew ? 'dark' : 'info',
+    };
+  });
+  return { displayRecords, totalDurationDays };
+}
 
 Page({
   data: {
+    lang: i18n.getLang(),
+    i18n: i18n.getDict(),
     loading: true,
     submitting: false,
     car: null,
     activeChain: [],
     displayRecords: [],
+    summaryMetaText: '',
     firstRental: null,
     latestRental: null,
     remainingText: '',
@@ -18,22 +38,63 @@ Page({
     totalDurationDays: 0,
     personCarPhotoUrl: '',
     vehiclePhotoUrls: [],
+    condPhotosTitleText: '',
     settlePhotos: [],
     settleRemark: '',
   },
 
   async onLoad(options) {
+    i18n.applyI18n(this);
+    this._unsubI18n = i18n.subscribe(() => {
+      this.refreshI18n();
+    });
+
     const allowed = await app.ensureMerchantAccess();
     if (!allowed) return;
 
     const carId = options && options.id;
     if (!carId) {
-      toastError('缺少车辆参数');
+      toastError(i18n.t('common.missingCarParam'));
       this.goBackDelayed();
       return;
     }
 
     await this.loadData(carId);
+  },
+
+  onShow() {
+    this.refreshI18n();
+  },
+
+  onUnload() {
+    if (this._unsubI18n) {
+      this._unsubI18n();
+      this._unsubI18n = null;
+    }
+  },
+
+  refreshI18n() {
+    i18n.applyI18n(this);
+    const updates = {
+      condPhotosTitleText: i18n.t('settle.condPhotosTitle', {
+        count: (this.data.vehiclePhotoUrls || []).length,
+      }),
+    };
+    if (this.data.activeChain && this.data.activeChain.length > 0) {
+      const { displayRecords, totalDurationDays } = buildDisplayRecords(this.data.activeChain);
+      updates.displayRecords = displayRecords;
+      updates.totalDurationDays = totalDurationDays;
+      updates.summaryMetaText = i18n.t('settle.summaryMeta', {
+        days: totalDurationDays,
+        count: displayRecords.length,
+      });
+    }
+    if (this.data.latestRental) {
+      const remaining = calcRemainingInfo(this.data.latestRental.expireTime);
+      updates.remainingText = remaining.text;
+      updates.isExpired = remaining.expired;
+    }
+    this.setData(updates);
   },
 
   async loadData(carId) {
@@ -44,13 +105,13 @@ Page({
       ]);
 
       if (!car) {
-        toastError('未找到这辆车的记录');
+        toastError(i18n.t('common.carNotFound'));
         this.goBackDelayed();
         return;
       }
 
       if (!activeChain || activeChain.length === 0) {
-        toastError('这辆车暂无待结算的出租记录');
+        toastError(i18n.t('settle.noActiveErr'));
         this.goBackDelayed();
         return;
       }
@@ -58,19 +119,7 @@ Page({
       const firstRental = activeChain.find((r) => r.type === 0) || activeChain[0];
       const latestRental = activeChain[activeChain.length - 1];
       const remaining = calcRemainingInfo(latestRental.expireTime);
-
-      let renewIdx = 0;
-      let totalDurationDays = 0;
-      const displayRecords = activeChain.map((item) => {
-        const isRenew = item.type === 1;
-        if (isRenew) renewIdx += 1;
-        totalDurationDays += Number(item.durationDays) || 0;
-        return {
-          ...item,
-          typeLabel: isRenew ? `第${renewIdx}次续租` : '首次出租',
-          typeTone: isRenew ? 'dark' : 'info',
-        };
-      });
+      const { displayRecords, totalDurationDays } = buildDisplayRecords(activeChain);
 
       const personCarPhotoUrl = firstRental.personCarPhotoUrl || '';
       const vehiclePhotoUrls = Array.isArray(firstRental.vehiclePhotoUrls)
@@ -82,6 +131,10 @@ Page({
         car,
         activeChain,
         displayRecords,
+        summaryMetaText: i18n.t('settle.summaryMeta', {
+          days: totalDurationDays,
+          count: displayRecords.length,
+        }),
         firstRental,
         latestRental,
         remainingText: remaining.text,
@@ -89,11 +142,12 @@ Page({
         totalDurationDays,
         personCarPhotoUrl,
         vehiclePhotoUrls,
+        condPhotosTitleText: i18n.t('settle.condPhotosTitle', { count: vehiclePhotoUrls.length }),
       });
     } catch (err) {
       console.error('加载结算信息失败:', err);
       this.setData({ loading: false });
-      toastError('加载结算信息失败');
+      toastError(i18n.t('common.loadFailed'));
       this.goBackDelayed();
     }
   },
@@ -141,9 +195,10 @@ Page({
     if (this.data.submitting || !this.data.car || !this.data.activeChain.length) return;
 
     wx.showModal({
-      title: '确认还车结算',
-      content: '确认车辆已归还且车况核对无误？结算后该车将恢复为空闲状态。',
-      confirmText: '确认结算',
+      title: i18n.t('settle.modalTitle'),
+      content: i18n.t('settle.modalContent'),
+      confirmText: i18n.t('settle.modalConfirm'),
+      cancelText: i18n.t('common.cancel'),
       confirmColor: '#0066cc',
       success: (res) => {
         if (res.confirm) {
@@ -155,7 +210,7 @@ Page({
 
   async doSettle() {
     this.setData({ submitting: true });
-    wx.showLoading({ title: '正在办理结算...' });
+    wx.showLoading({ title: i18n.t('settle.submitting') });
     try {
       await rentalService.settleCarRentals(this.data.car, this.data.activeChain, {
         settlePhotos: this.data.settlePhotos,
@@ -163,7 +218,7 @@ Page({
       });
       wx.hideLoading();
       wx.showToast({
-        title: '结算成功，车辆已恢复空闲',
+        title: i18n.t('settle.successToast'),
         icon: 'none',
         duration: 1800,
       });
@@ -173,7 +228,7 @@ Page({
     } catch (err) {
       wx.hideLoading();
       this.setData({ submitting: false });
-      toastError(err.message || '结算失败，请重试');
+      toastError(err.message || i18n.t('common.opFailed'));
     }
   },
 });

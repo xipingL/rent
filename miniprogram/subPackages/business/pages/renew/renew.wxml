@@ -1,8 +1,8 @@
 <view class="page-wrap">
-  <nav-header title="续租车辆" subtitle="延长当前租期并记录" showBack="{{true}}" />
+  <nav-header title="{{i18n.renew.navTitle}}" subtitle="{{i18n.renew.navSub}}" showBack="{{true}}" />
 
   <view wx:if="{{loading}}" class="loading-card">
-    <text>正在加载租赁信息...</text>
+    <text>{{i18n.renew.loading}}</text>
   </view>
 
   <view wx:elif="{{car}}" class="page-body-footer">
@@ -11,18 +11,18 @@
       <view class="notice-top">
         <view class="notice-pill">
           <view class="notice-dot"></view>
-          <text>{{isExpired ? '已超时待处理' : '租期进行中'}}</text>
+          <text>{{isExpired ? i18n.renew.overdueTag : i18n.renew.activeTag}}</text>
         </view>
-        <text class="notice-expire tabular">当前到期：{{latestRental.expireTimeStr}}</text>
+        <text class="notice-expire tabular">{{i18n.renew.curExpirePrefix}}{{latestRental.expireTimeStr}}</text>
       </view>
 
       <view class="notice-main">
-        <text class="notice-prefix">{{isExpired ? '已超时' : '剩余租期'}}</text>
+        <text class="notice-prefix">{{isExpired ? i18n.renew.overduePrefix : i18n.renew.remainingPrefix}}</text>
         <text class="notice-value tabular">{{remainingText}}</text>
       </view>
 
       <view class="notice-desc">
-        {{isExpired ? '确认续租后，车辆将自动恢复为「租赁中」，新租期从原到期时间顺延。' : '续租将从当前到期时间顺延，原租赁记录保持不变。'}}
+        {{isExpired ? i18n.renew.overdueDesc : i18n.renew.activeDesc}}
       </view>
     </view>
 
@@ -36,7 +36,7 @@
             src="{{car.coverUrl}}"
             mode="aspectFill"
           />
-          <view wx:else class="car-cover placeholder">暂无照片</view>
+          <view wx:else class="car-cover placeholder">{{i18n.common.noPhoto}}</view>
         </view>
         <view class="car-summary-info">
           <view class="car-summary-top">
@@ -44,16 +44,16 @@
             <status-pill domain="car" status="{{car.status}}" />
           </view>
           <view class="car-summary-sub">
-            <text class="plate-badge">{{car.plateNo || '未上牌'}}</text>
+            <text class="plate-badge">{{car.plateNo || i18n.common.unplated}}</text>
             <text wx:if="{{car.brand}}" class="car-brand">{{car.brand}}</text>
           </view>
-          <text wx:if="{{car.frameNo}}" class="car-frame tabular">车架号：{{car.frameNo}}</text>
+          <text wx:if="{{car.frameNo}}" class="car-frame tabular">{{i18n.garage.frameNo}}: {{car.frameNo}}</text>
         </view>
       </view>
 
       <view class="renter-strip">
         <view class="renter-strip-left">
-          <text class="renter-strip-label">当前租车人</text>
+          <text class="renter-strip-label">{{i18n.renew.curRenter}}</text>
           <text class="renter-strip-name">{{firstRental.renterName || '-'}}</text>
         </view>
         <view class="renter-phone-link tabular" bindtap="onCallRenter">
@@ -65,17 +65,17 @@
     <!-- 续租时长设置卡 -->
     <view class="card">
       <view class="section-head">
-        <text class="section-title">续租时长设置</text>
-        <text class="section-sub">仅做记录，不涉收款</text>
+        <text class="section-title">{{i18n.renew.sectionTerm}}</text>
+        <text class="section-sub">{{i18n.common.noMoneyNote}}</text>
       </view>
 
       <view class="base-time-box">
-        <text class="base-time-label">本次续租起算时间</text>
+        <text class="base-time-label">{{i18n.renew.baseTimeLabel}}</text>
         <text class="base-time-val tabular">{{latestRental.expireTimeStr}}</text>
       </view>
 
       <duration-picker
-        label="续租时长"
+        label="{{i18n.renew.durationLabel}}"
         startTime="{{latestExpireMs}}"
         defaultKey="1m"
         bind:change="onDurationChange"
@@ -83,12 +83,12 @@
 
       <view class="form-group remark-group">
         <view class="form-label">
-          <text>续租备注</text>
-          <text class="form-opt">选填</text>
+          <text>{{i18n.renew.remarkLabel}}</text>
+          <text class="form-opt">{{i18n.common.optional}}</text>
         </view>
         <textarea
           class="form-textarea"
-          placeholder="选填：续租约定事项、电池维护或随车配件变更说明"
+          placeholder="{{i18n.renew.remarkPh}}"
           placeholder-class="form-input-placeholder"
           value="{{remark}}"
           maxlength="300"
@@ -99,8 +99,8 @@
 
     <!-- 当前租赁明细列表 -->
     <view class="group-head">
-      <text class="group-label">当前租赁明细</text>
-      <text class="group-sub tabular">共 {{displayRecords.length}} 条记录</text>
+      <text class="group-label">{{i18n.renew.groupRecords}}</text>
+      <text class="group-sub tabular">{{totalRecordsText}}</text>
     </view>
 
     <view class="inset-group record-group">
@@ -108,16 +108,16 @@
         <view class="record-head">
           <view class="record-head-left">
             <status-pill domain="custom" text="{{item.typeLabel}}" tone="{{item.typeTone}}" />
-            <text class="record-days tabular">{{item.durationDays || '-'}} 天</text>
+            <text class="record-days tabular">{{item.durationDays || '-'}} {{i18n.common.daysUnit}}</text>
           </view>
           <text class="record-renter tabular">{{item.renterName}} · {{item.renterPhone}}</text>
         </view>
         <view class="record-dates tabular">
           <text>{{item.startTimeStr}}</text>
-          <text class="date-sep">至</text>
+          <text class="date-sep">{{i18n.common.to}}</text>
           <text>{{item.expireTimeStr}}</text>
         </view>
-        <view wx:if="{{item.remark}}" class="record-remark">备注：{{item.remark}}</view>
+        <view wx:if="{{item.remark}}" class="record-remark">{{i18n.renew.remarkPrefix}}{{item.remark}}</view>
       </view>
     </view>
   </view>
@@ -125,11 +125,11 @@
   <!-- 磨砂吸底操作栏 -->
   <view wx:if="{{car}}" class="sticky-footer">
     <view class="footer-summary">
-      <text class="footer-summary-label">续租后到期时间（+{{durationDays}}天）</text>
+      <text class="footer-summary-label">{{afterExpireText}}</text>
       <text class="footer-summary-val tabular">{{expireTimeStr || '-'}}</text>
     </view>
     <button class="btn-primary" loading="{{submitting}}" disabled="{{submitting}}" bindtap="onSubmit">
-      确认续租
+      {{i18n.renew.submitBtn}}
     </button>
   </view>
 </view>

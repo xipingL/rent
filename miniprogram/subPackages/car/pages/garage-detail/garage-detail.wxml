@@ -1,16 +1,16 @@
 <view class="page-wrap">
-  <nav-header title="车辆详情" subtitle="车辆信息与流转记录" showBack="{{true}}" />
+  <nav-header title="{{i18n.carDetail.navTitle}}" subtitle="{{i18n.carDetail.navSub}}" showBack="{{true}}" />
 
   <view class="{{car && car.status !== 4 ? 'page-body-footer-tall' : 'page-body'}}">
     <view wx:if="{{loading}}" class="loading-card">
-      <text>正在加载车辆信息...</text>
+      <text>{{i18n.carDetail.loading}}</text>
     </view>
 
     <empty-state
       wx:elif="{{!car}}"
-      title="未找到该车辆"
-      desc="车辆可能已被删除或不属于当前门店"
-      actionText="返回车库"
+      title="{{i18n.carDetail.notFoundTitle}}"
+      desc="{{i18n.carDetail.notFoundDesc}}"
+      actionText="{{i18n.carDetail.backGarage}}"
       bind:action="goBackGarage"
     />
 
@@ -20,7 +20,7 @@
         <view class="hero-top">
           <view class="hero-cover-wrap" data-group="vehicle" data-current="{{car.coverUrl}}" bindtap="previewImageGroup">
             <image wx:if="{{car.coverUrl}}" class="hero-cover" src="{{car.coverUrl}}" mode="aspectFill" />
-            <view wx:else class="hero-cover placeholder">暂无照片</view>
+            <view wx:else class="hero-cover placeholder">{{i18n.common.noPhoto}}</view>
           </view>
           <view class="hero-meta">
             <view class="hero-title-row">
@@ -28,67 +28,69 @@
               <status-pill domain="car" status="{{car.status}}" />
             </view>
             <view class="hero-badges">
-              <text class="plate-badge">{{car.plateNo || '未填牌照'}}</text>
+              <text class="plate-badge">{{car.plateNo || i18n.common.unfilledPlate}}</text>
               <text class="source-pill">
-                {{car.sourceType === 'acquisition' ? '二手收车' : '门店自有车'}}
+                {{car.sourceType === 'acquisition' ? i18n.status.source.acquisition : i18n.status.source.self_ownedFull}}
               </text>
             </view>
-            <view class="hero-time tabular">入库时间：{{createTimeStr}}</view>
+            <view class="hero-time tabular">{{i18n.carDetail.createdPrefix}}{{createTimeStr}}</view>
           </view>
         </view>
 
         <view wx:if="{{car.status === 4}}" class="locked-banner">
           <view class="locked-head">
             <view class="locked-dot"></view>
-            <text class="locked-title">已售出 · 不可修改</text>
+            <text class="locked-title">{{i18n.carDetail.soldLockedTitle}}</text>
           </view>
-          <text class="locked-desc">编辑、删除与租售操作已关闭，下方保留完整车辆流转记录。</text>
+          <text class="locked-desc">{{i18n.carDetail.soldLockedDesc}}</text>
         </view>
       </view>
 
       <!-- 车辆基础信息（iOS Grouped Inset List） -->
-      <view class="group-label">车辆基础信息</view>
+      <view class="group-label">{{i18n.carDetail.groupBasic}}</view>
       <view class="inset-group">
         <view class="inset-row">
-          <text class="inset-label">品牌</text>
-          <text class="inset-val">{{car.brand || '未填写'}}</text>
+          <text class="inset-label">{{i18n.carAdd.brand}}</text>
+          <text class="inset-val">{{car.brand || i18n.common.unfilled}}</text>
         </view>
         <view class="inset-row">
-          <text class="inset-label">牌照号</text>
+          <text class="inset-label">{{i18n.carAdd.plateNo}}</text>
           <view class="inset-val-copy">
-            <text class="inset-val tabular">{{car.plateNo || '未填写'}}</text>
+            <text class="inset-val tabular">{{car.plateNo || i18n.common.unfilled}}</text>
             <text
               wx:if="{{car.plateNo}}"
               class="copy-link"
               data-value="{{car.plateNo}}"
-              data-label="牌照号"
+              data-field="plateNo"
+              data-label="{{i18n.carAdd.plateNo}}"
               bindtap="onCopyText"
-            >复制</text>
+            >{{i18n.common.copy}}</text>
           </view>
         </view>
         <view class="inset-row">
-          <text class="inset-label">车架号</text>
+          <text class="inset-label">{{i18n.carAdd.frameNo}}</text>
           <view class="inset-val-copy">
-            <text class="inset-val tabular">{{car.frameNo || '未填写'}}</text>
+            <text class="inset-val tabular">{{car.frameNo || i18n.common.unfilled}}</text>
             <text
               wx:if="{{car.frameNo}}"
               class="copy-link"
               data-value="{{car.frameNo}}"
-              data-label="车架号"
+              data-field="frameNo"
+              data-label="{{i18n.carAdd.frameNo}}"
               bindtap="onCopyText"
-            >复制</text>
+            >{{i18n.common.copy}}</text>
           </view>
         </view>
         <view class="inset-row">
-          <text class="inset-label">车身颜色</text>
-          <text class="inset-val">{{car.color || '未填写'}}</text>
+          <text class="inset-label">{{i18n.carAdd.color}}</text>
+          <text class="inset-val">{{car.color || i18n.common.unfilled}}</text>
         </view>
         <view class="inset-row">
-          <text class="inset-label">电池规格</text>
-          <text class="inset-val tabular">{{car.battery || '未填写'}}</text>
+          <text class="inset-label">{{i18n.carAdd.battery}}</text>
+          <text class="inset-val tabular">{{car.battery || i18n.common.unfilled}}</text>
         </view>
         <view wx:if="{{car.note}}" class="inset-note-row">
-          <text class="inset-label">随车备注</text>
+          <text class="inset-label">{{i18n.carDetail.noteLabel}}</text>
           <text class="inset-note-val">{{car.note}}</text>
         </view>
       </view>
@@ -96,15 +98,15 @@
       <!-- 车辆实拍图库 -->
       <view class="card">
         <view class="section-head">
-          <text class="section-title">车辆实拍照片</text>
+          <text class="section-title">{{i18n.carDetail.sectionPhotos}}</text>
           <text
             wx:if="{{vehicleGallery.length > 0}}"
             class="ap-link tabular"
             data-group="vehicle"
             data-current="{{vehicleGallery[0].url}}"
             bindtap="previewImageGroup"
-          >查看全部（{{vehicleGallery.length}}张）›</text>
-          <text wx:else class="section-sub">0 张</text>
+          >{{viewAllPhotosText}}</text>
+          <text wx:else class="section-sub">0 {{i18n.common.unitSheet}}</text>
         </view>
 
         <view wx:if="{{vehicleGallery.length > 0}}" class="gallery-grid">
@@ -120,14 +122,14 @@
             <view class="gallery-caption">{{item.label}}</view>
           </view>
         </view>
-        <view wx:else class="empty-inline">暂未上传车辆实拍照片</view>
+        <view wx:else class="empty-inline">{{i18n.carDetail.noPhotos}}</view>
       </view>
 
       <!-- 车辆流转记录时间轴 -->
       <view class="card timeline-card">
         <view class="section-head">
-          <text class="section-title">车辆流转记录</text>
-          <text class="section-sub">入库 · 出租 · 售出</text>
+          <text class="section-title">{{i18n.carDetail.timelineTitle}}</text>
+          <text class="section-sub">{{i18n.carDetail.timelineSub}}</text>
         </view>
 
         <view class="timeline">
@@ -139,35 +141,35 @@
             </view>
             <view class="tl-content">
               <view class="tl-head">
-                <text class="tl-title">{{car.sourceType === 'acquisition' ? '收车记录' : '入库记录'}}</text>
+                <text class="tl-title">{{car.sourceType === 'acquisition' ? i18n.carDetail.nodeAcq : i18n.carDetail.nodeIn}}</text>
                 <text class="tl-time tabular">{{acquisitionTimeStr}}</text>
               </view>
 
               <view wx:if="{{car.sourceType === 'acquisition'}}" class="tl-box">
                 <view class="kv-row">
-                  <text class="kv-k">原车主姓名</text>
-                  <text class="kv-v">{{car.originOwnerName || '未填写'}}</text>
+                  <text class="kv-k">{{i18n.carDetail.originName}}</text>
+                  <text class="kv-v">{{car.originOwnerName || i18n.common.unfilled}}</text>
                 </view>
                 <view class="kv-row">
-                  <text class="kv-k">原车主电话</text>
+                  <text class="kv-k">{{i18n.carDetail.originPhone}}</text>
                   <text
                     class="kv-v phone-link tabular"
                     data-phone="{{car.originOwnerPhone}}"
                     bindtap="onCallPhone"
                   >
-                    {{car.originOwnerPhone || '未填写'}}
+                    {{car.originOwnerPhone || i18n.common.unfilled}}
                   </text>
                 </view>
 
                 <view wx:if="{{originDocs.idCards.length > 0}}" class="doc-section">
                   <view class="doc-head">
-                    <text class="doc-label">原车主身份证</text>
+                    <text class="doc-label">{{i18n.carDetail.originId}}</text>
                     <text
                       class="doc-link"
                       data-group="originId"
                       data-current="{{originDocs.idCards[0].url}}"
                       bindtap="previewImageGroup"
-                    >查看照片 ›</text>
+                    >{{i18n.common.viewPhotos}}</text>
                   </view>
                   <view class="doc-grid">
                     <view
@@ -186,13 +188,13 @@
 
                 <view wx:if="{{originDocs.agreements.length > 0}}" class="doc-section">
                   <view class="doc-head">
-                    <text class="doc-label">二手车转让协议（{{originDocs.agreements.length}} 张）</text>
+                    <text class="doc-label">{{originAgreementTitle}}</text>
                     <text
                       class="doc-link"
                       data-group="originAgreement"
                       data-current="{{originDocs.agreements[0]}}"
                       bindtap="previewImageGroup"
-                    >查看照片 ›</text>
+                    >{{i18n.common.viewPhotos}}</text>
                   </view>
                   <view class="doc-grid">
                     <view
@@ -210,13 +212,13 @@
 
                 <view wx:if="{{originDocs.commitments.length > 0}}" class="doc-section">
                   <view class="doc-head">
-                    <text class="doc-label">车辆来源承诺书（{{originDocs.commitments.length}} 张）</text>
+                    <text class="doc-label">{{originCommitmentTitle}}</text>
                     <text
                       class="doc-link"
                       data-group="originCommitment"
                       data-current="{{originDocs.commitments[0]}}"
                       bindtap="previewImageGroup"
-                    >查看照片 ›</text>
+                    >{{i18n.common.viewPhotos}}</text>
                   </view>
                   <view class="doc-grid">
                     <view
@@ -235,11 +237,11 @@
 
               <view wx:else class="tl-box">
                 <view class="kv-row">
-                  <text class="kv-k">车辆来源</text>
-                  <text class="kv-v">门店自有车</text>
+                  <text class="kv-k">{{i18n.carDetail.sourceLabel}}</text>
+                  <text class="kv-v">{{i18n.status.source.self_ownedFull}}</text>
                 </view>
                 <view class="kv-row">
-                  <text class="kv-k">入库时间</text>
+                  <text class="kv-k">{{i18n.carDetail.inTimeLabel}}</text>
                   <text class="kv-v tabular">{{createTimeStr}}</text>
                 </view>
               </view>
@@ -254,12 +256,12 @@
             </view>
             <view class="tl-content">
               <view class="tl-head">
-                <text class="tl-title">出租记录</text>
-                <text class="tl-time tabular">共 {{rentals.length}} 条</text>
+                <text class="tl-title">{{i18n.carDetail.nodeRental}}</text>
+                <text class="tl-time tabular">{{rentalTotalText}}</text>
               </view>
 
               <view wx:if="{{rentals.length === 0}}" class="tl-empty">
-                暂无出租记录
+                {{i18n.carDetail.noRentals}}
               </view>
 
               <block wx:else>
@@ -272,11 +274,11 @@
                   </view>
 
                   <view class="kv-row">
-                    <text class="kv-k">租车人</text>
+                    <text class="kv-k">{{i18n.carDetail.renterLabel}}</text>
                     <text class="kv-v">{{item.renterName || '-'}}</text>
                   </view>
                   <view class="kv-row">
-                    <text class="kv-k">联系电话</text>
+                    <text class="kv-k">{{i18n.carDetail.phoneLabel}}</text>
                     <text
                       class="kv-v phone-link tabular"
                       data-phone="{{item.renterPhone}}"
@@ -286,36 +288,36 @@
                     </text>
                   </view>
                   <view class="kv-row">
-                    <text class="kv-k">起租时间</text>
+                    <text class="kv-k">{{i18n.carDetail.startTime}}</text>
                     <text class="kv-v tabular">{{item.startTimeStr}}</text>
                   </view>
                   <view class="kv-row">
-                    <text class="kv-k">到期时间</text>
+                    <text class="kv-k">{{i18n.carDetail.expireTime}}</text>
                     <text class="kv-v tabular">{{item.expireTimeStr}}</text>
                   </view>
                   <view wx:if="{{item.settleTimeStr}}" class="kv-row">
-                    <text class="kv-k">结算时间</text>
+                    <text class="kv-k">{{i18n.carDetail.settleTime}}</text>
                     <text class="kv-v tabular">{{item.settleTimeStr}}</text>
                   </view>
                   <view wx:if="{{item.remark}}" class="kv-row">
-                    <text class="kv-k">租赁备注</text>
+                    <text class="kv-k">{{i18n.carDetail.rentalRemark}}</text>
                     <text class="kv-v">{{item.remark}}</text>
                   </view>
                   <view wx:if="{{item.settleRemark}}" class="kv-row">
-                    <text class="kv-k">还车备注</text>
+                    <text class="kv-k">{{i18n.carDetail.settleRemark}}</text>
                     <text class="kv-v">{{item.settleRemark}}</text>
                   </view>
 
                   <view wx:if="{{item.photos.length > 0}}" class="doc-section">
                     <view class="doc-head">
-                      <text class="doc-label">交车与还车照片（{{item.photos.length}} 张）</text>
+                      <text class="doc-label">{{item.photosTitle}}</text>
                       <text
                         class="doc-link"
                         data-group="rental"
                         data-index="{{index}}"
                         data-current="{{item.photos[0].url}}"
                         bindtap="previewImageGroup"
-                      >查看照片 ›</text>
+                      >{{i18n.common.viewPhotos}}</text>
                     </view>
                     <view class="doc-grid">
                       <view
@@ -346,21 +348,21 @@
             </view>
             <view class="tl-content">
               <view class="tl-head">
-                <text class="tl-title">售出记录</text>
-                <text class="tl-time tabular">{{sale ? sale.saleTimeStr : '尚未售出'}}</text>
+                <text class="tl-title">{{i18n.carDetail.nodeSale}}</text>
+                <text class="tl-time tabular">{{sale ? sale.saleTimeStr : i18n.carDetail.notSoldYet}}</text>
               </view>
 
               <view wx:if="{{!sale}}" class="tl-empty">
-                车辆当前尚未售出，仍在门店在库使用中
+                {{i18n.carDetail.notSoldDesc}}
               </view>
 
               <view wx:else class="tl-box sale-box">
                 <view class="kv-row">
-                  <text class="kv-k">新车主姓名</text>
+                  <text class="kv-k">{{i18n.carDetail.buyerName}}</text>
                   <text class="kv-v">{{sale.buyerName || '-'}}</text>
                 </view>
                 <view class="kv-row">
-                  <text class="kv-k">联系电话</text>
+                  <text class="kv-k">{{i18n.carDetail.phoneLabel}}</text>
                   <text
                     class="kv-v phone-link tabular"
                     data-phone="{{sale.buyerPhone}}"
@@ -370,31 +372,31 @@
                   </text>
                 </view>
                 <view class="kv-row">
-                  <text class="kv-k">身份证号</text>
-                  <text class="kv-v tabular">{{sale.buyerIdCardNo || '未填写'}}</text>
+                  <text class="kv-k">{{i18n.carDetail.buyerIdCard}}</text>
+                  <text class="kv-v tabular">{{sale.buyerIdCardNo || i18n.common.unfilled}}</text>
                 </view>
                 <view class="kv-row">
-                  <text class="kv-k">居住地址</text>
+                  <text class="kv-k">{{i18n.carDetail.buyerAddress}}</text>
                   <text class="kv-v">{{sale.buyerRegionText}} {{sale.buyerAddress}}</text>
                 </view>
                 <view class="kv-row">
-                  <text class="kv-k">售出时间</text>
+                  <text class="kv-k">{{i18n.carDetail.saleTime}}</text>
                   <text class="kv-v tabular">{{sale.saleTimeStr}}</text>
                 </view>
                 <view wx:if="{{sale.remark}}" class="kv-row">
-                  <text class="kv-k">售出备注</text>
+                  <text class="kv-k">{{i18n.carDetail.saleRemark}}</text>
                   <text class="kv-v">{{sale.remark}}</text>
                 </view>
 
                 <view wx:if="{{saleIdCards.length > 0}}" class="doc-section">
                   <view class="doc-head">
-                    <text class="doc-label">新车主身份证</text>
+                    <text class="doc-label">{{i18n.carDetail.buyerIdPhotos}}</text>
                     <text
                       class="doc-link"
                       data-group="saleId"
                       data-current="{{saleIdCards[0].url}}"
                       bindtap="previewImageGroup"
-                    >查看照片 ›</text>
+                    >{{i18n.common.viewPhotos}}</text>
                   </view>
                   <view class="doc-grid">
                     <view
@@ -413,13 +415,13 @@
 
                 <view wx:if="{{sale.saleAgreementUrls && sale.saleAgreementUrls.length > 0}}" class="doc-section">
                   <view class="doc-head">
-                    <text class="doc-label">门店转让协议（{{sale.saleAgreementUrls.length}} 张）</text>
+                    <text class="doc-label">{{saleAgreementsTitle}}</text>
                     <text
                       class="doc-link"
                       data-group="saleAgreement"
                       data-current="{{sale.saleAgreementUrls[0]}}"
                       bindtap="previewImageGroup"
-                    >查看照片 ›</text>
+                    >{{i18n.common.viewPhotos}}</text>
                   </view>
                   <view class="doc-grid">
                     <view
@@ -446,30 +448,30 @@
   <view wx:if="{{!loading && car && car.status !== 4}}" class="sticky-footer detail-footer">
     <!-- 次级文字操作行 -->
     <view class="footer-links">
-      <view class="footer-link" bindtap="goToEdit">编辑信息</view>
+      <view class="footer-link" bindtap="goToEdit">{{i18n.carDetail.footerEdit}}</view>
       <view
         wx:if="{{car.status === 0}}"
         class="footer-link"
         bindtap="onToggleMaintenance"
-      >标记维修</view>
+      >{{i18n.carDetail.footerMaint}}</view>
       <view
         wx:if="{{car.status === 0 || car.status === 3}}"
         class="footer-link is-danger"
         bindtap="onDeleteCar"
-      >删除车辆</view>
+      >{{i18n.carDetail.footerDelete}}</view>
     </view>
 
     <!-- 主业务 CTA 按钮 -->
     <view wx:if="{{car.status === 0}}" class="footer-cta-row">
-      <button class="btn-outline cta-half" data-type="sale" bindtap="goToBusiness">办理出售</button>
-      <button class="btn-primary cta-half" data-type="rental" bindtap="goToBusiness">办理租赁</button>
+      <button class="btn-outline cta-half" data-type="sale" bindtap="goToBusiness">{{i18n.carDetail.btnSale}}</button>
+      <button class="btn-primary cta-half" data-type="rental" bindtap="goToBusiness">{{i18n.carDetail.btnRental}}</button>
     </view>
     <view wx:elif="{{car.status === 1 || car.status === 2}}" class="footer-cta-row">
-      <button class="btn-outline cta-half" data-type="renew" bindtap="goToBusiness">办理续租</button>
-      <button class="btn-primary cta-half" data-type="settle" bindtap="goToBusiness">还车结算</button>
+      <button class="btn-outline cta-half" data-type="renew" bindtap="goToBusiness">{{i18n.carDetail.btnRenew}}</button>
+      <button class="btn-primary cta-half" data-type="settle" bindtap="goToBusiness">{{i18n.carDetail.btnSettle}}</button>
     </view>
     <view wx:elif="{{car.status === 3}}" class="footer-cta-row">
-      <button class="btn-primary" bindtap="onToggleMaintenance">恢复空闲</button>
+      <button class="btn-primary" bindtap="onToggleMaintenance">{{i18n.carDetail.btnRestore}}</button>
     </view>
   </view>
 </view>

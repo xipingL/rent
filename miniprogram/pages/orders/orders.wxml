@@ -1,5 +1,5 @@
 <view class="page-wrap">
-  <nav-header title="在租订单" subtitle="按到期时间排序 · 每分钟刷新" />
+  <nav-header title="{{i18n.orders.navTitle}}" subtitle="{{i18n.orders.navSub}}" />
 
   <scroll-view
     class="orders-scroll"
@@ -12,7 +12,7 @@
   >
     <view class="page-body-tab">
       <view wx:if="{{loading}}" class="loading-card">
-        <text>正在加载进行中的订单...</text>
+        <text>{{i18n.orders.loading}}</text>
       </view>
 
       <block wx:else>
@@ -21,7 +21,7 @@
           <view class="summary-col">
             <view class="summary-label-row">
               <view class="s-dot dot-red"></view>
-              <text class="summary-lbl">待结算</text>
+              <text class="summary-lbl">{{i18n.orders.pendingGroup}}</text>
             </view>
             <text class="summary-num tabular">{{pendingOrders.length}}</text>
           </view>
@@ -31,13 +31,13 @@
           <view class="summary-col">
             <view class="summary-label-row">
               <view class="s-dot dot-blue"></view>
-              <text class="summary-lbl">租赁中</text>
+              <text class="summary-lbl">{{i18n.orders.rentingGroup}}</text>
             </view>
             <text class="summary-num tabular">{{rentingOrders.length}}</text>
           </view>
 
           <view class="summary-action" bindtap="goToQueryCenter">
-            <text class="ap-link">查记录 ›</text>
+            <text class="ap-link">{{i18n.orders.checkRecords}}</text>
           </view>
         </view>
 
@@ -46,9 +46,9 @@
           <view class="group-header">
             <view class="group-title-wrap">
               <view class="s-dot dot-red"></view>
-              <text class="group-title">待结算</text>
+              <text class="group-title">{{i18n.orders.pendingGroup}}</text>
             </view>
-            <text class="group-count tabular">{{pendingOrders.length}} 单</text>
+            <text class="group-count tabular">{{pendingOrders.length}} {{i18n.common.unitOrder}}</text>
           </view>
 
           <view
@@ -60,12 +60,12 @@
             <view class="order-top" data-car-id="{{item.carId}}" bindtap="goToDetail">
               <view class="car-meta">
                 <image wx:if="{{item.carCoverUrl}}" class="car-thumb" src="{{item.carCoverUrl}}" mode="aspectFill" />
-                <view wx:else class="car-thumb placeholder">车</view>
+                <view wx:else class="car-thumb placeholder">{{i18n.orders.carChar}}</view>
                 <view class="car-text">
                   <view class="car-name">{{item.carName}}</view>
                   <view class="car-row">
                     <text class="plate-badge">{{item.carPlateNo}}</text>
-                    <text wx:if="{{item.renewCount > 0}}" class="renew-chip">已续租 {{item.renewCount}} 次</text>
+                    <text wx:if="{{item.renewCount > 0}}" class="renew-chip">{{item.renewedChipText}}</text>
                   </view>
                 </view>
               </view>
@@ -73,23 +73,23 @@
             </view>
 
             <view class="countdown-strip urgent">
-              <text class="cd-label">已超时</text>
+              <text class="cd-label">{{i18n.orders.overdueLabel}}</text>
               <text class="cd-value tabular">{{item.remainingText}}</text>
             </view>
 
             <view class="renter-row">
-              <text class="renter-name">租客：{{item.renterName}}</text>
+              <text class="renter-name">{{i18n.orders.renterPrefix}}{{item.renterName}}</text>
               <text
                 class="renter-phone-link tabular"
                 data-phone="{{item.renterPhone}}"
                 bindtap="onCallRenter"
-              >拨打 {{item.renterPhone}}</text>
+              >{{i18n.common.callPrefix}} {{item.renterPhone}}</text>
             </view>
-            <view class="time-sub tabular">到期时间：{{item.expireTimeStr}}</view>
+            <view class="time-sub tabular">{{i18n.orders.expirePrefix}}{{item.expireTimeStr}}</view>
 
             <view class="order-btns">
-              <button class="btn-secondary btn-sm flex-1" data-car-id="{{item.carId}}" bindtap="goToRenew">续租</button>
-              <button class="btn-primary btn-sm flex-1" data-car-id="{{item.carId}}" bindtap="goToSettle">还车结算</button>
+              <button class="btn-secondary btn-sm flex-1" data-car-id="{{item.carId}}" bindtap="goToRenew">{{i18n.orders.btnRenew}}</button>
+              <button class="btn-primary btn-sm flex-1" data-car-id="{{item.carId}}" bindtap="goToSettle">{{i18n.orders.btnSettle}}</button>
             </view>
           </view>
         </block>
@@ -99,9 +99,9 @@
           <view class="group-header">
             <view class="group-title-wrap">
               <view class="s-dot dot-blue"></view>
-              <text class="group-title">租赁中</text>
+              <text class="group-title">{{i18n.orders.rentingGroup}}</text>
             </view>
-            <text class="group-count tabular">{{rentingOrders.length}} 单</text>
+            <text class="group-count tabular">{{rentingOrders.length}} {{i18n.common.unitOrder}}</text>
           </view>
 
           <view
@@ -113,12 +113,12 @@
             <view class="order-top" data-car-id="{{item.carId}}" bindtap="goToDetail">
               <view class="car-meta">
                 <image wx:if="{{item.carCoverUrl}}" class="car-thumb" src="{{item.carCoverUrl}}" mode="aspectFill" />
-                <view wx:else class="car-thumb placeholder">车</view>
+                <view wx:else class="car-thumb placeholder">{{i18n.orders.carChar}}</view>
                 <view class="car-text">
                   <view class="car-name">{{item.carName}}</view>
                   <view class="car-row">
                     <text class="plate-badge">{{item.carPlateNo}}</text>
-                    <text wx:if="{{item.renewCount > 0}}" class="renew-chip">已续租 {{item.renewCount}} 次</text>
+                    <text wx:if="{{item.renewCount > 0}}" class="renew-chip">{{item.renewedChipText}}</text>
                   </view>
                 </view>
               </view>
@@ -126,32 +126,32 @@
             </view>
 
             <view class="countdown-strip">
-              <text class="cd-label">剩余时间</text>
+              <text class="cd-label">{{i18n.orders.remainingLabel}}</text>
               <text class="cd-value tabular">{{item.remainingText}}</text>
             </view>
 
             <view class="renter-row">
-              <text class="renter-name">租客：{{item.renterName}}</text>
+              <text class="renter-name">{{i18n.orders.renterPrefix}}{{item.renterName}}</text>
               <text
                 class="renter-phone-link tabular"
                 data-phone="{{item.renterPhone}}"
                 bindtap="onCallRenter"
-              >拨打 {{item.renterPhone}}</text>
+              >{{i18n.common.callPrefix}} {{item.renterPhone}}</text>
             </view>
-            <view class="time-sub tabular">到期时间：{{item.expireTimeStr}}</view>
+            <view class="time-sub tabular">{{i18n.orders.expirePrefix}}{{item.expireTimeStr}}</view>
 
             <view class="order-btns">
-              <button class="btn-secondary btn-sm flex-1" data-car-id="{{item.carId}}" bindtap="goToRenew">续租</button>
-              <button class="btn-primary btn-sm flex-1" data-car-id="{{item.carId}}" bindtap="goToSettle">还车结算</button>
+              <button class="btn-secondary btn-sm flex-1" data-car-id="{{item.carId}}" bindtap="goToRenew">{{i18n.orders.btnRenew}}</button>
+              <button class="btn-primary btn-sm flex-1" data-car-id="{{item.carId}}" bindtap="goToSettle">{{i18n.orders.btnSettle}}</button>
             </view>
           </view>
         </block>
 
         <empty-state
           wx:if="{{pendingOrders.length === 0 && rentingOrders.length === 0}}"
-          title="暂无进行中的租车订单"
-          desc="当前没有正在出租的车辆，可随时选车办理租赁"
-          actionText="去办理租赁"
+          title="{{i18n.orders.emptyTitle}}"
+          desc="{{i18n.orders.emptyDesc}}"
+          actionText="{{i18n.orders.emptyAction}}"
           bind:action="goToRental"
         />
       </block>

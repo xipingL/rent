@@ -4,31 +4,54 @@ const rentalService = require('../../../../services/rental');
 const saleService = require('../../../../services/sale');
 const { CAR_STATUS } = require('../../../../config/constants');
 const { formatDateTime } = require('../../../../utils/date');
+const i18n = require('../../../../i18n/index');
 
 Page({
   data: {
+    lang: i18n.getLang(),
+    i18n: i18n.getDict(),
     loading: true,
     carId: '',
     car: null,
     createTimeStr: '',
     acquisitionTimeStr: '',
     vehicleGallery: [], // [{ label, url }]
+    viewAllPhotosText: '',
     originDocs: {
       idCards: [],      // [{ label, url }]
       agreements: [],   // [url]
       commitments: [],  // [url]
     },
+    originAgreementTitle: '',
+    originCommitmentTitle: '',
     rentals: [],
+    rentalTotalText: '',
     sale: null,
     saleIdCards: [],    // [{ label, url }]
+    saleAgreementsTitle: '',
   },
 
+  _rawRentals: [],
+
   onLoad(options) {
+    i18n.applyI18n(this);
+    this._unsubI18n = i18n.subscribe(() => {
+      i18n.applyI18n(this);
+      this.rebuildLocalizedView();
+    });
     const carId = options && options.id ? String(options.id) : '';
     this.setData({ carId });
   },
 
+  onUnload() {
+    if (this._unsubI18n) {
+      this._unsubI18n();
+      this._unsubI18n = null;
+    }
+  },
+
   async onShow() {
+    i18n.applyI18n(this);
     const allowed = await app.ensureMerchantAccess();
     if (!allowed) return;
     if (!this.data.carId) {
@@ -36,6 +59,77 @@ Page({
       return;
     }
     await this.loadDetail();
+  },
+
+  buildLocalizedData(car, rawRentals, sale) {
+    // 构建车辆实拍图库
+    const vehicleGallery = [];
+    if (car.photoFrontUrl) vehicleGallery.push({ label: i18n.t('carDetail.photoLabels.front'), url: car.photoFrontUrl });
+    if (car.photoSideUrl) vehicleGallery.push({ label: i18n.t('carDetail.photoLabels.side'), url: car.photoSideUrl });
+    if (car.photoBackUrl) vehicleGallery.push({ label: i18n.t('carDetail.photoLabels.back'), url: car.photoBackUrl });
+    if (car.frameNoPhotoUrl) vehicleGallery.push({ label: i18n.t('carDetail.photoLabels.frame'), url: car.frameNoPhotoUrl });
+    if (car.plateNoPhotoUrl) vehicleGallery.push({ label: i18n.t('carDetail.photoLabels.plate'), url: car.plateNoPhotoUrl });
+    (car.extraPhotoUrls || []).forEach((url, idx) => {
+      if (url) vehicleGallery.push({ label: i18n.t('carDetail.photoLabels.extra', { idx: idx + 1 }), url });
+    });
+
+    // 构建原车主与协议照片
+    const originIdCards = [];
+    if (car.originOwnerIdFrontUrl) originIdCards.push({ label: i18n.t('carDetail.photoLabels.idFront'), url: car.originOwnerIdFrontUrl });
+    if (car.originOwnerIdBackUrl) originIdCards.push({ label: i18n.t('carDetail.photoLabels.idBack'), url: car.originOwnerIdBackUrl });
+
+    const originDocs = {
+      idCards: originIdCards,
+      agreements: (car.acquisitionAgreementUrls || []).filter(Boolean),
+      commitments: (car.legalCommitmentUrls || []).filter(Boolean),
+    };
+
+    // 为每条出租记录汇总可点击照片列表
+    const rentals = (rawRentals || []).map((r) => {
+      const photos = [];
+      if (r.personCarPhotoUrl) photos.push({ label: i18n.t('carDetail.photoLabels.personCar'), url: r.personCarPhotoUrl });
+      if (r.idCardFrontUrl) photos.push({ label: i18n.t('carDetail.photoLabels.idFront'), url: r.idCardFrontUrl });
+      if (r.idCardBackUrl) photos.push({ label: i18n.t('carDetail.photoLabels.idBack'), url: r.idCardBackUrl });
+      (r.vehiclePhotoUrls || []).forEach((url, idx) => {
+        if (url) photos.push({ label: i18n.t('carDetail.photoLabels.carCond', { idx: idx + 1 }), url });
+      });
+      (r.settlePhotoUrls || []).forEach((url, idx) => {
+        if (url) photos.push({ label: i18n.t('carDetail.photoLabels.returnCond', { idx: idx + 1 }), url });
+      });
+      return {
+        ...r,
+        typeLabel: r.type === 1 ? i18n.t('carDetail.renewLabel') : i18n.t('carDetail.firstRental'),
+        photos,
+        photosTitle: i18n.t('carDetail.rentalPhotos', { count: photos.length }),
+      };
+    });
+
+    // 售出记录身份证照
+    const saleIdCards = [];
+    if (sale) {
+      if (sale.buyerIdCardFrontUrl) saleIdCards.push({ label: i18n.t('carDetail.photoLabels.buyerIdFront'), url: sale.buyerIdCardFrontUrl });
+      if (sale.buyerIdCardBackUrl) saleIdCards.push({ label: i18n.t('carDetail.photoLabels.buyerIdBack'), url: sale.buyerIdCardBackUrl });
+    }
+
+    const saleAgreementsCount = sale && Array.isArray(sale.saleAgreementUrls) ? sale.saleAgreementUrls.length : 0;
+
+    return {
+      vehicleGallery,
+      viewAllPhotosText: i18n.t('carDetail.viewAllPhotos', { count: vehicleGallery.length }),
+      originDocs,
+      originAgreementTitle: i18n.t('carDetail.originAgreement', { count: originDocs.agreements.length }),
+      originCommitmentTitle: i18n.t('carDetail.originCommitment', { count: originDocs.commitments.length }),
+      rentals,
+      rentalTotalText: i18n.t('carDetail.totalCount', { count: rentals.length }),
+      saleIdCards,
+      saleAgreementsTitle: i18n.t('carDetail.saleAgreements', { count: saleAgreementsCount }),
+    };
+  },
+
+  rebuildLocalizedView() {
+    const { car, sale } = this.data;
+    if (!car) return;
+    this.setData(this.buildLocalizedData(car, this._rawRentals, sale));
   },
 
   async loadDetail() {
@@ -49,73 +143,26 @@ Page({
       ]);
 
       if (!car) {
+        this._rawRentals = [];
         this.setData({ loading: false, car: null });
         return;
       }
 
-      // 构建车辆实拍图库
-      const vehicleGallery = [];
-      if (car.photoFrontUrl) vehicleGallery.push({ label: '车辆前照', url: car.photoFrontUrl });
-      if (car.photoSideUrl) vehicleGallery.push({ label: '车辆侧照', url: car.photoSideUrl });
-      if (car.photoBackUrl) vehicleGallery.push({ label: '车辆后照', url: car.photoBackUrl });
-      if (car.frameNoPhotoUrl) vehicleGallery.push({ label: '车架号照', url: car.frameNoPhotoUrl });
-      if (car.plateNoPhotoUrl) vehicleGallery.push({ label: '牌照号照', url: car.plateNoPhotoUrl });
-      (car.extraPhotoUrls || []).forEach((url, idx) => {
-        if (url) vehicleGallery.push({ label: `补充照 ${idx + 1}`, url });
-      });
-
-      // 构建原车主与协议照片
-      const originIdCards = [];
-      if (car.originOwnerIdFrontUrl) originIdCards.push({ label: '身份证正面', url: car.originOwnerIdFrontUrl });
-      if (car.originOwnerIdBackUrl) originIdCards.push({ label: '身份证反面', url: car.originOwnerIdBackUrl });
-
-      const originDocs = {
-        idCards: originIdCards,
-        agreements: (car.acquisitionAgreementUrls || []).filter(Boolean),
-        commitments: (car.legalCommitmentUrls || []).filter(Boolean),
-      };
-
-      // 为每条出租记录汇总可点击照片列表
-      const rentals = (rawRentals || []).map((r) => {
-        const photos = [];
-        if (r.personCarPhotoUrl) photos.push({ label: '人车合影', url: r.personCarPhotoUrl });
-        if (r.idCardFrontUrl) photos.push({ label: '身份证正面', url: r.idCardFrontUrl });
-        if (r.idCardBackUrl) photos.push({ label: '身份证反面', url: r.idCardBackUrl });
-        (r.vehiclePhotoUrls || []).forEach((url, idx) => {
-          if (url) photos.push({ label: `车况照 ${idx + 1}`, url });
-        });
-        (r.settlePhotoUrls || []).forEach((url, idx) => {
-          if (url) photos.push({ label: `还车照 ${idx + 1}`, url });
-        });
-        return {
-          ...r,
-          typeLabel: r.type === 1 ? '续租' : '首次租赁',
-          photos,
-        };
-      });
-
-      // 售出记录身份证照
-      const saleIdCards = [];
-      if (sale) {
-        if (sale.buyerIdCardFrontUrl) saleIdCards.push({ label: '新车主身份证正面', url: sale.buyerIdCardFrontUrl });
-        if (sale.buyerIdCardBackUrl) saleIdCards.push({ label: '新车主身份证反面', url: sale.buyerIdCardBackUrl });
-      }
+      this._rawRentals = rawRentals || [];
+      const localized = this.buildLocalizedData(car, this._rawRentals, sale);
 
       this.setData({
         loading: false,
         car,
+        sale,
         createTimeStr: formatDateTime(car.createTime),
         acquisitionTimeStr: formatDateTime(car.acquisitionTime || car.createTime),
-        vehicleGallery,
-        originDocs,
-        rentals,
-        sale,
-        saleIdCards,
+        ...localized,
       });
     } catch (err) {
       console.error('加载车辆详情失败:', err);
       this.setData({ loading: false });
-      wx.showToast({ title: '加载详情失败', icon: 'none' });
+      wx.showToast({ title: i18n.t('common.loadFailed'), icon: 'none' });
     }
   },
 
@@ -156,13 +203,16 @@ Page({
   },
 
   onCopyText(e) {
-    const { value, label } = e.currentTarget.dataset;
+    const { value, label, field } = e.currentTarget.dataset;
     const text = String(value || '').trim();
     if (!text) return;
+    const resolvedLabel = field === 'plateNo'
+      ? i18n.t('carAdd.plateNo')
+      : (field === 'frameNo' ? i18n.t('carAdd.frameNo') : (label || ''));
     wx.setClipboardData({
       data: text,
       success: () => {
-        wx.showToast({ title: `已复制${label || '内容'}`, icon: 'none' });
+        wx.showToast({ title: i18n.t('common.copied', { label: resolvedLabel }), icon: 'none' });
       },
     });
   },
@@ -171,7 +221,7 @@ Page({
     const { car } = this.data;
     if (!car) return;
     if (car.status === CAR_STATUS.SOLD) {
-      wx.showToast({ title: '已售出车辆不可编辑', icon: 'none' });
+      wx.showToast({ title: i18n.t('carDetail.soldNoEdit'), icon: 'none' });
       return;
     }
     wx.navigateTo({ url: `/subPackages/car/pages/garage-edit/garage-edit?id=${car._id}` });
@@ -197,30 +247,31 @@ Page({
     const { car } = this.data;
     if (!car) return;
     const toMaintenance = car.status === CAR_STATUS.IDLE;
-    const title = toMaintenance ? '标记为维修中' : '恢复空闲在库';
+    const title = toMaintenance ? i18n.t('garage.maintOnTitle') : i18n.t('garage.maintOffTitle');
     const content = toMaintenance
-      ? `确定将 ${car.name}（${car.plateNo}）标记为维修中？`
-      : `确认 ${car.name}（${car.plateNo}）已完成维修并恢复空闲？`;
+      ? i18n.t('garage.maintOnContent', { name: car.name, plate: car.plateNo })
+      : i18n.t('garage.maintOffContent', { name: car.name, plate: car.plateNo });
 
     wx.showModal({
       title,
       content,
-      confirmText: toMaintenance ? '确认维修' : '恢复空闲',
+      confirmText: toMaintenance ? i18n.t('garage.maintOnConfirm') : i18n.t('garage.maintOffConfirm'),
+      cancelText: i18n.t('common.cancel'),
       confirmColor: '#0066cc',
       success: async (res) => {
         if (!res.confirm) return;
-        wx.showLoading({ title: '更新状态...' });
+        wx.showLoading({ title: i18n.t('garage.updatingStatus') });
         try {
           await carService.setMaintenanceStatus(car, toMaintenance);
           wx.hideLoading();
           wx.showToast({
-            title: toMaintenance ? '已标记维修中' : '已恢复空闲',
+            title: toMaintenance ? i18n.t('garage.maintOnDone') : i18n.t('garage.maintOffDone'),
             icon: 'success',
           });
           await this.loadDetail();
         } catch (err) {
           wx.hideLoading();
-          wx.showToast({ title: err.message || '操作失败', icon: 'none' });
+          wx.showToast({ title: err.message || i18n.t('common.opFailed'), icon: 'none' });
         }
       },
     });
@@ -230,28 +281,29 @@ Page({
     const { car } = this.data;
     if (!car) return;
     if (car.status !== CAR_STATUS.IDLE && car.status !== CAR_STATUS.MAINTENANCE) {
-      wx.showToast({ title: '仅空闲或维修中车辆允许删除', icon: 'none' });
+      wx.showToast({ title: i18n.t('garage.deleteOnlyIdleErr'), icon: 'none' });
       return;
     }
 
     wx.showModal({
-      title: '确认删除车辆',
-      content: `确定删除 ${car.name}（${car.plateNo}）吗？删除后将无法在车库列表中查看。`,
-      confirmText: '确认删除',
+      title: i18n.t('garage.deleteTitle'),
+      content: i18n.t('garage.deleteContent', { name: car.name, plate: car.plateNo }),
+      confirmText: i18n.t('garage.deleteConfirm'),
+      cancelText: i18n.t('common.cancel'),
       confirmColor: '#ff3b30',
       success: async (res) => {
         if (!res.confirm) return;
-        wx.showLoading({ title: '正在删除...' });
+        wx.showLoading({ title: i18n.t('garage.deleting') });
         try {
           await carService.softDeleteCar(car);
           wx.hideLoading();
-          wx.showToast({ title: '已删除车辆', icon: 'success' });
+          wx.showToast({ title: i18n.t('garage.deletedDone'), icon: 'success' });
           setTimeout(() => {
             this.goBackGarage();
           }, 500);
         } catch (err) {
           wx.hideLoading();
-          wx.showToast({ title: err.message || '删除失败', icon: 'none' });
+          wx.showToast({ title: err.message || i18n.t('garage.deleteFailed'), icon: 'none' });
         }
       },
     });

@@ -1,16 +1,22 @@
 const app = getApp();
 const authService = require('../../services/auth');
 const storage = require('../../services/storage');
+const i18n = require('../../i18n/index');
 const { STORE_STATUS, SUBSCRIBE_TEMPLATES } = require('../../config/constants');
 const { isValidPhone, sanitizePhone, toastError } = require('../../utils/validator');
 
 Page({
   data: {
-    userInfo: { name: '商家用户', avatarUrl: '' },
+    lang: i18n.getLang(),
+    langLabel: i18n.getLangMeta().label,
+    languages: i18n.LANGUAGES,
+    i18n: i18n.getDict(),
+    userInfo: { name: i18n.t('profile.defaultUser'), avatarUrl: '' },
     store: null,
     regionText: '',
     demoMode: false,
     showEditStore: false,
+    showLangModal: false,
     editForm: {
       storeName: '',
       region: [],
@@ -20,7 +26,22 @@ Page({
     },
   },
 
+  onLoad() {
+    this._unsubI18n = i18n.subscribe(() => {
+      i18n.applyI18n(this);
+      this.loadProfile();
+    });
+  },
+
+  onUnload() {
+    if (this._unsubI18n) {
+      this._unsubI18n();
+      this._unsubI18n = null;
+    }
+  },
+
   async onShow() {
+    i18n.applyI18n(this);
     if (typeof this.getTabBar === 'function' && this.getTabBar()) {
       this.getTabBar().setData({ active: 3 });
     }
@@ -30,7 +51,7 @@ Page({
   },
 
   async loadProfile() {
-    const user = app.globalData.userInfo || { name: '商家用户', avatar: '' };
+    const user = app.globalData.userInfo || { name: i18n.t('profile.defaultUser'), avatar: '' };
     const store = app.globalData.store || null;
 
     let avatarUrl = user.avatar || '';
@@ -40,25 +61,43 @@ Page({
     }
 
     this.setData({
-      userInfo: { name: user.name || '商家用户', avatarUrl },
+      userInfo: { name: user.name || i18n.t('profile.defaultUser'), avatarUrl },
       store,
       regionText: store && Array.isArray(store.region) ? store.region.join(' ') : '',
       demoMode: app.globalData.demoMode,
     });
   },
 
+  onOpenLangModal() {
+    this.setData({ showLangModal: true });
+  },
+
+  onCloseLangModal() {
+    this.setData({ showLangModal: false });
+  },
+
+  onSelectLang(e) {
+    const code = e.currentTarget.dataset.code;
+    if (!code) return;
+    i18n.setLang(code);
+    i18n.applyI18n(this);
+    this.setData({ showLangModal: false });
+    wx.showToast({ title: i18n.t('common.langSwitched'), icon: 'none' });
+    this.loadProfile();
+  },
+
   onChooseAvatar() {
     const handlePath = async (localPath) => {
       if (!localPath) return;
-      wx.showLoading({ title: '上传头像...' });
+      wx.showLoading({ title: i18n.t('profile.uploadingAvatar') });
       try {
         await authService.updateUserProfile({ avatar: localPath });
         await this.loadProfile();
         wx.hideLoading();
-        wx.showToast({ title: '头像已更新', icon: 'success' });
+        wx.showToast({ title: i18n.t('profile.avatarUpdated'), icon: 'success' });
       } catch (err) {
         wx.hideLoading();
-        toastError('上传头像失败');
+        toastError(i18n.t('profile.avatarFailed'));
       }
     };
 
@@ -80,15 +119,15 @@ Page({
 
   onEditName() {
     wx.showModal({
-      title: '修改昵称',
+      title: i18n.t('profile.renameTitle'),
       editable: true,
-      placeholderText: '请输入显示名称',
+      placeholderText: i18n.t('profile.renamePh'),
       content: this.data.userInfo.name || '',
       success: async (res) => {
         if (res.confirm && res.content && res.content.trim()) {
           await authService.updateUserProfile({ name: res.content.trim() });
           await this.loadProfile();
-          wx.showToast({ title: '名称已更新', icon: 'success' });
+          wx.showToast({ title: i18n.t('profile.nameUpdated'), icon: 'success' });
         }
       },
     });
@@ -126,34 +165,34 @@ Page({
 
   async onSaveStoreBasic() {
     const f = this.data.editForm;
-    if (!f.storeName.trim()) return toastError('请输入门店名称');
-    if (!f.region || f.region.length < 2) return toastError('请选择门店区域');
-    if (!f.street.trim()) return toastError('请输入街道地址');
-    if (!f.reporterName.trim()) return toastError('请输入填报人姓名');
-    if (!isValidPhone(f.reporterPhone)) return toastError('请输入正确的手机号');
+    if (!f.storeName.trim()) return toastError(i18n.t('auth.valStoreName'));
+    if (!f.region || f.region.length < 2) return toastError(i18n.t('auth.valRegion'));
+    if (!f.street.trim()) return toastError(i18n.t('auth.valStreet'));
+    if (!f.reporterName.trim()) return toastError(i18n.t('auth.valReporterName'));
+    if (!isValidPhone(f.reporterPhone)) return toastError(i18n.t('auth.valReporterPhone'));
 
-    wx.showLoading({ title: '保存中...' });
+    wx.showLoading({ title: i18n.t('common.saving') });
     try {
       await authService.updateStoreBasic(this.data.store._id, f);
       wx.hideLoading();
       this.setData({ showEditStore: false });
       await this.loadProfile();
-      wx.showToast({ title: '门店信息已更新', icon: 'success' });
+      wx.showToast({ title: i18n.t('profile.storeUpdated'), icon: 'success' });
     } catch (err) {
       wx.hideLoading();
-      toastError('更新失败');
+      toastError(i18n.t('profile.updateFailed'));
     }
   },
 
   onSubscribeExpire() {
     if (app.globalData.demoMode || !wx.requestSubscribeMessage) {
-      wx.showToast({ title: '演示模式已开启到期提醒', icon: 'none' });
+      wx.showToast({ title: i18n.t('profile.demoNotifyOn'), icon: 'none' });
       return;
     }
     wx.requestSubscribeMessage({
       tmplIds: [SUBSCRIBE_TEMPLATES.RENTAL_EXPIRE],
-      success: () => wx.showToast({ title: '已开启到期提醒', icon: 'success' }),
-      fail: () => wx.showToast({ title: '请先配置微信提醒模板', icon: 'none' }),
+      success: () => wx.showToast({ title: i18n.t('profile.notifyOn'), icon: 'success' }),
+      fail: () => wx.showToast({ title: i18n.t('profile.notifyConfigTip'), icon: 'none' }),
     });
   },
 

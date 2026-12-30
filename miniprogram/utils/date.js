@@ -1,3 +1,5 @@
+const i18n = require('../i18n/index');
+
 function pad(n) {
   return String(n).padStart(2, '0');
 }
@@ -64,21 +66,26 @@ function calcExpireTime(startMs, { unit, value, custom }) {
 
 function calcRemainingInfo(expireVal) {
   const expire = toDate(expireVal);
-  if (!expire) return { expired: false, text: '未知' };
+  if (!expire) return { expired: false, text: i18n.t('common.unknown') };
   const diff = expire.getTime() - Date.now();
   const abs = Math.abs(diff);
   const days = Math.floor(abs / 86400000);
   const hours = Math.floor((abs % 86400000) / 3600000);
   const minutes = Math.floor((abs % 3600000) / 60000);
 
+  const isZh = i18n.getLang() === 'zh';
+  const dU = i18n.t('common.dayUnit');
+  const hU = i18n.t('common.hourUnit');
+  const mU = i18n.t('common.minuteUnit');
+
   const parts = [];
-  if (days > 0) parts.push(`${days}天`);
-  if (hours > 0) parts.push(`${hours}小时`);
-  if (minutes > 0 || parts.length === 0) parts.push(`${minutes}分钟`);
+  if (days > 0) parts.push(isZh ? `${days}${dU}` : `${days} ${dU}`);
+  if (hours > 0) parts.push(isZh ? `${hours}${hU}` : `${hours} ${hU}`);
+  if (minutes > 0 || parts.length === 0) parts.push(isZh ? `${minutes}${mU}` : `${minutes} ${mU}`);
 
   return {
     expired: diff < 0,
-    text: parts.join(''),
+    text: parts.join(isZh ? '' : ' '),
   };
 }
 

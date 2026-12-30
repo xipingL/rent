@@ -1,6 +1,6 @@
 <view class="page-wrap">
   <nav-header title="{{navTitle}}" subtitle="{{navSubtitle}}" showBack="{{true}}">
-    <view wx:if="{{!selectMode}}" slot="right" class="nav-add-btn" bindtap="goToAddCar">+ 入库</view>
+    <view wx:if="{{!selectMode}}" slot="right" class="nav-add-btn" bindtap="goToAddCar">{{i18n.garage.addBtn}}</view>
   </nav-header>
 
   <view class="page-body">
@@ -14,14 +14,14 @@
     <view class="search-box">
       <input
         class="search-input"
-        placeholder="搜索牌照号 / 车架号 / 车款 / 品牌"
+        placeholder="{{i18n.garage.searchPh}}"
         placeholder-class="form-input-placeholder"
         value="{{keyword}}"
         bindinput="onSearchInput"
         confirm-type="search"
       />
-      <view wx:if="{{keyword}}" class="search-clear" bindtap="onClearSearch">清空</view>
-      <view wx:else class="search-count tabular">{{filteredCars.length}} 辆</view>
+      <view wx:if="{{keyword}}" class="search-clear" bindtap="onClearSearch">{{i18n.common.clear}}</view>
+      <view wx:else class="search-count tabular">{{filteredCars.length}} {{i18n.common.unitCar}}</view>
     </view>
 
     <!-- 正常模式 6 状态胶囊 Tab -->
@@ -42,7 +42,7 @@
 
     <!-- 加载态 -->
     <view wx:if="{{loading}}" class="loading-card">
-      <text>正在加载车辆列表...</text>
+      <text>{{i18n.garage.loading}}</text>
     </view>
 
     <!-- 车辆列表 -->
@@ -57,9 +57,9 @@
           <view class="car-top">
             <view class="thumb-wrap {{!selectMode && item.status === 4 ? 'is-dark-stage' : ''}}">
               <image wx:if="{{item.coverUrl}}" class="car-cover" src="{{item.coverUrl}}" mode="aspectFill" />
-              <view wx:else class="car-cover placeholder">暂无照片</view>
+              <view wx:else class="car-cover placeholder">{{i18n.common.noPhoto}}</view>
               <view class="source-tag {{item.sourceType === 'acquisition' ? 'is-acq' : 'is-self'}}">
-                {{item.sourceType === 'acquisition' ? '二手车' : '自有车'}}
+                {{item.sourceType === 'acquisition' ? i18n.status.source.acquisitionShort : i18n.status.source.self_owned}}
               </view>
             </view>
 
@@ -68,19 +68,19 @@
                 <text class="car-name">{{item.name}}</text>
                 <view wx:if="{{!selectMode && item.status === 4}}" class="sold-pill">
                   <view class="sold-pill-dot"></view>
-                  <text>已售出</text>
+                  <text>{{i18n.status.car[4]}}</text>
                 </view>
                 <status-pill wx:else domain="car" status="{{item.status}}" />
               </view>
 
               <view class="info-sub">
-                <text class="{{!selectMode && item.status === 4 ? 'plate-badge-dark' : 'plate-badge'}}">{{item.plateNo || '未填牌照'}}</text>
+                <text class="{{!selectMode && item.status === 4 ? 'plate-badge-dark' : 'plate-badge'}}">{{item.plateNo || i18n.common.unfilledPlate}}</text>
                 <text wx:if="{{item.brand}}" class="brand-tag">{{item.brand}}</text>
               </view>
 
               <view class="frame-row tabular">
-                <text class="meta-k">车架号</text>
-                <text class="meta-v">{{item.frameNo || '未填写'}}</text>
+                <text class="meta-k">{{i18n.garage.frameNo}}</text>
+                <text class="meta-v">{{item.frameNo || i18n.common.unfilled}}</text>
               </view>
             </view>
           </view>
@@ -88,19 +88,19 @@
           <!-- 参数条 -->
           <view class="spec-strip">
             <view class="spec-item">
-              <text class="spec-k">车身颜色</text>
-              <text class="spec-v">{{item.color || '未填写'}}</text>
+              <text class="spec-k">{{i18n.garage.color}}</text>
+              <text class="spec-v">{{item.color || i18n.common.unfilled}}</text>
             </view>
             <view class="spec-divider"></view>
             <view class="spec-item">
-              <text class="spec-k">电池规格</text>
-              <text class="spec-v tabular">{{item.battery || '未填写'}}</text>
+              <text class="spec-k">{{i18n.garage.battery}}</text>
+              <text class="spec-v tabular">{{item.battery || i18n.common.unfilled}}</text>
             </view>
           </view>
 
           <!-- 选择模式底部提示条 -->
           <view wx:if="{{selectMode}}" class="select-cue">
-            <text class="select-cue-text">选择此车辆</text>
+            <text class="select-cue-text">{{i18n.garage.selectThisCar}}</text>
             <text class="select-cue-arrow">›</text>
           </view>
         </view>
@@ -111,12 +111,12 @@
           <block wx:if="{{item.status === 0}}">
             <view class="link-row">
               <view class="link-group">
-                <view class="act-link is-strong" data-id="{{item._id}}" data-type="rental" bindtap="goToBusiness">租赁</view>
-                <view class="act-link" data-id="{{item._id}}" data-type="sale" bindtap="goToBusiness">出售</view>
-                <view class="act-link" data-id="{{item._id}}" data-to="1" bindtap="onToggleMaintenance">维修</view>
-                <view class="act-link" data-id="{{item._id}}" bindtap="goToEdit">编辑</view>
+                <view class="act-link is-strong" data-id="{{item._id}}" data-type="rental" bindtap="goToBusiness">{{i18n.garage.actRent}}</view>
+                <view class="act-link" data-id="{{item._id}}" data-type="sale" bindtap="goToBusiness">{{i18n.garage.actSale}}</view>
+                <view class="act-link" data-id="{{item._id}}" data-to="1" bindtap="onToggleMaintenance">{{i18n.garage.actMaint}}</view>
+                <view class="act-link" data-id="{{item._id}}" bindtap="goToEdit">{{i18n.garage.actEdit}}</view>
               </view>
-              <view class="act-link is-danger" data-id="{{item._id}}" bindtap="onDeleteCar">删除</view>
+              <view class="act-link is-danger" data-id="{{item._id}}" bindtap="onDeleteCar">{{i18n.garage.actDelete}}</view>
             </view>
           </block>
 
@@ -124,10 +124,10 @@
           <block wx:elif="{{item.status === 1 || item.status === 2}}">
             <view class="link-row">
               <view class="link-group">
-                <view class="act-link" data-id="{{item._id}}" data-type="renew" bindtap="goToBusiness">续租</view>
-                <view class="act-link is-strong" data-id="{{item._id}}" data-type="settle" bindtap="goToBusiness">结算</view>
+                <view class="act-link" data-id="{{item._id}}" data-type="renew" bindtap="goToBusiness">{{i18n.garage.actRenew}}</view>
+                <view class="act-link is-strong" data-id="{{item._id}}" data-type="settle" bindtap="goToBusiness">{{i18n.garage.actSettle}}</view>
               </view>
-              <view class="act-link" data-id="{{item._id}}" bindtap="goToEdit">编辑</view>
+              <view class="act-link" data-id="{{item._id}}" bindtap="goToEdit">{{i18n.garage.actEdit}}</view>
             </view>
           </block>
 
@@ -135,18 +135,18 @@
           <block wx:elif="{{item.status === 3}}">
             <view class="link-row">
               <view class="link-group">
-                <view class="act-link is-strong" data-id="{{item._id}}" data-to="0" bindtap="onToggleMaintenance">恢复空闲</view>
-                <view class="act-link" data-id="{{item._id}}" bindtap="goToEdit">编辑</view>
+                <view class="act-link is-strong" data-id="{{item._id}}" data-to="0" bindtap="onToggleMaintenance">{{i18n.garage.actRestoreIdle}}</view>
+                <view class="act-link" data-id="{{item._id}}" bindtap="goToEdit">{{i18n.garage.actEdit}}</view>
               </view>
-              <view class="act-link is-danger" data-id="{{item._id}}" bindtap="onDeleteCar">删除</view>
+              <view class="act-link is-danger" data-id="{{item._id}}" bindtap="onDeleteCar">{{i18n.garage.actDelete}}</view>
             </view>
           </block>
 
           <!-- 状态 4（已售出）-> 深色卡 + 亮蓝查看记录 -->
           <block wx:elif="{{item.status === 4}}">
             <view class="sold-bar">
-              <text class="sold-lock-note">已售出 · 不可修改</text>
-              <view class="sold-link" data-id="{{item._id}}" bindtap="goToDetail">查看记录 ›</view>
+              <text class="sold-lock-note">{{i18n.garage.soldLockNote}}</text>
+              <view class="sold-link" data-id="{{item._id}}" bindtap="goToDetail">{{i18n.common.viewRecord}}</view>
             </view>
           </block>
         </view>
@@ -156,9 +156,9 @@
     <!-- 空态 -->
     <empty-state
       wx:else
-      title="{{selectMode ? '暂无可选车辆' : '暂无符合条件的车辆'}}"
-      desc="{{keyword ? '请尝试更换牌照号、车架号或车款关键词' : (selectMode ? '当前没有处于对应状态的车辆，请先回首页或车库检查' : '点击下方按钮进行收车登记或新增门店自有车')}}"
-      actionText="{{!selectMode && !keyword ? '新增车辆入库' : ''}}"
+      title="{{selectMode ? i18n.garage.emptySelectTitle : i18n.garage.emptyListTitle}}"
+      desc="{{keyword ? i18n.garage.emptyKeywordDesc : (selectMode ? i18n.garage.emptySelectDesc : i18n.garage.emptyListDesc)}}"
+      actionText="{{!selectMode && !keyword ? i18n.garage.emptyAction : ''}}"
       bind:action="goToAddCar"
     />
   </view>

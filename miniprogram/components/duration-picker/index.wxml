@@ -1,6 +1,6 @@
 <view class="dp-wrap">
   <view class="dp-label">
-    <text>{{label}}</text>
+    <text>{{label || tDefaultLabel}}</text>
     <text class="dp-req">*</text>
   </view>
 
@@ -22,13 +22,13 @@
       class="preset-picker"
     >
       <view class="preset-btn {{selectedKey === 'custom' ? 'active' : ''}}">
-        {{selectedKey === 'custom' ? customText : '自定义'}}
+        {{selectedKey === 'custom' ? customText : tCustom}}
       </view>
     </picker>
   </view>
 
   <view class="expire-bar">
-    <text class="expire-label">自动生成结束时间</text>
+    <text class="expire-label">{{tAutoExpire}}</text>
     <text class="expire-value tabular">{{expireTimeStr || '-'}}</text>
   </view>
 </view>

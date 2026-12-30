@@ -1,58 +1,58 @@
 <view class="page-wrap">
-  <nav-header title="审核门店资料" subtitle="核对营业执照与法人身份证" showBack="{{true}}" />
+  <nav-header title="{{i18n.admin.reviewTitle}}" subtitle="{{i18n.admin.reviewSub}}" showBack="{{true}}" />
 
   <view class="page-body-footer">
     <view wx:if="{{loading}}" class="loading-card">
-      <text>正在加载门店资料...</text>
+      <text>{{i18n.admin.loadingStore}}</text>
     </view>
 
     <empty-state
       wx:elif="{{!store}}"
-      title="未找到该门店记录"
-      desc="该门店资料可能不存在或已被移除"
+      title="{{i18n.admin.storeNotFound}}"
+      desc="{{i18n.admin.storeNotFoundDesc}}"
     />
 
     <block wx:else>
       <!-- 顶部状态摘要卡 -->
       <view class="card-dark status-hero">
         <view class="status-top">
-          <view class="store-title">{{store.storeName || '未命名门店'}}</view>
+          <view class="store-title">{{store.storeName || i18n.admin.unnamedStore}}</view>
           <status-pill domain="store" status="{{store.status}}" />
         </view>
-        <view class="status-meta tabular">提交时间：{{submitTimeStr}}</view>
-        <view wx:if="{{reviewTimeStr}}" class="status-meta tabular">最近审核：{{reviewTimeStr}}</view>
+        <view class="status-meta tabular">{{i18n.auth.submitTimePrefix}}{{submitTimeStr}}</view>
+        <view wx:if="{{reviewTimeStr}}" class="status-meta tabular">{{i18n.admin.lastReviewPrefix}}{{reviewTimeStr}}</view>
       </view>
 
       <!-- 不通过原因横幅 -->
       <view wx:if="{{store.status === 'rejected' && store.rejectReason}}" class="reject-banner">
         <view class="reject-banner-head">
           <view class="reject-dot"></view>
-          <text class="reject-banner-title">上次审核不通过原因</text>
+          <text class="reject-banner-title">{{i18n.admin.lastRejectBanner}}</text>
         </view>
         <text class="reject-banner-body">{{store.rejectReason}}</text>
       </view>
 
       <!-- 门店基本信息（iOS 分组列表） -->
-      <view class="group-label">门店基本信息</view>
+      <view class="group-label">{{i18n.admin.groupBasic}}</view>
       <view class="inset-group">
         <view class="inset-row">
-          <text class="inset-key">门店名称</text>
+          <text class="inset-key">{{i18n.admin.storeName}}</text>
           <text class="inset-val">{{store.storeName || '-'}}</text>
         </view>
         <view class="inset-row">
-          <text class="inset-key">所在地区</text>
+          <text class="inset-key">{{i18n.admin.region}}</text>
           <text class="inset-val">{{regionText}}</text>
         </view>
         <view class="inset-row">
-          <text class="inset-key">详细地址</text>
+          <text class="inset-key">{{i18n.admin.address}}</text>
           <text class="inset-val">{{store.street || '-'}}</text>
         </view>
         <view class="inset-row">
-          <text class="inset-key">联系人</text>
+          <text class="inset-key">{{i18n.admin.contact}}</text>
           <text class="inset-val">{{store.reporterName || '-'}}</text>
         </view>
         <view class="inset-row">
-          <text class="inset-key">联系电话</text>
+          <text class="inset-key">{{i18n.admin.contactPhone}}</text>
           <text
             class="inset-val phone-link tabular"
             data-phone="{{store.reporterPhone}}"
@@ -60,20 +60,20 @@
           >{{store.reporterPhone || '-'}}</text>
         </view>
         <view class="inset-row">
-          <text class="inset-key">提交时间</text>
+          <text class="inset-key">{{i18n.admin.submitTimeLabel}}</text>
           <text class="inset-val tabular">{{submitTimeStr}}</text>
         </view>
       </view>
 
       <!-- 法人信息（iOS 分组列表） -->
-      <view class="group-label">法人信息</view>
+      <view class="group-label">{{i18n.admin.groupLegal}}</view>
       <view class="inset-group">
         <view class="inset-row">
-          <text class="inset-key">法人姓名</text>
+          <text class="inset-key">{{i18n.admin.legalName}}</text>
           <text class="inset-val">{{store.legalPersonName || '-'}}</text>
         </view>
         <view class="inset-row">
-          <text class="inset-key">法人电话</text>
+          <text class="inset-key">{{i18n.admin.legalPhone}}</text>
           <text
             class="inset-val phone-link tabular"
             data-phone="{{store.legalPersonPhone}}"
@@ -85,12 +85,12 @@
       <!-- 证照大图核对 -->
       <view class="card">
         <view class="section-head">
-          <text class="section-title">营业执照与身份证照片</text>
-          <text class="section-sub">点击图片可放大查看</text>
+          <text class="section-title">{{i18n.admin.certsTitle}}</text>
+          <text class="section-sub">{{i18n.common.tapZoom}}</text>
         </view>
 
         <view class="doc-block">
-          <text class="doc-label">营业执照</text>
+          <text class="doc-label">{{i18n.admin.licenseLabel}}</text>
           <view
             wx:if="{{businessLicenseUrl}}"
             class="doc-frame large"
@@ -98,13 +98,13 @@
             bindtap="onPreviewImage"
           >
             <image class="doc-img" src="{{businessLicenseUrl}}" mode="aspectFit" />
-            <view class="zoom-badge">点击放大查看</view>
+            <view class="zoom-badge">{{i18n.common.tapZoom}}</view>
           </view>
-          <view wx:else class="doc-missing">未上传营业执照照片</view>
+          <view wx:else class="doc-missing">{{i18n.admin.licenseMissing}}</view>
         </view>
 
         <view class="doc-block">
-          <text class="doc-label">法人身份证正面</text>
+          <text class="doc-label">{{i18n.admin.idFrontLabel}}</text>
           <view
             wx:if="{{legalIdCardFrontUrl}}"
             class="doc-frame"
@@ -112,13 +112,13 @@
             bindtap="onPreviewImage"
           >
             <image class="doc-img" src="{{legalIdCardFrontUrl}}" mode="aspectFit" />
-            <view class="zoom-badge">点击放大查看</view>
+            <view class="zoom-badge">{{i18n.common.tapZoom}}</view>
           </view>
-          <view wx:else class="doc-missing">未上传身份证正面照片</view>
+          <view wx:else class="doc-missing">{{i18n.admin.idFrontMissing}}</view>
         </view>
 
         <view class="doc-block">
-          <text class="doc-label">法人身份证反面</text>
+          <text class="doc-label">{{i18n.admin.idBackLabel}}</text>
           <view
             wx:if="{{legalIdCardBackUrl}}"
             class="doc-frame"
@@ -126,9 +126,9 @@
             bindtap="onPreviewImage"
           >
             <image class="doc-img" src="{{legalIdCardBackUrl}}" mode="aspectFit" />
-            <view class="zoom-badge">点击放大查看</view>
+            <view class="zoom-badge">{{i18n.common.tapZoom}}</view>
           </view>
-          <view wx:else class="doc-missing">未上传身份证反面照片</view>
+          <view wx:else class="doc-missing">{{i18n.admin.idBackMissing}}</view>
         </view>
       </view>
     </block>
@@ -138,31 +138,31 @@
   <view wx:if="{{!loading && store}}" class="sticky-footer">
     <!-- 待审核：审核不通过 + 审核通过 -->
     <view wx:if="{{store.status === 'pending'}}" class="footer-row">
-      <button class="btn-danger flex-1" disabled="{{submitting}}" bindtap="onOpenRejectModal">审核不通过</button>
-      <button class="btn-primary flex-1" disabled="{{submitting}}" bindtap="onApprove">审核通过</button>
+      <button class="btn-danger flex-1" disabled="{{submitting}}" bindtap="onOpenRejectModal">{{i18n.admin.btnReject}}</button>
+      <button class="btn-primary flex-1" disabled="{{submitting}}" bindtap="onApprove">{{i18n.admin.btnApprove}}</button>
     </view>
 
     <!-- 已通过：停用门店 -->
     <view wx:elif="{{store.status === 'approved'}}" class="footer-row">
-      <button class="btn-danger" disabled="{{submitting}}" bindtap="onDisableStore">停用门店</button>
+      <button class="btn-danger" disabled="{{submitting}}" bindtap="onDisableStore">{{i18n.admin.btnDisable}}</button>
     </view>
 
     <!-- 已停用：恢复启用 -->
     <view wx:elif="{{store.status === 'disabled'}}" class="footer-row">
-      <button class="btn-primary" disabled="{{submitting}}" bindtap="onEnableStore">恢复启用</button>
+      <button class="btn-primary" disabled="{{submitting}}" bindtap="onEnableStore">{{i18n.admin.btnEnable}}</button>
     </view>
 
     <!-- 已驳回：审核通过 -->
     <view wx:elif="{{store.status === 'rejected'}}" class="footer-row">
-      <button class="btn-primary" disabled="{{submitting}}" bindtap="onApprove">审核通过</button>
+      <button class="btn-primary" disabled="{{submitting}}" bindtap="onApprove">{{i18n.admin.btnApprove}}</button>
     </view>
   </view>
 
   <!-- 审核不通过原因弹窗 -->
   <view wx:if="{{showRejectModal}}" class="modal-mask" bindtap="onCloseRejectModal">
     <view class="modal-panel" catchtap="noop">
-      <view class="modal-title">填写不通过原因</view>
-      <view class="modal-desc">请说明需要补充或重拍的资料，门店端将直接看到此说明</view>
+      <view class="modal-title">{{i18n.admin.rejectModalTitle}}</view>
+      <view class="modal-desc">{{i18n.admin.rejectModalDesc}}</view>
 
       <view class="preset-list">
         <view
@@ -177,15 +177,15 @@
       <textarea
         class="form-textarea reject-textarea"
         value="{{rejectReasonInput}}"
-        placeholder="请输入具体不通过原因（必填）"
+        placeholder="{{i18n.admin.rejectPh}}"
         placeholder-class="form-input-placeholder"
         maxlength="200"
         bindinput="onRejectInput"
       />
 
       <view class="modal-actions">
-        <button class="btn-secondary flex-1" disabled="{{submitting}}" bindtap="onCloseRejectModal">取消</button>
-        <button class="btn-danger flex-1" disabled="{{submitting}}" bindtap="onConfirmReject">确认不通过</button>
+        <button class="btn-secondary flex-1" disabled="{{submitting}}" bindtap="onCloseRejectModal">{{i18n.common.cancel}}</button>
+        <button class="btn-danger flex-1" disabled="{{submitting}}" bindtap="onConfirmReject">{{i18n.admin.confirmReject}}</button>
       </view>
     </view>
   </view>

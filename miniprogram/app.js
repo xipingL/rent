@@ -1,11 +1,13 @@
 // app.js — YeaRent 二手电动车合规管理与租赁系统 (v2.0)
 const { CLOUD_ENV } = require('./config/constants');
 const authService = require('./services/auth');
+const i18n = require('./i18n/index');
 
 App({
   globalData: {
     env: CLOUD_ENV,
     demoMode: !CLOUD_ENV,
+    lang: i18n.getLang(),
     openId: null,
     userInfo: null,
     role: 'merchant', // 'merchant' | 'admin'
@@ -17,6 +19,7 @@ App({
   _readyPromise: null,
 
   onLaunch() {
+    this.globalData.lang = i18n.getLang();
     // 读取窗口与胶囊尺寸，供自定义 nav-header 精准适配
     try {
       const win = wx.getWindowInfo ? wx.getWindowInfo() : wx.getSystemInfoSync();

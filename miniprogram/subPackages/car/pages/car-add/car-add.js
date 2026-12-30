@@ -1,9 +1,12 @@
 const app = getApp();
 const carService = require('../../../../services/car');
 const { isValidPhone, sanitizePhone, toastError } = require('../../../../utils/validator');
+const i18n = require('../../../../i18n/index');
 
 Page({
   data: {
+    lang: i18n.getLang(),
+    i18n: i18n.getDict(),
     submitting: false,
     form: {
       sourceType: 'acquisition', // 'acquisition' | 'self_owned'
@@ -29,7 +32,22 @@ Page({
     },
   },
 
+  onLoad() {
+    i18n.applyI18n(this);
+    this._unsubI18n = i18n.subscribe(() => {
+      i18n.applyI18n(this);
+    });
+  },
+
+  onUnload() {
+    if (this._unsubI18n) {
+      this._unsubI18n();
+      this._unsubI18n = null;
+    }
+  },
+
   async onShow() {
+    i18n.applyI18n(this);
     await app.ensureMerchantAccess();
   },
 
@@ -62,42 +80,42 @@ Page({
     const isAcq = f.sourceType === 'acquisition';
 
     if (!String(f.name || '').trim()) {
-      return toastError('请输入车款名称');
+      return toastError(i18n.t('carAdd.valName'));
     }
     if (isAcq && !String(f.brand || '').trim()) {
-      return toastError('收车登记必须填写车辆品牌');
+      return toastError(i18n.t('carAdd.valBrand'));
     }
     if (!String(f.plateNo || '').trim()) {
-      return toastError('请输入牌照号');
+      return toastError(i18n.t('carAdd.valPlate'));
     }
     if (isAcq && !String(f.frameNo || '').trim()) {
-      return toastError('收车登记必须填写车架号');
+      return toastError(i18n.t('carAdd.valFrame'));
     }
 
     if (isAcq) {
-      if (!f.photoFront) return toastError('请上传车辆前照');
-      if (!f.photoSide) return toastError('请上传车辆侧照');
-      if (!f.photoBack) return toastError('请上传车辆后照');
-      if (!f.frameNoPhoto) return toastError('请上传车架号照片');
-      if (!f.plateNoPhoto) return toastError('请上传牌照号照片');
+      if (!f.photoFront) return toastError(i18n.t('carAdd.valPhotoFront'));
+      if (!f.photoSide) return toastError(i18n.t('carAdd.valPhotoSide'));
+      if (!f.photoBack) return toastError(i18n.t('carAdd.valPhotoBack'));
+      if (!f.frameNoPhoto) return toastError(i18n.t('carAdd.valFramePhoto'));
+      if (!f.plateNoPhoto) return toastError(i18n.t('carAdd.valPlatePhoto'));
 
       if (!String(f.originOwnerName || '').trim()) {
-        return toastError('请输入原车主姓名');
+        return toastError(i18n.t('carAdd.valOriginName'));
       }
       if (!isValidPhone(f.originOwnerPhone)) {
-        return toastError('请输入正确的 11 位原车主手机号');
+        return toastError(i18n.t('carAdd.valOriginPhone'));
       }
       if (!f.originOwnerIdFront) {
-        return toastError('请上传原车主身份证正面');
+        return toastError(i18n.t('carAdd.valOriginIdFront'));
       }
       if (!f.originOwnerIdBack) {
-        return toastError('请上传原车主身份证反面');
+        return toastError(i18n.t('carAdd.valOriginIdBack'));
       }
       if (!Array.isArray(f.acquisitionAgreementPhotos) || f.acquisitionAgreementPhotos.length === 0) {
-        return toastError('请上传二手车转让协议照片');
+        return toastError(i18n.t('carAdd.valAgreement'));
       }
       if (!Array.isArray(f.legalCommitmentPhotos) || f.legalCommitmentPhotos.length === 0) {
-        return toastError('请上传车辆来源承诺书照片');
+        return toastError(i18n.t('carAdd.valCommitment'));
       }
     }
 
@@ -109,7 +127,7 @@ Page({
     if (!this.validateForm()) return;
 
     this.setData({ submitting: true });
-    wx.showLoading({ title: '正在校验并提交...', mask: true });
+    wx.showLoading({ title: i18n.t('carAdd.validating'), mask: true });
 
     try {
       const [plateDup, frameDup] = await Promise.all([
@@ -119,20 +137,20 @@ Page({
       if (plateDup) {
         wx.hideLoading();
         this.setData({ submitting: false });
-        toastError('该牌照号已在车库中，请核对后重试');
+        toastError(i18n.t('carAdd.dupPlate'));
         return;
       }
       if (frameDup) {
         wx.hideLoading();
         this.setData({ submitting: false });
-        toastError('该车架号已在车库中，请核对后重试');
+        toastError(i18n.t('carAdd.dupFrame'));
         return;
       }
 
       await carService.addCar(this.data.form);
       wx.hideLoading();
       wx.showToast({
-        title: this.data.form.sourceType === 'acquisition' ? '收车登记成功' : '自有车入库成功',
+        title: this.data.form.sourceType === 'acquisition' ? i18n.t('carAdd.acqSuccess') : i18n.t('carAdd.selfSuccess'),
         icon: 'success',
         duration: 1500,
       });
@@ -144,7 +162,7 @@ Page({
       wx.hideLoading();
       this.setData({ submitting: false });
       console.error('提交车辆入库失败:', err);
-      toastError(err.message || '提交失败，请重试');
+      toastError(err.message || i18n.t('common.submitFailed'));
     }
   },
 });

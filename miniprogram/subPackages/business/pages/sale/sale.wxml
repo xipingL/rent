@@ -1,8 +1,8 @@
 <view class="page-wrap">
-  <nav-header title="二手车销售" subtitle="登记新车主信息与转让协议" showBack="{{true}}" />
+  <nav-header title="{{i18n.sale.navTitle}}" subtitle="{{i18n.sale.navSub}}" showBack="{{true}}" />
 
   <view wx:if="{{loading}}" class="loading-card">
-    <text>正在加载车辆信息...</text>
+    <text>{{i18n.sale.loading}}</text>
   </view>
 
   <view wx:elif="{{car}}" class="page-body-footer">
@@ -14,32 +14,32 @@
             <text class="car-name">{{car.name}}</text>
             <status-pill domain="car" status="{{car.status}}" />
           </view>
-          <text class="car-readonly-tag">车辆信息自动带出 · 不可修改</text>
+          <text class="car-readonly-tag">{{i18n.sale.autoTag}}</text>
         </view>
-        <text class="plate-badge">{{car.plateNo || '未上牌'}}</text>
+        <text class="plate-badge">{{car.plateNo || i18n.common.unplated}}</text>
       </view>
 
       <view class="car-meta-grid">
         <view class="car-meta-cell">
-          <text class="meta-label">车辆品牌</text>
+          <text class="meta-label">{{i18n.sale.brandLabel}}</text>
           <text class="meta-val">{{car.brand || '-'}}</text>
         </view>
         <view class="car-meta-cell">
-          <text class="meta-label">车架号</text>
+          <text class="meta-label">{{i18n.sale.frameLabel}}</text>
           <text class="meta-val tabular">{{car.frameNo || '-'}}</text>
         </view>
       </view>
 
       <view wx:if="{{archivePhotos.length > 0}}" class="archive-photos-block">
         <view class="archive-photos-head">
-          <text class="archive-photos-title">入库车辆照片</text>
-          <text class="archive-photos-tip">点击查看大图</text>
+          <text class="archive-photos-title">{{i18n.sale.inPhotosTitle}}</text>
+          <text class="archive-photos-tip">{{i18n.common.tapViewBig}}</text>
         </view>
         <scroll-view scroll-x="{{true}}" class="archive-scroll" enable-flex="{{true}}">
           <view class="archive-list">
             <view
               wx:for="{{archivePhotos}}"
-              wx:key="label"
+              wx:key="key"
               class="archive-item"
               data-index="{{index}}"
               bindtap="onPreviewArchivePhoto"
@@ -54,15 +54,15 @@
 
     <!-- 新车主信息（iOS 分组表单） -->
     <view class="group-head-row">
-      <text class="group-label">新车主信息</text>
-      <text class="group-sub">仅登记过户信息，不涉及收款</text>
+      <text class="group-label">{{i18n.sale.groupBuyer}}</text>
+      <text class="group-sub">{{i18n.sale.buyerSub}}</text>
     </view>
     <view class="inset-group">
       <view class="inset-row">
-        <view class="inset-label">新车主姓名<text class="form-req">*</text></view>
+        <view class="inset-label">{{i18n.sale.buyerName}}<text class="form-req">*</text></view>
         <input
           class="inset-input"
-          placeholder="请输入真实姓名"
+          placeholder="{{i18n.sale.buyerNamePh}}"
           placeholder-class="form-input-placeholder"
           value="{{form.buyerName}}"
           maxlength="30"
@@ -72,11 +72,11 @@
       </view>
 
       <view class="inset-row">
-        <view class="inset-label">新车主电话<text class="form-req">*</text></view>
+        <view class="inset-label">{{i18n.sale.buyerPhone}}<text class="form-req">*</text></view>
         <input
           class="inset-input tabular"
           type="number"
-          placeholder="请输入11位手机号"
+          placeholder="{{i18n.sale.buyerPhonePh}}"
           placeholder-class="form-input-placeholder"
           value="{{form.buyerPhone}}"
           maxlength="11"
@@ -86,11 +86,11 @@
       </view>
 
       <view class="inset-row">
-        <view class="inset-label">身份证号<text class="form-opt">选填</text></view>
+        <view class="inset-label">{{i18n.sale.buyerIdNo}}<text class="form-opt">{{i18n.common.optional}}</text></view>
         <input
           class="inset-input tabular"
           type="idcard"
-          placeholder="15位或18位身份证号"
+          placeholder="{{i18n.sale.buyerIdNoPh}}"
           placeholder-class="form-input-placeholder"
           value="{{form.buyerIdCardNo}}"
           maxlength="18"
@@ -101,10 +101,10 @@
 
       <picker mode="region" value="{{form.buyerRegion}}" bindchange="onRegionChange">
         <view class="inset-row">
-          <view class="inset-label">所在地区<text class="form-req">*</text></view>
+          <view class="inset-label">{{i18n.sale.buyerRegion}}<text class="form-req">*</text></view>
           <view class="inset-picker-val">
             <text class="{{form.buyerRegion.length ? 'val-text' : 'form-picker-placeholder'}}">
-              {{form.buyerRegion.length ? form.buyerRegion[0] + ' ' + form.buyerRegion[1] + ' ' + form.buyerRegion[2] : '请选择省 / 市 / 区'}}
+              {{form.buyerRegion.length ? form.buyerRegion[0] + ' ' + form.buyerRegion[1] + ' ' + form.buyerRegion[2] : i18n.common.selectRegionSlash}}
             </text>
             <text class="picker-chevron">›</text>
           </view>
@@ -112,10 +112,10 @@
       </picker>
 
       <view class="inset-row">
-        <view class="inset-label">详细住址<text class="form-req">*</text></view>
+        <view class="inset-label">{{i18n.sale.buyerAddr}}<text class="form-req">*</text></view>
         <input
           class="inset-input"
-          placeholder="街道、小区门牌号或常用区域"
+          placeholder="{{i18n.sale.buyerAddrPh}}"
           placeholder-class="form-input-placeholder"
           value="{{form.buyerAddress}}"
           maxlength="120"
@@ -128,27 +128,27 @@
     <!-- 新车主证件与转让协议 -->
     <view class="card">
       <view class="section-head">
-        <text class="section-title">证件与转让协议</text>
-        <text class="section-sub">请上传清晰照片</text>
+        <text class="section-title">{{i18n.sale.sectionDocs}}</text>
+        <text class="section-sub">{{i18n.sale.docsSub}}</text>
       </view>
 
       <view class="id-stack">
         <photo-uploader
-          label="新车主身份证正面"
+          label="{{i18n.sale.buyerIdFront}}"
           required="{{true}}"
           single="{{true}}"
           value="{{form.buyerIdCardFront}}"
-          placeholder="上传人像面"
+          placeholder="{{i18n.carAdd.idFrontPh}}"
           data-field="buyerIdCardFront"
           bind:change="onPhotoChange"
         />
 
         <photo-uploader
-          label="新车主身份证反面"
+          label="{{i18n.sale.buyerIdBack}}"
           required="{{true}}"
           single="{{true}}"
           value="{{form.buyerIdCardBack}}"
-          placeholder="上传国徽面"
+          placeholder="{{i18n.carAdd.idBackPh}}"
           data-field="buyerIdCardBack"
           bind:change="onPhotoChange"
         />
@@ -156,17 +156,17 @@
 
       <view class="agreement-box">
         <view class="agreement-head">
-          <text class="agreement-badge">必传协议</text>
-          <text class="agreement-note">须含双方签字或盖章</text>
+          <text class="agreement-badge">{{i18n.sale.agreeBadge}}</text>
+          <text class="agreement-note">{{i18n.sale.agreeNote}}</text>
         </view>
         <photo-uploader
-          label="转让协议 · 门店与新车主"
+          label="{{i18n.sale.agreeLabel}}"
           required="{{true}}"
           single="{{false}}"
           maxCount="{{6}}"
           value="{{form.saleAgreementPhotos}}"
-          placeholder="上传协议照"
-          hint="请拍摄门店与新车主签署的完整二手电动车转让协议（最多6张）"
+          placeholder="{{i18n.sale.agreePh}}"
+          hint="{{i18n.sale.agreeHint}}"
           data-field="saleAgreementPhotos"
           bind:change="onPhotoChange"
         />
@@ -175,14 +175,14 @@
 
     <!-- 售出时间与备注（iOS 分组表单） -->
     <view class="group-head-row">
-      <text class="group-label">售出时间与备注</text>
+      <text class="group-label">{{i18n.sale.groupTime}}</text>
     </view>
     <view class="inset-group">
       <picker mode="date" value="{{saleDate}}" bindchange="onSaleDateChange">
         <view class="inset-row">
-          <view class="inset-label">售出日期<text class="form-req">*</text></view>
+          <view class="inset-label">{{i18n.sale.saleDate}}<text class="form-req">*</text></view>
           <view class="inset-picker-val">
-            <text class="val-text tabular">{{saleDate || '选择日期'}}</text>
+            <text class="val-text tabular">{{saleDate || i18n.common.selectDate}}</text>
             <text class="picker-chevron">›</text>
           </view>
         </view>
@@ -190,9 +190,9 @@
 
       <picker mode="time" value="{{saleTimeOnly}}" bindchange="onSaleTimeChange">
         <view class="inset-row">
-          <view class="inset-label">售出时间<text class="form-req">*</text></view>
+          <view class="inset-label">{{i18n.sale.saleTime}}<text class="form-req">*</text></view>
           <view class="inset-picker-val">
-            <text class="val-text tabular">{{saleTimeOnly || '选择时间'}}</text>
+            <text class="val-text tabular">{{saleTimeOnly || i18n.common.selectTime}}</text>
             <text class="picker-chevron">›</text>
           </view>
         </view>
@@ -200,12 +200,12 @@
 
       <view class="inset-textarea-row">
         <view class="inset-textarea-head">
-          <text class="inset-label">随车配件备注</text>
-          <text class="form-opt">选填</text>
+          <text class="inset-label">{{i18n.sale.remarkLabel}}</text>
+          <text class="form-opt">{{i18n.common.optional}}</text>
         </view>
         <textarea
           class="form-textarea"
-          placeholder="选填：随车充电器、电池规格、备用钥匙、合格证或交付说明"
+          placeholder="{{i18n.sale.remarkPh}}"
           placeholder-class="form-input-placeholder"
           value="{{form.remark}}"
           maxlength="300"
@@ -219,16 +219,16 @@
     <view class="lock-notice">
       <view class="lock-notice-head">
         <view class="notice-dot"></view>
-        <text class="lock-notice-title">售出确认提示</text>
+        <text class="lock-notice-title">{{i18n.sale.lockTitle}}</text>
       </view>
-      <text class="lock-notice-desc">确认售出后该车将标记为「已售出」，不可再出租、出售或删除；后续仍可在车辆记录和查询记录中随时查看。</text>
+      <text class="lock-notice-desc">{{i18n.sale.lockDesc}}</text>
     </view>
   </view>
 
   <!-- 底部磨砂操作栏 -->
   <view wx:if="{{car}}" class="sticky-footer">
     <button class="btn-primary" loading="{{submitting}}" disabled="{{submitting}}" bindtap="onSubmit">
-      确认登记售出
+      {{i18n.sale.submitBtn}}
     </button>
   </view>
 </view>

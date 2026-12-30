@@ -1,67 +1,78 @@
 const app = getApp();
 const carService = require('../../../../services/car');
 const { CAR_STATUS } = require('../../../../config/constants');
+const i18n = require('../../../../i18n/index');
 
-const SELECT_MODE_META = {
-  rental: {
-    title: '选择租赁车辆',
-    subtitle: '仅显示空闲在库车辆',
-    bannerTitle: '请选择一辆空闲车辆办理租赁',
-    bannerDesc: '点击车辆卡片即可填写租赁信息',
-  },
-  sale: {
-    title: '选择出售车辆',
-    subtitle: '仅显示空闲在库车辆',
-    bannerTitle: '请选择一辆空闲车辆办理出售',
-    bannerDesc: '售出后车辆不可修改，完整保留车辆流转记录',
-  },
-  renew: {
-    title: '选择续租车辆',
-    subtitle: '显示租赁中与待结算车辆',
-    bannerTitle: '请选择租赁中或待结算车辆办理续租',
-    bannerDesc: '点击车辆卡片即可延长租期',
-  },
-  settle: {
-    title: '选择结算车辆',
-    subtitle: '待结算车辆优先靠前',
-    bannerTitle: '已将待结算车辆排在前面，点击办理还车结算',
-    bannerDesc: '结算后车辆将自动恢复为空闲在库状态',
-  },
-};
+const VALID_SELECT_MODES = ['rental', 'sale', 'renew', 'settle'];
+
+function getSelectModeMeta(mode) {
+  if (!mode || !VALID_SELECT_MODES.includes(mode)) return null;
+  return {
+    title: i18n.t(`garage.selectModes.${mode}.title`),
+    subtitle: i18n.t(`garage.selectModes.${mode}.subtitle`),
+    bannerTitle: i18n.t(`garage.selectModes.${mode}.bannerTitle`),
+    bannerDesc: i18n.t(`garage.selectModes.${mode}.bannerDesc`),
+  };
+}
+
+function buildTabs(counts = {}) {
+  return [
+    { key: 'all', label: i18n.t('status.carShort.all'), count: counts.all || 0 },
+    { key: CAR_STATUS.IDLE, label: i18n.t('status.carShort.0'), count: counts[CAR_STATUS.IDLE] || 0 },
+    { key: CAR_STATUS.RENTING, label: i18n.t('status.carShort.1'), count: counts[CAR_STATUS.RENTING] || 0 },
+    { key: CAR_STATUS.PENDING_SETTLE, label: i18n.t('status.carShort.2'), count: counts[CAR_STATUS.PENDING_SETTLE] || 0 },
+    { key: CAR_STATUS.MAINTENANCE, label: i18n.t('status.carShort.3'), count: counts[CAR_STATUS.MAINTENANCE] || 0 },
+    { key: CAR_STATUS.SOLD, label: i18n.t('status.carShort.4'), count: counts[CAR_STATUS.SOLD] || 0 },
+  ];
+}
 
 Page({
   data: {
+    lang: i18n.getLang(),
+    i18n: i18n.getDict(),
     loading: true,
     selectMode: '',
-    navTitle: '我的车库',
-    navSubtitle: '车辆管理',
+    navTitle: i18n.t('garage.navTitle'),
+    navSubtitle: i18n.t('garage.navSub'),
     bannerTitle: '',
     bannerDesc: '',
     activeStatus: 'all', // 'all' | 0 | 1 | 2 | 3 | 4
     keyword: '',
     allCars: [],
     filteredCars: [],
-    tabs: [
-      { key: 'all', label: '全部', count: 0 },
-      { key: CAR_STATUS.IDLE, label: '空闲', count: 0 },
-      { key: CAR_STATUS.RENTING, label: '租赁中', count: 0 },
-      { key: CAR_STATUS.PENDING_SETTLE, label: '待结算', count: 0 },
-      { key: CAR_STATUS.MAINTENANCE, label: '维修中', count: 0 },
-      { key: CAR_STATUS.SOLD, label: '已售出', count: 0 },
-    ],
+    tabs: buildTabs(),
   },
 
-  onLoad(options) {
-    const mode = options && options.selectMode ? String(options.selectMode).trim() : '';
-    if (mode && SELECT_MODE_META[mode]) {
-      const meta = SELECT_MODE_META[mode];
+  syncI18n() {
+    i18n.applyI18n(this);
+    const meta = getSelectModeMeta(this.data.selectMode);
+    if (meta) {
       this.setData({
-        selectMode: mode,
         navTitle: meta.title,
         navSubtitle: meta.subtitle,
         bannerTitle: meta.bannerTitle,
         bannerDesc: meta.bannerDesc,
       });
+    } else {
+      this.setData({
+        navTitle: i18n.t('garage.navTitle'),
+        navSubtitle: i18n.t('garage.navSub'),
+        bannerTitle: '',
+        bannerDesc: '',
+      });
+    }
+    this.applyFilters();
+  },
+
+  onLoad(options) {
+    this._unsubI18n = i18n.subscribe(() => {
+      this.syncI18n();
+    });
+
+    const mode = options && options.selectMode ? String(options.selectMode).trim() : '';
+    if (mode && VALID_SELECT_MODES.includes(mode)) {
+      this.setData({ selectMode: mode });
+      this.syncI18n();
       return;
     }
 
@@ -78,9 +89,18 @@ Page({
         this.setData({ activeStatus: statusNum });
       }
     }
+    this.syncI18n();
+  },
+
+  onUnload() {
+    if (this._unsubI18n) {
+      this._unsubI18n();
+      this._unsubI18n = null;
+    }
   },
 
   async onShow() {
+    this.syncI18n();
     const allowed = await app.ensureMerchantAccess();
     if (!allowed) return;
     await this.loadCars();
@@ -100,7 +120,7 @@ Page({
     } catch (err) {
       console.error('加载车库列表失败:', err);
       this.setData({ loading: false });
-      wx.showToast({ title: '加载车辆失败', icon: 'none' });
+      wx.showToast({ title: i18n.t('common.loadFailed'), icon: 'none' });
     }
   },
 
@@ -154,14 +174,7 @@ Page({
       }
     });
 
-    const tabs = [
-      { key: 'all', label: '全部', count: counts.all },
-      { key: CAR_STATUS.IDLE, label: '空闲', count: counts[CAR_STATUS.IDLE] },
-      { key: CAR_STATUS.RENTING, label: '租赁中', count: counts[CAR_STATUS.RENTING] },
-      { key: CAR_STATUS.PENDING_SETTLE, label: '待结算', count: counts[CAR_STATUS.PENDING_SETTLE] },
-      { key: CAR_STATUS.MAINTENANCE, label: '维修中', count: counts[CAR_STATUS.MAINTENANCE] },
-      { key: CAR_STATUS.SOLD, label: '已售出', count: counts[CAR_STATUS.SOLD] },
-    ];
+    const tabs = buildTabs(counts);
 
     const filteredCars = allCars.filter((c) => {
       const statusOk = activeStatus === 'all' ? true : c.status === activeStatus;
@@ -234,31 +247,32 @@ Page({
     const car = this.data.allCars.find((c) => c._id === carId);
     if (!car) return;
 
-    const title = toMaintenance ? '标记为维修中' : '恢复空闲在库';
+    const title = toMaintenance ? i18n.t('garage.maintOnTitle') : i18n.t('garage.maintOffTitle');
     const content = toMaintenance
-      ? `确定将 ${car.name}（${car.plateNo}）标记为维修中？维修期间不可办理租赁与出售。`
-      : `确认 ${car.name}（${car.plateNo}）已完成维修并恢复为空闲可租状态？`;
+      ? i18n.t('garage.maintOnContent', { name: car.name, plate: car.plateNo })
+      : i18n.t('garage.maintOffContent', { name: car.name, plate: car.plateNo });
 
     wx.showModal({
       title,
       content,
-      confirmText: toMaintenance ? '确认维修' : '恢复空闲',
+      confirmText: toMaintenance ? i18n.t('garage.maintOnConfirm') : i18n.t('garage.maintOffConfirm'),
+      cancelText: i18n.t('common.cancel'),
       confirmColor: '#0066cc',
       success: async (res) => {
         if (!res.confirm) return;
-        wx.showLoading({ title: '更新状态...' });
+        wx.showLoading({ title: i18n.t('garage.updatingStatus') });
         try {
           await carService.setMaintenanceStatus(car, toMaintenance);
           wx.hideLoading();
           wx.showToast({
-            title: toMaintenance ? '已标记维修中' : '已恢复空闲',
+            title: toMaintenance ? i18n.t('garage.maintOnDone') : i18n.t('garage.maintOffDone'),
             icon: 'success',
           });
           await this.loadCars();
         } catch (err) {
           wx.hideLoading();
           console.error('更新维修状态失败:', err);
-          wx.showToast({ title: err.message || '操作失败', icon: 'none' });
+          wx.showToast({ title: err.message || i18n.t('common.opFailed'), icon: 'none' });
         }
       },
     });
@@ -270,27 +284,28 @@ Page({
     if (!car) return;
 
     if (car.status !== CAR_STATUS.IDLE && car.status !== CAR_STATUS.MAINTENANCE) {
-      wx.showToast({ title: '仅空闲或维修中车辆允许删除', icon: 'none' });
+      wx.showToast({ title: i18n.t('garage.deleteOnlyIdleErr'), icon: 'none' });
       return;
     }
 
     wx.showModal({
-      title: '确认删除车辆',
-      content: `确定要删除 ${car.name}（${car.plateNo}）吗？删除后将从车库列表中移除。`,
-      confirmText: '确认删除',
+      title: i18n.t('garage.deleteTitle'),
+      content: i18n.t('garage.deleteContent', { name: car.name, plate: car.plateNo }),
+      confirmText: i18n.t('garage.deleteConfirm'),
+      cancelText: i18n.t('common.cancel'),
       confirmColor: '#ff3b30',
       success: async (res) => {
         if (!res.confirm) return;
-        wx.showLoading({ title: '正在删除...' });
+        wx.showLoading({ title: i18n.t('garage.deleting') });
         try {
           await carService.softDeleteCar(car);
           wx.hideLoading();
-          wx.showToast({ title: '已删除车辆', icon: 'success' });
+          wx.showToast({ title: i18n.t('garage.deletedDone'), icon: 'success' });
           await this.loadCars();
         } catch (err) {
           wx.hideLoading();
           console.error('删除车辆失败:', err);
-          wx.showToast({ title: err.message || '删除失败', icon: 'none' });
+          wx.showToast({ title: err.message || i18n.t('garage.deleteFailed'), icon: 'none' });
         }
       },
     });
