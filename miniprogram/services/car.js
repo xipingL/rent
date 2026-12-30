@@ -47,28 +47,39 @@ async function attachDisplayUrls(cars = []) {
 }
 
 async function listCars(includeDeleted = false) {
-  const { demoMode, storeId } = getScope();
+  const { demoMode, openId, storeId } = getScope();
   let list = [];
   if (demoMode) {
     list = mock.state.cars
       .filter((c) => c.storeId === storeId && (includeDeleted || !c.is_delete))
       .sort((a, b) => new Date(b.createTime) - new Date(a.createTime));
   } else {
-    const where = { storeId };
-    if (!includeDeleted) where.is_delete = false;
+    const db = wx.cloud.database();
+    const _ = db.command;
+    const ownerFilter = storeId && storeId !== openId
+      ? _.or([{ storeId }, { create_by: openId }])
+      : { create_by: openId };
+    const where = includeDeleted ? ownerFilter : _.and([ownerFilter, { is_delete: false }]);
     list = await fetchAll('car', where, 'createTime', 'desc');
   }
   return attachDisplayUrls(list);
 }
 
 async function getCarById(carId) {
-  const { demoMode, storeId } = getScope();
+  const { demoMode, openId, storeId } = getScope();
   let car = null;
   if (demoMode) {
     car = mock.state.cars.find((c) => c._id === carId && !c.is_delete) || null;
   } else {
     const db = wx.cloud.database();
-    const res = await db.collection('car').where({ _id: carId, storeId, is_delete: false }).limit(1).get();
+    const _ = db.command;
+    const ownerFilter = storeId && storeId !== openId
+      ? _.or([{ storeId }, { create_by: openId }])
+      : { create_by: openId };
+    const res = await db.collection('car')
+      .where(_.and([{ _id: carId, is_delete: false }, ownerFilter]))
+      .limit(1)
+      .get();
     car = res.data && res.data.length ? res.data[0] : null;
   }
   if (!car) return null;

@@ -37,14 +37,19 @@ async function hydrateSales(sales = []) {
 }
 
 async function listSales() {
-  const { demoMode, storeId } = getScope();
+  const { demoMode, openId, storeId } = getScope();
   let rows = [];
   if (demoMode) {
     rows = mock.state.sales
       .filter((s) => s.storeId === storeId && !s.is_delete)
       .sort((a, b) => new Date(b.saleTime) - new Date(a.saleTime));
   } else {
-    rows = await fetchAll('sale', { storeId, is_delete: false }, 'saleTime', 'desc');
+    const db = wx.cloud.database();
+    const _ = db.command;
+    const ownerFilter = storeId && storeId !== openId
+      ? _.or([{ storeId }, { create_by: openId }])
+      : { create_by: openId };
+    rows = await fetchAll('sale', _.and([ownerFilter, { is_delete: false }]), 'saleTime', 'desc');
   }
   return hydrateSales(rows);
 }

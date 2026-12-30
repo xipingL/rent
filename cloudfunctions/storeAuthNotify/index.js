@@ -12,9 +12,63 @@ function formatTime(date) {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
 
+const REQUIRED_COLLECTIONS = ['user', 'store', 'car', 'rental', 'sale', 'operation_log'];
+
+async function ensureAdmin(openId) {
+  const adminRes = await db.collection('user').where({ openId, role: 'admin' }).limit(1).get();
+  return Boolean(adminRes.data && adminRes.data.length > 0);
+}
+
 exports.main = async (event) => {
   const { OPENID } = cloud.getWXContext();
-  const { action } = event;
+  const { action } = event || {};
+
+  if (action === 'initCollections') {
+    const results = {};
+    for (const name of REQUIRED_COLLECTIONS) {
+      try {
+        await db.createCollection(name);
+        results[name] = 'created';
+      } catch (err) {
+        const msg = String((err && err.message) || err || '');
+        if (msg.includes('exist') || msg.includes('Table exist') || msg.includes('-501001')) {
+          results[name] = 'exists';
+        } else {
+          results[name] = `error: ${msg}`;
+        }
+      }
+    }
+    return { success: true, results };
+  }
+
+  if (action === 'listStores') {
+    if (!(await ensureAdmin(OPENID))) {
+      return { success: false, message: '无管理员权限' };
+    }
+    const batchSize = 100;
+    let all = [];
+    for (let page = 0; page < 30; page += 1) {
+      const res = await db.collection('store')
+        .orderBy('submitTime', 'desc')
+        .skip(page * batchSize)
+        .limit(batchSize)
+        .get();
+      const rows = res.data || [];
+      all = all.concat(rows);
+      if (rows.length < batchSize) break;
+    }
+    return { success: true, data: all };
+  }
+
+  if (action === 'getStore') {
+    if (!(await ensureAdmin(OPENID))) {
+      return { success: false, message: '无管理员权限' };
+    }
+    const { storeId } = event;
+    if (!storeId) return { success: false, message: '缺少门店 ID' };
+    const res = await db.collection('store').doc(storeId).get();
+    return { success: true, data: res.data || null };
+  }
 
   if (action === 'notifyAdmin') {
     const { storeId, storeName } = event;
@@ -40,10 +94,9 @@ exports.main = async (event) => {
   }
 
   if (action === 'reviewStore') {
-    // 严格在服务端校验超管身份
-    const adminRes = await db.collection('user').where({ openId: OPENID, role: 'admin' }).limit(1).get();
-    if (!adminRes.data || adminRes.data.length === 0) {
-      return { success: false, message: '无超级管理员权限' };
+    // 严格在服务端校验管理员身份
+    if (!(await ensureAdmin(OPENID))) {
+      return { success: false, message: '无管理员权限' };
     }
 
     const { storeId, status, rejectReason = '' } = event;

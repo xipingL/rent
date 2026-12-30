@@ -44,7 +44,12 @@ async function listLogs() {
   if (demoMode) {
     logs = mock.state.logs.map((l) => ({ ...l }));
   } else {
-    logs = await fetchAll('operation_log', { storeId: storeId || openId }, 'createTime', 'desc');
+    const db = wx.cloud.database();
+    const _ = db.command;
+    const where = storeId && storeId !== openId
+      ? _.or([{ storeId }, { operator: openId }])
+      : { operator: openId };
+    logs = await fetchAll('operation_log', where, 'createTime', 'desc');
   }
 
   return logs.map((l) => ({

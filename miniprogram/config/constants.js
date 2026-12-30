@@ -1,5 +1,5 @@
-// 填入你的微信云开发环境 ID 后自动切为真实云端模式；留空则启用本地演示数据模式，方便直接预览全部页面 UI 与交互
-const CLOUD_ENV = '';
+// 已接入真实微信云开发环境 ID；如需切换回本地演示模式，将其置为空字符串即可
+const CLOUD_ENV = 'cloud1-9ghcuy8xb9383cfc';
 
 const CAR_STATUS = {
   IDLE: 0,

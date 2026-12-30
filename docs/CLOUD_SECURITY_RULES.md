@@ -6,18 +6,12 @@
 
 ## 1. 上线前四步接入流程
 
-1. **填写云环境 ID**：打开 `miniprogram/config/constants.js`，将 `CLOUD_ENV` 填入你的微信云开发环境 ID（留空时自动启用本地演示模式）。
-2. **创建 6 个云数据库集合**：在微信云开发控制台 → 数据库中创建以下集合：
-   - `user`
-   - `store`
-   - `car`
-   - `rental`
-   - `sale`
-   - `operation_log`
-3. **上传部署 3 个云函数**（右键云函数目录 → **上传并部署：云端安装依赖**）：
+1. **已接入云环境 ID**：`miniprogram/config/constants.js` 已配置为 `CLOUD_ENV = 'cloud1-9ghcuy8xb9383cfc'`（如需临时回退本地演示模式，置为空字符串 `''` 即可）。
+2. **6 个云数据库集合已就绪**：`user`、`store`、`car`、`rental`、`sale`、`operation_log`（已通过 `storeAuthNotify` 的 `initCollections` 自动校验创建）。
+3. **3 个云函数已部署（已锁定 `sax` 为 1.x 兼容 Nodejs16.13）**：
    - `cloudfunctions/getOpenId`
-   - `cloudfunctions/storeAuthNotify`
-   - `cloudfunctions/checkExpiredRentals`（同时上传触发器配置 `config.json`）
+   - `cloudfunctions/storeAuthNotify`（服务端校验管理员身份代理门店列表、详情、审核与通知）
+   - `cloudfunctions/checkExpiredRentals`（含每分钟定时触发器 `config.json`）
 4. **配置订阅消息模板**：在微信公众平台申请 3 个订阅消息模板并填入 `miniprogram/config/constants.js` 的 `SUBSCRIBE_TEMPLATES`（及 `storeAuthNotify` / `checkExpiredRentals` 环境变量）：
    - `RENTAL_EXPIRE`：租赁到期提醒（参数 `car_number2`、`time3`、`time6`）
    - `STORE_AUTH_RESULT`：门店认证结果通知（参数 `thing1`、`phrase2`、`thing3`）
@@ -46,14 +40,13 @@
 ```
 
 ### 3.2 `store` 集合
-> 门店仅读写自己提交的认证记录；超管审核写入通过云函数 `storeAuthNotify`（管理员权限）完成，读操作允许超管查询。
+> 门店仅读写自己提交的认证记录；管理员读取门店列表、查看门店详情与审核写入已全部通过云函数 `storeAuthNotify`（服务端校验 `user.role == 'admin'`）完成，因此数据库侧可直接收紧为仅本人读写：
 ```json
 {
-  "read": "doc.ownerOpenId == auth.openid || get('database.user.$(auth.openid)').role == 'admin'",
+  "read": "doc.ownerOpenId == auth.openid",
   "write": "doc.ownerOpenId == auth.openid"
 }
 ```
-*(若 `user` 集合主键 `_id` 未使用 `openId`，超管读列表也可统一通过云函数代理，将 `store.read` 收敛为 `doc.ownerOpenId == auth.openid`。)*
 
 ### 3.3 `car`、`rental`、`sale` 集合（严格按本人/本门店隔离，超管不可读）
 ```json

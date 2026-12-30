@@ -1,6 +1,5 @@
 const mock = require('./mock-store');
 const storage = require('./storage');
-const { fetchAll } = require('./db-helper');
 const { STORE_STATUS } = require('../config/constants');
 
 async function initSession(demoMode) {
@@ -165,13 +164,21 @@ async function updateUserProfile(patch) {
   return app.globalData.userInfo;
 }
 
-// 超级管理员接口（严格仅操作门店审核与启停，不涉及业务明细）
+// 管理员接口（通过云函数在服务端校验管理员身份，仅操作门店审核与启停，不涉及业务明细）
 async function listAllStores() {
   const app = getApp();
   if (app.globalData.demoMode) {
     return mock.state.stores.map((s) => ({ ...s }));
   }
-  return fetchAll('store', {}, 'submitTime', 'desc');
+  const res = await wx.cloud.callFunction({
+    name: 'storeAuthNotify',
+    data: { action: 'listStores' },
+  });
+  const result = (res && res.result) || {};
+  if (!result.success) {
+    throw new Error(result.message || '加载门店列表失败');
+  }
+  return result.data || [];
 }
 
 async function getStoreById(storeId) {
@@ -180,9 +187,15 @@ async function getStoreById(storeId) {
     const s = mock.state.stores.find((item) => item._id === storeId);
     return s ? { ...s } : null;
   }
-  const db = wx.cloud.database();
-  const res = await db.collection('store').doc(storeId).get();
-  return res.data || null;
+  const res = await wx.cloud.callFunction({
+    name: 'storeAuthNotify',
+    data: { action: 'getStore', storeId },
+  });
+  const result = (res && res.result) || {};
+  if (!result.success) {
+    throw new Error(result.message || '加载门店资料失败');
+  }
+  return result.data || null;
 }
 
 async function reviewStore(storeId, status, rejectReason = '') {
@@ -210,7 +223,11 @@ async function reviewStore(storeId, status, rejectReason = '') {
       rejectReason,
     },
   });
-  return res.result;
+  const result = (res && res.result) || {};
+  if (!result.success) {
+    throw new Error(result.message || '审核提交失败');
+  }
+  return result;
 }
 
 // 演示模式便捷切换身份（仅 demoMode 可用）

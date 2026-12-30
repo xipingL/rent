@@ -41,14 +41,19 @@ async function hydrateRentals(rentals = []) {
 }
 
 async function listAllRentals() {
-  const { demoMode, storeId } = getScope();
+  const { demoMode, openId, storeId } = getScope();
   let rows = [];
   if (demoMode) {
     rows = mock.state.rentals
       .filter((r) => r.storeId === storeId && !r.is_delete)
       .sort((a, b) => new Date(b.startTime) - new Date(a.startTime));
   } else {
-    rows = await fetchAll('rental', { storeId, is_delete: false }, 'startTime', 'desc');
+    const db = wx.cloud.database();
+    const _ = db.command;
+    const ownerFilter = storeId && storeId !== openId
+      ? _.or([{ storeId }, { create_by: openId }])
+      : { create_by: openId };
+    rows = await fetchAll('rental', _.and([ownerFilter, { is_delete: false }]), 'startTime', 'desc');
   }
   return hydrateRentals(rows);
 }
